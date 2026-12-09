@@ -3,9 +3,9 @@
 | 항목 | 내용 |
 |------|------|
 | 문서 | `docs/PRD.md` |
-| 버전 | v1.4 (2026-12-09, Asia/Seoul) |
-| 상태 | 개발 리스크 보완(D1~D17)과 분량 정리 반영 초안. 문제 검증 인터뷰(1.6), 법률 자문(13장 Q-14·Q-16·Q-18·Q-22·Q-30), 1주차 스파이크(9.2), 1~2주차 평가셋·정확도 게이트 결과를 반영해 v1.5로 갱신한다. 값이 확인되지 않은 곳은 `[확인 필요]`로 표시했다 |
-| 근거 문서 | PRD 작업 계획(ralplan iteration 3, `.omc/plans/prd-health-assistant.md`), 다분야 합동 검토(2026-12-09), 데이터·모델 정의서 v0.1과 재검토 결과, 기술 조사 노트(`.omc/research/tech-notes.md`, 2026-12-09), PRD 평가(`docs/PRD-evaluation-v1.2.md`, `docs/PRD-evaluation-v1.3.md`) |
+| 버전 | v1.5 (2026-12-09, Asia/Seoul) |
+| 상태 | v1.4 평가의 권한·작업 큐·일정 문제를 반영한 초안. 문제 검증 인터뷰(1.6), 법률 자문(13장 Q-14·Q-16·Q-18·Q-22·Q-30), 1주차 스파이크(9.2), 1~3주차 평가셋·정확도 게이트 결과를 반영해 v1.6으로 갱신한다. 값이 확인되지 않은 곳은 `[확인 필요]`로 표시했다 |
+| 근거 문서 | PRD 작업 계획(ralplan iteration 3, `.omc/plans/prd-health-assistant.md`), 다분야 합동 검토(2026-12-09), 데이터·모델 정의서 v0.1과 재검토 결과, 기술 조사 노트(`.omc/research/tech-notes.md`, 2026-12-09), PRD 평가(`docs/PRD-evaluation-v1.4.md`. v1.2·v1.3 평가 파일은 남아 있지 않음) |
 | 관련 문서 | 기술 명세 `docs/TECH-SPEC.md`(SQL 헬퍼, 추출 JSON 스키마, 패키지 버전, 기술 검증 노트) |
 | 판 관리 | 이 파일이 유일한 원본이다. 이전 판 파일(v1.0·v1.1·v1.2·v1.2 A+ 초안)은 v1.4에서 삭제했고, 판별 변경 내용은 아래 변경 이력 표로만 관리한다. 새 판은 파일을 복사하지 않고 이 표에 한 줄을 추가한다 |
 | 용어 | 서류(document), 기록(record), 프로필(profile), 가족 그룹(family group), 자가 보고(self-report) |
@@ -18,7 +18,8 @@
 | v1.1 | 2026-12-09 | 다분야 합동 검토 반영: 요약 카드를 복약 중심 5블록으로 재정의(서류 근거/자가 보고 라벨 분리), 식별자 마스킹과 원본 1시간 내 삭제, 14세 미만 법정대리인 동의, 판단 없는 보험 고정 문구, 정확도 게이트(100장·위험 필드·부트스트랩 CI), 약 1행 단위 확인, 필드→기록 매핑·복약 병합 규칙, 복약 종료 재확인, 스냅샷 파기·업로드 보안·로그 민감값 금지, 디지털의료제품법 체계와 위해요인표, 카드 결정성 해시, Q-22~Q-28 |
 | v1.2 | 2026-12-09 | A+ 보완안 반영: 문제 근거와 검증 인터뷰, 벤치마킹 확인일·포지셔닝, 페르소나(청소년·의사 수신자)와 예외 흐름 S5·14세 전환 S6, 공유 링크 생성 권한 can_edit 통일, 마스킹 표본 600개·Realtime·비용 NFR, 와이어프레임 5개, 트리거 TR-1~TR-4, 패키지 버전 고정, North Star·베타 일정·사업 KPI, 리스크 R-11~R-14, 0주차·버퍼 주, 미결 시 기본값, 스키마 버전 정책, 비즈니스 모델 |
 | v1.3 | 2026-12-09 | v1.2 평가 반영: 제품명 "건강내비" 통일, 원칙·검증 규칙 V-01~V-07·AI 모듈 M-01~M-06·RA 출처 복원, F-11 데이터 관리·F-12 직접 등록 복약·F-13 신고 추가, 장기 복용약 30일 재확인, 정보주체 기준 동의 검사(TR-5), 마스킹 대상 표, 폴링 3초·North Star 정정, 1주차 재배분, 베타 플랜 B, MVP 이후 후보 기능, Q-32·Q-33 |
-| v1.4 | 2026-12-09 | v1.3 평가 반영. **개발 리스크 보완**: 예약 작업(pg_cron)과 비동기 작업 큐(D1·D2, 9장·8.2 jobs), 원본 OCR 외부 전송 금지와 템플릿 가리기 우선(D3), 이미지·PDF 처리 스파이크(D4), 삭제권·감사 로그·백업 정합(D5, 8.12), 삭제 요청·신고 페이지 차단을 RLS·Storage 정책으로(D6), 14세 유예 종료 차단 TR-6(D7), 정보주체 동의 요청 흐름(D8), KST 날짜 함수(D9), 복약 일정 인스턴스 모델(D10), 카드 기준 시각 인자(D11), 본인 열람 계측(D12), 체크 취소를 update로(D13), 평가셋 데이터 출처(D14), F-11 MVP 범위 축소(D15), 추출 호출 순서(D16), 서명 URL 30초(D17). **분량 정리**: 보완 내역 표 삭제(이 표로 대체), 기능 매트릭스·포지셔닝 표·시장 규모 삭제, 보험 문구·RLS 예시·함정 표·NFR-05/06/10 중복 제거, SQL 헬퍼·JSON 스키마·패키지 버전 표·부록 B를 `docs/TECH-SPEC.md`로 이동. **판 관리**: 이전 판 파일 4개 삭제. v1.2 A+ 초안(3,020줄)에만 있던 F-12 구독·F-13 운영지원(구 번호), 운영 SLO, Kill criteria 등은 v1.2에서 채택하지 않은 내용이라 옮기지 않음 |
+| v1.4 | 2026-12-09 | v1.3 평가 반영. **개발 리스크 보완**: 예약 작업(pg_cron)과 비동기 작업 큐(9장·8.2 jobs), 원본 OCR 외부 전송 금지와 템플릿 가리기 우선, 이미지·PDF 처리 스파이크, 삭제권·감사 로그·백업 정합(8.12), 삭제 요청·신고 페이지 차단을 RLS·Storage 정책으로, 14세 유예 종료 차단 TR-6, 정보주체 동의 요청 흐름, KST 날짜 함수, 복약 일정 인스턴스 모델, 카드 기준 시각 인자, 본인 열람 계측, 체크 취소를 update로, 평가셋 데이터 출처, F-11 MVP 범위 축소, 추출 호출 순서, 서명 URL 30초. **분량 정리**: 보완 내역 표 삭제(이 표로 대체), 기능 매트릭스·포지셔닝 표·시장 규모 삭제, 보험 문구·RLS 예시·함정 표·NFR-05/06/10 중복 제거, SQL 헬퍼·JSON 스키마·패키지 버전 표·부록 B를 `docs/TECH-SPEC.md`로 이동. **판 관리**: 이전 판 파일 4개 삭제. v1.2 A+ 초안(3,020줄)에만 있던 F-12 구독·F-13 운영지원(구 번호), 운영 SLO, Kill criteria 등은 v1.2에서 채택하지 않은 내용이라 옮기지 않음 |
+| v1.5 | 2026-12-09 | v1.4 평가(`docs/PRD-evaluation-v1.4.md`) 반영. **권한 우회 차단**: 컬럼 단위 변경 제한 TR-7(profiles의 계정 연결·생년월일, consents 철회 되돌리기, documents 상태, medication_logs 체크자·시각), 공유 링크를 definer 함수로만 생성·폐기(F-04-R14), 관리 프로필 동의는 is_manager만(F-07-R3), 격리 버킷 업로드는 documents 행·동의 확인 후(F-01-R2, 8.5). **구현 불가 경로 수정**: 직접 가리기를 업로드 전 브라우저에서(F-01-R3, E1), 숨김 페이지는 관리자만 보고 재가리기(F-13-R2), 물리 삭제 시 TR-1 예외, 계정 삭제 시 접근 권한 회수와 워커의 로그인 차단(F-11-R3). **작업 큐**: 즉시 호출 + 1분 안전망, `locked_until`·`skip locked` 선점, 추출은 서류 단위·`unique(job_id)`, 페이지 단위 마스킹 플래그(F-01-R3a, TR-4), 원본 삭제 매분·55분. **날짜·복약**: 카드·화면은 status 대신 날짜로 판정, cron 시각 KST 명시, 30일 경계식, start_date는 확인일, 중단 시 미래 dose 삭제, 종료 후 "예"는 장기 복용 전환. **기타**: PIN 6자리와 상태값 반환, resolve_share_link authenticated 실행 권한, Q-20·Q-29 기본값 정정, 1~5주 일정 재배분(정확도 게이트 3주차 말, 감사 기록 1주차, F-13 5주차), 깨진 표·끊긴 참조·번호 순서 정리. **검증 후 보완**: 신고는 `report_issue` 함수가 hidden_at까지 처리(보기 전용 신고자 포함), `private.is_manager` 헬퍼, 실제 복용 시작일은 표시용 `reported_start_date`로 분리, `correct_birth_date`·`ban_user` 정의, 새 요구의 AC(AC-F04-14, AC-F05-12·13, AC-F11-8)와 일정 슬롯(TR-3 3주차, 예정 시각 연장 4주차, 계정 차단 5주차), TECH-SPEC v1.5(1.2 함수 시그니처) |
 
 ---
 
@@ -207,7 +208,7 @@
 
 | E-ID | 발생 조건 | 시스템 반응 | 사용자 복구 경로 | 관련 |
 |------|----------|------------|----------------|------|
-| E1 | 마스킹 자동 검출이 식별자 영역을 찾지 못함 | 추출을 시작하지 않고 "직접 가리기" 화면으로 보낸다. 원본은 격리 버킷에 남고 1시간 TTL이 계속 적용된다 | 직접 가리기를 마치면 추출 시작. 1시간 안에 마치지 못하면 원본이 삭제되고 다시 촬영하도록 안내 | F-01-R3, AC-F01-1, NFR-02 |
+| E1 | 마스킹 자동 검출이 식별자 영역을 찾지 못함 | 추출을 시작하지 않고 `documents.status = awaiting_manual_mask`로 둔다. 업로드 화면은 기기에 남아 있는 로컬 이미지로 "직접 가리기"를 띄운다(서버의 원본은 읽지 않음). 원본은 격리 버킷에 남고 55분 TTL이 계속 적용된다 | 가린 영역 좌표를 보내면 워커가 원본에 적용하고 추출 시작. 화면을 떠났거나 55분이 지나면 원본이 삭제되고 다시 촬영하도록 안내 | F-01-R3, AC-F01-1, NFR-02 |
 | E2 | `overseas_transfer` 미동의 또는 철회 | 외부 LLM을 호출하지 않고 수동 입력 폼(같은 스키마)으로 보낸다 | 수동 입력으로 확정하거나, 설정(SCR-19)에서 동의 후 재추출 | F-01-R7, AC-F01-2 |
 | E3 | 추출 실패(시간 초과, 스키마 검증 실패, 벤더 오류) | 작업 큐(`jobs`, 8.2)가 오류 코드만 기록(민감 값 없음)하고 1회 자동 재시도. 재시도도 실패하면 `documents.status = failed` | "다시 시도" 또는 "직접 입력" 선택. 2회 실패하면 수동 입력 권유 | NFR-07, NFR-11 |
 | E4 | 공유 링크가 만료·폐기·PIN 잠금 상태 | PUB-02에 사유별 차단 안내만 표시하고 카드를 렌더링하지 않는다. audit_logs 기록 | 생성자가 새 링크를 발급하거나 잠금을 해제(생성자만) | F-04-R6, AC-F04-3·4 |
@@ -222,7 +223,7 @@
 
 | 단계 | 사용자 행동 | 시스템 반응 | F-xx | AI 확인 지점 |
 |------|------------|------------|------|-------------|
-| 1 | (없음) 정하은이 만 14세가 된다 | 일일 배치가 `private.is_under_14`로 대상 프로필을 찾아 관리자에게 앱 내 안내를 띄운다 | F-07 | 없음 |
+| 1 | (없음) 정하은이 만 14세가 된다 | 매일 예약 작업(`age14_notice`)이 `private.is_under_14`로 대상 프로필을 찾아 관리자에게 앱 내 안내를 띄운다 | F-07 | 없음 |
 | 2 | 엄마가 안내를 보고 정하은에게 연결 초대를 보낸다 | 본인 연결용 초대(72시간) 발급 | F-07 | 없음 |
 | 3 | 정하은이 계정을 만들고 초대를 수락한다 | `subject_confirmation`·`sensitive`·`overseas_transfer` 동의를 본인에게 받고 `account_user_id`를 연결한다 | F-07 | 없음 |
 | 4 | 정하은이 엄마의 권한을 "보기"로 낮춘다 | profile_access 갱신, audit_logs 기록. 엄마가 만든 공유 링크는 엄마의 can_edit이 사라지므로 자동 폐기(TR-2) | F-07 | 없음 |
@@ -272,9 +273,10 @@
 | 요구 ID | 상세 요구사항 |
 |---------|--------------|
 | F-01-R1 | 카메라 촬영, 갤러리 선택, PDF 업로드를 지원한다. 허용 형식 JPEG·PNG·HEIC·PDF, 파일당 20MB, 서류당 10페이지 이하. 매직바이트로 형식을 검사하고 PDF의 스크립트·첨부 파일을 제거한다. HEIC는 서버 이미지 도구의 기본 빌드가 읽지 못하므로(TECH-SPEC 4.1) 브라우저에서 JPEG로 바꿔 올리는 것을 기본으로 하고, 변환이 안 되는 환경만 서버 변환을 쓴다. PDF는 서버에서 페이지별 이미지로 변환한 뒤 이미지와 같은 경로로 처리한다(도구는 9.2 스파이크) |
-| F-01-R2 | 업로드는 국내 리전 격리 버킷(`quarantine`)으로 간다. 서버가 식별자 검출(M-02)로 8.11 마스킹 대상 영역(필수: 주민등록번호)을 가린 마스킹본을 `documents` 버킷에 저장하고, 원본은 마스킹본 저장 직후 같은 작업에서 삭제한다. 삭제가 실패하거나 사용자가 직접 가리기를 끝내지 않은 원본은 매시간 도는 예약 작업(9장 예약 작업)이 업로드 1시간 뒤 삭제한다 |
+| F-01-R2 | 업로드 순서: ① `documents` 행을 `uploaded`로 먼저 insert한다(TR-5 동의 검사) ② 원본을 국내 리전 격리 버킷 `quarantine/{profile_id}/{document_id}/{page}`에 올린다(Storage 정책이 경로의 문서 행과 권한을 확인, 8.5) ③ 워커가 식별자 검출(M-02)로 8.11 마스킹 대상 영역(필수: 주민등록번호)을 가린 마스킹본을 `documents` 버킷에 저장하고, 원본은 마스킹본 저장 직후 같은 작업에서 삭제한다. 삭제가 실패하거나 사용자가 직접 가리기를 끝내지 않은 원본은 매분 도는 예약 작업이 업로드 55분 뒤부터 삭제한다(최대 잔존 56분) |
 | F-01-R2a | 마스킹 전 원본(L4 포함)은 외부 서비스로 보내지 않는다. 식별자 검출은 ① 서식 템플릿 좌표 가리기(Q-26) ② 서버 안에서 도는 OCR ③ 직접 가리기 순서로 시도한다. 국내 리전 외부 OCR은 처리위탁 근거가 확인될 때(Q-23)까지 쓰지 않는다 |
-| F-01-R3 | 자동 검출과 별개로 "직접 가리기" 도구를 항상 제공한다. 자동 검출이 실패하면 사용자가 가리기 전까지 추출을 시작하지 않는다 |
+| F-01-R3 | 자동 검출과 별개로 "직접 가리기" 도구를 항상 제공한다. 직접 가리기는 **브라우저에서 업로드 전 로컬 이미지** 위에 사각형을 그리는 방식이며, 서버에는 좌표만 보낸다(격리 버킷 원본은 사용자에게 다시 보여 주지 않는다). 자동 검출이 실패하면 사용자가 가리기 전까지 추출을 시작하지 않는다(E1) |
+| F-01-R3a | 마스킹 완료 여부는 **페이지 단위**(`document_pages.masked_at`)로 기록한다. `documents.identifier_masked`는 모든 페이지의 masked_at이 채워졌을 때만 true가 된다(TR-4) |
 | F-01-R4 | 다중 페이지는 `document_pages`로 저장하고, 모델이 분류한 서류 유형을 사용자가 바꿀 수 있다 |
 | F-01-R5 | 필드마다 confidence, 규칙 검증 결과(M-04), 위험 등급(critical/standard)을 계산해 needs_attention을 표시한다 |
 | F-01-R6 | 확인 단위는 약 1행(처방전·약봉투) 또는 서류 1건(영수증 등)이다. critical 필드 중 검증 실패가 있으면 그 필드를 개별 확인해야 한다 |
@@ -282,9 +284,9 @@
 | F-01-R8 | 같은 프로필·기관·발행일·유형의 중복 서류와, 환자 이름이 프로필 이름과 다른 서류에 경고를 띄운다 |
 | F-01-R9 | 확인을 마치면 8장의 필드 → 기록 매핑 규칙으로 records·medications를 만들고, 복약 중복 병합 규칙을 적용한다 |
 | F-01-R10 | 업로드·추출 전에 **정보주체(profile_id) 기준** 유효 동의를 검사한다. 본인 계정이 있는 프로필은 정보주체 본인이 준 `sensitive`(업로드)·`overseas_transfer`(외부 LLM 추출)가, 14세 미만 관리 프로필은 `legal_guardian`이 있어야 한다. 업로드한 편집자 본인의 동의로 대신하지 않는다. 없으면 편집자에게 "본인 동의가 필요합니다"를 보여 주고 `consent_requests`(8.2)에 요청을 남긴다. 정보주체는 홈(SCR-02)의 "동의 요청" 배지에서 항목별로 동의하거나 거절한다. DB에서도 TR-5로 강제한다 |
+| F-01-R11 | 마스킹 대상은 8.11 표를 따른다. 선택 대상은 업로드 전 미리보기에서 사용자가 추가로 가릴 수 있다 |
 | F-01-R12 | 추출 순서: ① `extractions` 행을 `pending`으로 먼저 insert한다(TR-4·TR-5 검사) ② insert가 성공한 경우에만 외부 LLM을 호출한다 ③ 결과로 같은 행을 갱신한다. 이 순서를 바꾸면 동의 없는 국외 전송이 차단보다 먼저 일어난다 |
-| F-01-R13 | 마스킹·추출은 요청 안에서 동기 처리하지 않고 페이지 단위 작업(`jobs`, 8.2)으로 넣는다. 워커(9장 예약 작업)가 처리하고 화면은 `documents.status`만 조회한다. 재시도는 작업당 1회(E3) |
-| F-01-R11 | 마스킹 대상은 8.11 표를 따른다. 필수 대상은 자동 검출이 실패하면 직접 가리기를 마칠 때까지 추출하지 않고, 선택 대상은 미리보기에서 사용자가 추가로 가릴 수 있다 |
+| F-01-R13 | 마스킹은 페이지 단위 작업, 추출은 모든 페이지 마스킹이 끝난 뒤 **서류 단위 작업 1건**(`jobs`, 8.2)으로 넣는다. 서류 전체를 한 번에 추출해야 유형 분류와 합계 검증(V-04)이 가능하다. 작업을 넣을 때 워커를 즉시 호출하고, 1분 예약 작업은 놓친 작업을 줍는 안전망이다(9장). 화면은 `documents.status`만 조회한다. 재시도는 작업당 1회(E3) |
 
 | AC ID | 수용 기준 |
 |-------|----------|
@@ -298,8 +300,10 @@
 | AC-F01-8 | Given 정보주체가 sensitive 동의를 철회했을 때 When 편집 권한이 있는 가족이 업로드를 요청하면 Then 거부된다 |
 | AC-F01-9 | Given 악성·위장 파일 20종(확장자 위장, 상한 초과, 스크립트 포함 PDF 등) When 업로드하면 Then 차단율 100%다(구 NFR-05 측정) |
 | AC-F01-10 | Given 외부 LLM 모의 서버 When 동의 없는 프로필의 추출을 요청하면 Then 모의 서버 수신 0건이다(호출 순서 F-01-R12 검증) |
-| AC-F01-11 | Given 10페이지 PDF 업로드 When 요청이 끝나면 Then 응답은 작업 등록까지만 하고(5초 이내), 페이지별 작업 10건이 큐에 생긴다 |
-| AC-F01-12 | Given 업로드 후 직접 가리기를 하지 않고 방치한 원본 When 업로드 61분 뒤 격리 버킷을 보면 Then 원본 객체가 0건이다 |
+| AC-F01-11 | Given 10페이지 PDF 업로드 When 요청이 끝나면 Then 응답은 작업 등록까지만 하고(5초 이내), 페이지별 마스킹 작업 10건이 큐에 생기며, 추출 작업은 10페이지 마스킹이 모두 끝난 뒤 1건만 생긴다 |
+| AC-F01-12 | Given 업로드 후 직접 가리기를 하지 않고 방치한 원본 When 업로드 57분 뒤 격리 버킷을 보면 Then 원본 객체가 0건이다 |
+| AC-F01-13 | Given 3페이지 서류에서 1·2쪽만 마스킹이 끝났을 때 When 추출 행 insert를 시도하면 Then TR-4가 거부한다 |
+| AC-F01-14 | Given 정보주체 동의가 없는 프로필, 또는 documents 행이 없는 경로 When 클라이언트 SDK로 격리 버킷에 직접 업로드하면 Then Storage 정책이 거부한다 |
 
 ### F-02. 증상 메모
 
@@ -361,21 +365,22 @@
 
 | 요구 ID | 상세 요구사항 |
 |---------|--------------|
-| F-04-R1 | `user_confirmed = true` 인 records, 복용 중(active)이고 30일 안에 등록·재확인된 medications(`status_confirmed_at` 기준, 주기 재확인은 F-05-R7), 카드 포함이 켜진 self_reports·symptoms·직접 등록 복약(F-12)만 모은다 |
+| F-04-R1 | `user_confirmed = true` 인 records, 복용 중인 medications, 카드 포함이 켜진 self_reports·symptoms·직접 등록 복약(F-12)만 모은다. "복용 중"은 저장된 `status` 컬럼(예약 작업이 늦게 맞출 수 있음)이 아니라 날짜로 계산한다: `status`가 `stopped_by_user`·`ended`가 아니고, `expected_end_date`가 null이거나 `as_of` 날짜 이상이며, 경과일 `as_of 날짜 − status_confirmed_at의 KST 날짜`가 30 미만인 약(F-05-R7과 같은 경계) |
 | F-04-R1a | 카드 집계 함수는 기준 시각 `as_of`(KST)를 인자로 받고, 날짜에 따른 판정(30일 재확인, 종료 예정일, 최근 10건)을 모두 `as_of` 기준으로 한다. 서비스에서는 현재 시각을 넘기고, 테스트는 고정 시각을 넘긴다. `as_of`는 스냅샷에 함께 저장한다 |
 | F-04-R2 | 카드는 5블록이다: A 현재 복용약(서류 근거 약 + 직접 등록 약, 라벨로 구분), B 최근 진료(최근 10건), C 진단·수술, D 알레르기·과거력(환자 자가 보고), E 증상 메모 |
 | F-04-R3 | 항목마다 "서류 근거(발행일·기관)" 또는 "환자 자가 보고(입력일)" 라벨과 출처 문서 링크를 단다 |
 | F-04-R4 | PDF는 서버에서 `renderToBuffer`로 만들고 한글 폰트를 등록한다(1주차 스파이크) |
 | F-04-R5 | 공유 링크는 `/s/[token]`이다. 토큰은 128비트 이상 난수이고 DB에는 해시만 저장하며 URL에 개인정보를 넣지 않는다. 응답 헤더는 `noindex`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer` 3종이다 |
-| F-04-R6 | 링크 기본 수명은 24시간이고 즉시 폐기할 수 있다. PIN과 max_views는 선택이며, QR 인쇄본을 만들 때는 PIN이 기본으로 켜진다(해제 가능). PIN을 5회 틀리면 잠기고 생성자만 해제한다 |
-| F-04-R7 | 익명 조회는 security definer 함수 `private.resolve_share_link(token_hash)` 한 번 호출로 처리한다. 이 함수는 해시·만료·폐기·잠금 검사, 프로필 삭제 요청 여부 검사(F-11-R4), 카운터 갱신, audit_logs 기록을 함께 하고 `card_snapshot`만 돌려준다 |
-| F-04-R7a | `/s/[token]` 핸들러는 요청에 로그인 세션이 있으면 그 사용자가 링크 생성자이거나 해당 프로필 접근 권한자인지 확인하고, 그렇다면 열람을 `actor_kind = user`로 기록한다(WDP 제외 대상, 10.1). 세션이 없거나 무관한 사용자면 `share_link`로 기록한다. 판정 결과와 상관없이 카드 표시는 같다 |
+| F-04-R6 | 링크 기본 수명은 24시간이고 즉시 폐기할 수 있다. PIN과 max_views는 선택이며, QR 인쇄본을 만들 때는 PIN이 기본으로 켜진다(해제 가능). PIN은 숫자 6자리다. PIN을 5회 틀리면 잠기고 생성자만 해제한다 |
+| F-04-R7 | 조회는 security definer 함수 `resolve_share_link(token_hash, pin)` 한 번 호출로 처리한다(public 래퍼, anon·authenticated 모두 실행 권한). 이 함수는 해시·만료·폐기·잠금 검사, 프로필 삭제 요청 여부 검사(F-11-R4), 카운터 갱신, audit_logs 기록을 함께 하고 `card_snapshot`만 돌려준다. 차단·PIN 오답은 예외를 던지지 않고 상태값(`ok`, `expired`, `revoked`, `locked`, `pin_required`, `pin_wrong`)을 반환한다. 예외를 던지면 `pin_fail_count` 증가와 감사 기록이 함께 롤백되기 때문이다 |
+| F-04-R7a | 열람 주체 구분은 `resolve_share_link`가 함수 안에서 `auth.uid()`로 판정한다(호출자가 인자로 넘기지 않음). 로그인한 사용자가 링크 생성자이거나 해당 프로필 접근 권한자이면 `actor_kind = user`(WDP 제외 대상, 10.1), 그 밖에는 `share_link`로 기록한다. 판정 결과와 상관없이 카드 표시는 같다 |
 | F-04-R8 | 원본 서류 링크는 로그인한 can_view 가족에게만 주고, 사용자 세션으로 30초 서명 URL을 발급한다. 익명 원본 공개(`include_originals`)는 P1이며 Q-20 결정 후 착수한다 |
 | F-04-R9 | 같은 `/s/[token]` URL을 QR로 인코딩하고, 공유 화면에 "링크나 QR을 가진 사람은 누구나 볼 수 있음" 경고를 표시한다 |
 | F-04-R10 | 링크가 만료·폐기되면 7일 안에 `card_snapshot`을 파기하고 열람 이력(시각·횟수)만 남긴다 |
 | F-04-R11 | 공유 링크(QR 포함) 생성은 해당 프로필에 can_edit 권한이 있는 사용자만 할 수 있다. 보기 전용 사용자는 카드 미리보기와 PDF 받기만 한다. 폐기와 잠금 해제는 생성자만 한다. 서버(RLS, 8.5)와 화면(SCR-09) 모두에서 같은 기준을 쓴다 |
 | F-04-R12 | 카드 스냅샷은 생성 시점에 고정된다. 공개 화면(PUB-01)에 생성 시각(KST)을 표시하고, 생성 뒤 확정 데이터가 바뀌면 생성자 화면(SCR-09)에 "카드 생성 후 변경 N건"과 재발급 버튼을 보여 준다. 기존 스냅샷은 고치지 않는다(TR-3) |
 | F-04-R13 | A블록 하단에 고정 문구 "앱에 등록된 약만 표시됩니다. 처방전 없이 드시는 약은 따로 확인하세요"를 카드·PDF·공개 화면 모두에 넣는다(원칙 P6). 직접 등록 약에는 "환자 자가 보고(입력일)" 라벨을 단다 |
+| F-04-R14 | 공유 링크는 definer 함수 `create_share_link(profile_id, ttl_hours, pin)`로만 만든다. 함수가 can_edit을 확인하고, `ttl_hours`를 1·6·24 중 하나로 제한하며(최대 24시간, SV-4), 카드 스냅샷을 함수 안에서 집계해 저장한다. 클라이언트는 share_links에 직접 insert·update할 수 없다. 폐기와 잠금 해제도 `revoke_share_link`·`unlock_share_link` 함수로만 하고, 만료 연장과 PIN 실패 횟수 초기화는 할 수 없다 |
 
 | AC ID | 수용 기준 |
 |-------|----------|
@@ -388,8 +393,11 @@
 | AC-F04-7 | 요약 카드 렌더링 p95 목표치 3초 이하(서버 로그 30회 측정) |
 | AC-F04-8 | Given can_view만 있고 can_edit이 없는 사용자 When 공유 링크 생성을 요청하면 Then 서버가 거부하고 share_links insert는 0행이며, SCR-09의 생성 버튼은 비활성이다 |
 | AC-F04-9 | Given 카드 When 카드·PDF·PUB-01을 검사하면 Then F-04-R13 고정 문구가 원문 그대로 각 1회 있고, 직접 등록 약에는 모두 "환자 자가 보고" 라벨이 있다 |
-| AC-F04-10 | Given 90일 처방 약을 1일에 확정하고 30일째에 주기 재확인에서 "예"를 눌렀을 때 When 45일째 카드를 만들면 Then 그 약이 A블록에 있다 |
+| AC-F04-10 | Given 90일 처방 약을 1일에 확정했을 때 When 30일째(경과 29일) 카드를 만들면 Then A블록에 있고, 31일째(경과 30일) 카드에서는 "확인 필요 약" 영역으로 옮겨지며, 31일째 재확인에서 "예"를 누른 뒤 45일째 카드를 만들면 다시 A블록에 있다 |
 | AC-F04-11 | Given 생성자가 로그인한 상태 When 자기 링크를 `/s/[token]`으로 열면 Then audit_logs의 해당 열람은 `actor_kind = user`이고 WDP 집계에서 빠진다 |
+| AC-F04-12 | Given can_edit 사용자 When 클라이언트 SDK로 share_links에 임의 `card_snapshot`을 직접 insert하거나 `expires_at`·`pin_fail_count`를 update하면 Then 모두 거부되고 변경 0행이다 |
+| AC-F04-13 | Given PIN 링크 When 틀린 PIN을 3회 입력하면 Then `pin_fail_count = 3`으로 남고 audit_logs에 3건이 기록된다(롤백 없음) |
+| AC-F04-14 | Given 다른 사용자가 만든 링크 When can_edit 가족이 `revoke_share_link`·`unlock_share_link`를 호출하면 Then 거부된다. 생성자가 호출해도 만료 시각과 PIN 실패 횟수 외 다른 컬럼은 바뀌지 않는다 |
 
 ### F-05. 복약 도우미
 
@@ -405,12 +413,12 @@
 |---------|--------------|
 | F-05-R1 | 확정된 처방(1회량·1일 횟수·총 일수·용법)으로 일정 미리보기를 만든다. 해석할 수 없는 용법은 일정을 만들지 않고 직접 설정하게 한다 |
 | F-05-R2 | "필요 시" 같은 PRN 용법은 정시 일정을 만들지 않고 수동 기록만 허용한다 |
-| F-05-R3 | 일정 미리보기를 확인하면 투약 기간의 예정 시각을 `medication_doses`(8.2)에 미리 만든다. 총 일수가 30일을 넘거나 직접 등록 약처럼 종료일이 없으면 30일치만 만들고 예약 작업이 매일 앞으로 30일을 채운다. 체크는 `medication_logs`에 `dose_id`로 저장하고, 취소되지 않은 체크는 dose당 1건(`unique(dose_id) where canceled_at is null`)으로 중복을 막는다. PRN은 dose 없이 `dose_id = null`로 기록하고 중복 제한을 두지 않는다 |
-| F-05-R3a | 체크 취소는 행 삭제가 아니라 `canceled_at`을 설정하는 update다(체크한 본인, 30분 안). 가족 화면은 Realtime INSERT·UPDATE 이벤트를 구독해 취소도 5초 안에 반영한다(NFR-12) |
-| F-05-R4 | 투약 종료 예정일(start_date + total_days − 1)이 지나면 상태를 unknown으로 바꾸고 "아직 복용 중인가요?"를 묻는다. 날짜 판정은 KST 기준이다(8.8 날짜 기준) |
+| F-05-R3 | 일정 미리보기를 확인하면 투약 기간의 예정 시각을 `medication_doses`(8.2)에 미리 만든다. `start_date`는 처방일이 아니라 일정 확인일(KST)로 정하고, 확인 시각 이후의 예정 시각만 만든다(늦게 올린 처방이 과거 "놓침"으로 잡히지 않게). 총 일수가 30일을 넘거나 직접 등록 약처럼 종료일이 없으면 30일치만 만들고 예약 작업이 매일 앞으로 30일을 채운다. 약을 중단하거나 일정 시각을 바꾸면 체크가 없는 미래 dose를 지우고 새 시각으로 다시 만든다. 체크는 `medication_logs`에 `dose_id`로 저장하고, 취소되지 않은 체크는 dose당 1건(`unique(dose_id) where canceled_at is null`)으로 중복을 막는다. PRN은 dose 없이 `dose_id = null`로 기록하고 중복 제한을 두지 않는다 |
+| F-05-R3a | 체크는 `checked_by = 현재 사용자`로만 저장되고 `taken_at`은 서버 시각(`default now()`)이며 바꿀 수 없다. 체크 취소는 행 삭제가 아니라 `canceled_at`을 설정하는 update다(체크한 본인, `taken_at`부터 30분 안, 8.9 TR-7). 가족 화면은 Realtime INSERT·UPDATE 이벤트를 구독해 취소도 5초 안에 반영한다(NFR-12) |
+| F-05-R4 | 투약 종료 예정일(start_date + total_days − 1)이 지나면 "아직 복용 중인가요?"를 묻는다. 화면과 카드는 저장된 status를 기다리지 않고 종료 예정일과 오늘(KST)을 비교해 바로 판정하며, 매일 KST 00:05 예약 작업이 status 컬럼을 unknown으로 맞춘다(8.8 날짜 기준). "예"라고 답하면 장기 복용으로 보고 `expected_end_date`를 null로 바꾸고 30일 주기 재확인(F-05-R7)으로 넘긴다. "아니오"면 `ended`다 |
 | F-05-R5 | 체크하려면 can_edit 권한이 필요하다. 이미 체크된 일정에는 체크한 사람과 시각을 보여 준다 |
 | F-05-R6 | 오늘의 복약 화면에 예정·완료·놓침 상태를 표시한다(앱 내). 푸시는 P1 |
-| F-05-R7 | 종료 예정일 전이라도 `status_confirmed_at`에서 30일이 지난 active 약(장기 처방, 직접 등록 약 포함)은 오늘의 복약 화면에 "아직 복용 중인가요?"를 띄운다. "예"면 `status_confirmed_at`을 갱신하고, "아니오"면 `stopped_by_user`로 바꾼다. 응답 전까지는 카드 A블록이 아니라 "최근 종료 또는 확인 필요 약" 영역에 표시한다 |
+| F-05-R7 | 종료 예정일 전이라도 경과일(`오늘 KST 날짜 − status_confirmed_at의 KST 날짜`)이 30 이상인 active 약(장기 처방, 직접 등록 약 포함)은 오늘의 복약 화면에 "아직 복용 중인가요?"를 띄운다. "예"면 `status_confirmed_at`을 갱신하고, "아니오"면 `stopped_by_user`로 바꾼다. 응답 전까지는 카드 A블록이 아니라 "최근 종료 또는 확인 필요 약" 영역에 표시한다 |
 
 | AC ID | 수용 기준 |
 |-------|----------|
@@ -418,10 +426,15 @@
 | AC-F05-2 | Given 사용자가 미리보기를 확인하지 않았을 때 When 오늘의 복약 화면을 보면 Then 해당 약의 일정은 0건이다 |
 | AC-F05-3 | Given 같은 일정을 두 계정이 동시에 체크할 때 Then medication_logs는 1건이고 두 번째 요청에는 "이미 체크됨"이 표시된다 |
 | AC-F05-4 | Given 보기 전용 사용자 When 체크를 요청하면 Then 서버가 거부한다 |
-| AC-F05-5 | Given 종료 예정일이 지난 약 When 다음 날 앱을 열면 Then 상태가 unknown이고 재확인 요청이 보인다 |
+| AC-F05-5 | Given 종료 예정일이 지난 약 When 다음 날(KST) 앱을 열면 Then 재확인 요청이 보이고 카드 A블록에서 빠지며, 그날 KST 00:05 예약 작업 뒤에는 저장된 status도 unknown이다 |
+| AC-F05-12 | Given 체크가 없는 미래 dose 10건이 있는 약 When 사용자가 중단하면 Then 미래 dose가 0건이 되고 이미 체크된 과거 기록은 남는다. 일정 시각을 바꾸면 새 시각의 dose로 다시 만들어진다 |
+| AC-F05-13 | Given 종료 예정일이 지난 약 When 재확인에 "예"라고 답하면 Then `expected_end_date`가 null이 되고 status_confirmed_at이 갱신되며, 경과 30일이 될 때 다시 재확인을 요청한다 |
 | AC-F05-6 | Given 90일 처방 약의 status_confirmed_at이 31일 전일 때 When 오늘의 복약 화면을 열면 Then 재확인 요청이 보이고, 응답 전 카드를 만들면 그 약은 A블록에 없고 "확인 필요 약" 영역에만 있다 |
 | AC-F05-7 | Given 배우자가 체크한 일정 When 배우자가 25분 뒤 체크를 취소하면 Then 다른 계정 화면에서 5초 안에 "예정"으로 돌아가고, 다시 체크할 수 있다 |
 | AC-F05-8 | Given KST 2026-12-22 07:30(UTC 12-21 22:30) When 오늘의 복약 화면을 열면 Then 12-22 일정이 보인다 |
+| AC-F05-9 | Given 12-01 처방을 12-10 10:00에 확인했을 때 When 일정이 만들어지면 Then 12-10 10:00 이전 dose는 0건이고 이행률 집계에 "놓침"이 생기지 않는다 |
+| AC-F05-10 | Given 다른 가족 A When 클라이언트 SDK로 `checked_by`를 B로, `taken_at`을 미래 시각으로 넣어 체크하면 Then 거부되거나 `checked_by = A`, `taken_at = 서버 시각`으로 저장된다 |
+| AC-F05-11 | Given 종료 예정일이 12-20인 약 When KST 12-21 00:01에 오늘의 복약 화면을 열면 Then 예약 작업 실행 전이라도 재확인 요청이 보인다 |
 
 ### F-06. 진료·검사 일정(.ics)
 
@@ -460,12 +473,12 @@
 |---------|--------------|
 | F-07-R1 | 초대는 invitations의 토큰 해시로 하고 72시간 뒤 만료된다 |
 | F-07-R2 | 권한 프리셋은 "보기"(can_view)와 "보기+편집"(can_view, can_edit) 2개다 |
-| F-07-R3 | 관리 프로필은 MVP에서 14세 미만 자녀만 만들 수 있고, 만들 때 법정대리인 동의(`legal_guardian`)를 받는다. 성인 대리 등록은 P1(Q-19) |
+| F-07-R3 | 관리 프로필은 MVP에서 14세 미만 자녀만 만들 수 있고, 만들 때 법정대리인 동의(`legal_guardian`)를 받는다. 관리 프로필의 동의는 그 프로필의 is_manager만 주고 철회할 수 있다(보기 전용 가족은 불가, 8.5). 성인 대리 등록은 P1(Q-19) |
 | F-07-R4 | 권한을 철회하면 그 사용자가 해당 프로필로 만든 공유 링크를 모두 자동 폐기하고 audit_logs에 기록한다 |
 | F-07-R5 | 마지막 관리자(is_manager)는 제거할 수 없다 |
-| F-07-R6 | 관리 프로필에 본인이 계정을 연결하면 subject_confirmation 동의를 다시 받고, 본인이 기존 관리자 권한을 철회할 수 있다 |
+| F-07-R6 | 관리 프로필에 본인이 계정을 연결하면 subject_confirmation 동의를 다시 받고, 본인이 기존 관리자 권한을 철회할 수 있다. 연결은 본인이 받은 연결 초대 토큰을 definer 함수 `link_profile_account`로 수락하는 방법뿐이며, 편집자가 profiles의 `account_user_id`·`birth_date`를 직접 바꿀 수 없다(TR-7) |
 | F-07-R7 | 숨김 기록 유형과 알림 권한(can_notify)은 P1이며, 알림 전용 사용자에게는 약 이름 없는 일반 문구만 보낸다 |
-| F-07-R8 | 관리 프로필 대상자가 만 14세가 되면(S6) 일일 배치가 관리자에게 본인 연결을 안내한다. 미결 시 기본값(Q-30): 도래일부터 30일 유예 [확인 필요] 동안 기존 처리를 유지하고, 유예가 끝날 때까지 본인 연결이 없으면 신규 업로드·추출·공유 링크 생성을 멈추고 열람과 내보내기만 허용한다. 이 차단은 DB 트리거 TR-6으로 강제한다. 본인이 연결하면 F-07-R6 절차를 따른다 |
+| F-07-R8 | 관리 프로필 대상자가 만 14세가 되면(S6) 매일 예약 작업(`age14_notice`)이 관리자에게 본인 연결을 안내한다. 미결 시 기본값(Q-30): 도래일부터 30일 유예 [확인 필요] 동안 기존 처리를 유지하고, 유예가 끝날 때까지 본인 연결이 없으면 신규 업로드·추출·공유 링크 생성을 멈추고 열람과 내보내기만 허용한다. 이 차단은 DB 트리거 TR-6으로 강제한다. 본인이 연결하면 F-07-R6 절차를 따른다 |
 | F-07-R9 | 본인 계정이 있는 성인이 가족을 초대하거나 초대를 받을 때, 초대 수락 화면(SCR-18)에서 정보주체 본인의 `sensitive`·`overseas_transfer` 동의 상태를 보여 주고 없으면 그 자리에서 받는다. 편집자가 보낸 `consent_requests`(F-01-R10)도 같은 화면 형식으로 처리한다 |
 
 | AC ID | 수용 기준 |
@@ -476,6 +489,8 @@
 | AC-F07-4 | Given 관리자가 1명인 프로필 When 그 관리자를 제거하면 Then 거부된다 |
 | AC-F07-5 | Given "보기" 프리셋 사용자 When 기록 수정을 요청하면 Then RLS로 0행 갱신이다 |
 | AC-F07-6 | Given 만 14세 도래 후 유예 기간이 지나고 본인 연결이 없는 관리 프로필 When 관리자가 서류 업로드를 요청하면 Then 거부되고 열람은 허용된다 |
+| AC-F07-7 | Given 아버지 프로필의 편집자(딸) When 클라이언트 SDK로 profiles의 `account_user_id`를 자기 ID로, 또는 `birth_date`를 바꾸면 Then 거부되고, 아버지 동의 없는 업로드는 계속 거부된다 |
+| AC-F07-8 | Given 관리 프로필에 can_view만 있는 가족 When legal_guardian·overseas_transfer 동의를 insert하면 Then 거부된다 |
 
 ### F-08. 보험 고지 도우미
 
@@ -565,7 +580,7 @@
 |---------|--------------|
 | F-11-R1 | 설정(SCR-19)에서 동의 6종의 상태·버전·동의 시각·철회 시각을 보여 주고 항목별 철회를 제공한다. 철회 즉시 신규 처리를 멈춘다(NFR-08, 6.2) |
 | F-11-R2 | 데이터 내보내기는 프로필 단위 JSON과 사람이 읽는 PDF를 제공한다. 원본 이미지는 넣지 않고 마스킹본 링크 대신 확정 기록·복약·자가 보고·증상 메모만 넣는다. 내보내기는 정보주체 본인과 is_manager만 요청한다 |
-| F-11-R3 | 계정 삭제와 프로필 삭제를 분리한다. 계정 삭제 시 본인 프로필과 본인이 가진 접근 권한을 함께 정리하고, 본인이 마지막 관리자인 관리 프로필은 관리자 이전 또는 프로필 삭제를 먼저 요구한다(TR-1) |
+| F-11-R3 | 계정 삭제와 프로필 삭제를 분리한다. 계정 삭제를 요청하면 즉시 ① 그 사용자의 본인 프로필에 deletion_requested_at을 설정하고 ② 그 사용자가 가진 다른 프로필의 profile_access를 모두 revoke한다(TR-2가 그 사용자가 만든 공유 링크를 폐기) ③ 워커 작업(`ban_user`)으로 Auth 계정 로그인을 차단한다(워커 모듈만 가능). 본인이 마지막 관리자인 관리 프로필은 관리자 이전 또는 프로필 삭제를 먼저 요구한다(TR-1). 물리 삭제 중 cascade로 지워지는 profile_access에는 TR-1을 적용하지 않는다(8.9) |
 | F-11-R4 | 삭제 요청은 `profiles.deletion_requested_at`(계정 삭제는 해당 사용자의 모든 본인 프로필)을 설정해 접수한다. 이 값이 있으면 RLS 헬퍼(viewable·editable)와 `resolve_share_link`가 해당 프로필을 빼므로 앱 코드와 무관하게 즉시 노출이 멈춘다. 보존 기간(Q-24 기본값 30일)이 지나면 예약 작업이 DB 행과 Storage 객체를 8.12 삭제 정책대로 물리 삭제한다. 백업에 남은 사본은 백업 보존 기간(NFR-16)이 지나면 사라지며, 처리방침에 이 기간을 적는다. 진행 상태를 화면에 보여 준다 |
 | F-11-R5 | 삭제·내보내기·동의 철회는 audit_logs에 기록하고, 해당 프로필의 공유 링크·초대 토큰을 즉시 무효화하며 서명 URL 발급을 멈춘다 |
 | F-11-R6 | 처리 기한은 내보내기 7일 이내(MVP는 즉시 생성), 삭제 30일 이내를 기본으로 하고 Q-24 결론으로 조정한다 |
@@ -579,6 +594,7 @@
 | AC-F11-5 | Given 동의 철회·삭제·내보내기 When audit_logs를 조회하면 Then 행위마다 1건 이상 기록되어 있다 |
 | AC-F11-6 | Given 삭제 요청한 프로필 When 편집 권한이 있던 가족이 클라이언트 SDK로 records를 직접 조회하거나 Storage 서명 URL을 만들면 Then 0행이고 서명 URL 발급이 거부된다 |
 | AC-F11-7 | Given 계정 삭제 후 물리 삭제 작업 When auth.users 행을 지우면 Then FK 오류 없이 끝나고 audit_logs는 남되 actor 컬럼에 사용자를 되찾을 수 있는 값이 0건이다(8.12) |
+| AC-F11-8 | Given 아버지 프로필과 아이 프로필에 can_edit 권한이 있고 공유 링크를 만든 사용자 When 계정 삭제를 요청하면 Then 두 프로필의 profile_access가 즉시 revoke되고 그 사용자의 공유 링크가 모두 폐기되며, `ban_user` 작업이 끝난 뒤 로그인이 거부된다 |
 
 ### F-12. 직접 등록 복약(서류 없는 약)
 
@@ -592,7 +608,7 @@
 
 | 요구 ID | 상세 요구사항 |
 |---------|--------------|
-| F-12-R1 | 약 이름(필수), 1회량·단위, 1일 횟수, 시작일, 메모를 입력한다. 약품 정규화(M-05)는 P2이며 MVP는 자유 입력이다 |
+| F-12-R1 | 약 이름(필수), 1회량·단위, 1일 횟수, 복용 시작일(선택), 메모를 입력한다. 사용자가 적은 복용 시작일은 표시용 `reported_start_date`에 저장하고, 일정 계산용 `start_date`는 F-05-R3대로 확인일로 둔다. 약품 정규화(M-05)는 P2이며 MVP는 자유 입력이다 |
 | F-12-R2 | `medications.source_kind = self_report`로 저장하고 `source_record_ids`는 비워 둔다. `reported_by`에 입력자를 남긴다 |
 | F-12-R3 | 카드 포함 토글을 둔다. 기본값은 Q-33 결론을 따르고, 미결이면 켬이다(약 누락이 더 위험하다는 판단, 원칙 P6) |
 | F-12-R4 | 1일 횟수가 있으면 F-05와 같은 일정 미리보기·확인 절차로 체크 일정을 만든다. PRN이면 수동 기록만 허용한다(F-05-R2) |
@@ -618,13 +634,13 @@
 | 요구 ID | 상세 요구사항 |
 |---------|--------------|
 | F-13-R1 | 원본 뷰어(SCR-07)와 마스킹 미리보기(SCR-04)에 "개인정보가 보여요" 버튼을 둔다. 신고 유형은 `masking_miss`(식별자 노출), `extraction_error`(추출값 오류) 2가지다 |
-| F-13-R2 | `masking_miss` 신고 즉시 `document_pages.hidden_at`을 설정해 해당 페이지를 비공개로 바꾸고 직접 가리기 화면으로 보낸다. 비공개는 Storage select 정책이 `hidden_at`을 확인해 강제하므로 클라이언트가 직접 서명 URL을 만들어도 막힌다(8.5). 이미 발급된 서명 URL은 폐기할 수 없어 최대 30초 남는다(Q-09, H-08). 다시 가린 마스킹본이 저장되면 이전 객체를 삭제한다 |
+| F-13-R2 | `masking_miss` 신고 즉시 `report_issue` 함수가 같은 트랜잭션에서 `document_pages.hidden_at`을 설정해(보기 전용 사용자의 신고도 즉시 적용) 해당 페이지를 비공개로 바꾼다. 비공개는 Storage select 정책이 `hidden_at`을 확인해 강제하므로 클라이언트가 직접 서명 URL을 만들어도 막힌다(8.5). 재가리기는 그 프로필의 is_manager만 할 수 있고, Storage 정책도 숨김 페이지 select를 is_manager에게만 허용한다(재가리기 화면용). 다른 가족에게는 "관리자가 다시 가리는 중"을 보여 준다. 이미 발급된 서명 URL은 폐기할 수 없어 최대 30초 남는다(Q-09, H-08). 다시 가린 마스킹본이 저장되면 이전 객체를 삭제한다 |
 | F-13-R3 | 신고는 `issue_reports`에 유형·document_id·page_no·신고자·시각만 저장하고 audit_logs에 남긴다. 운영자에게는 건수와 ID만 알린다 |
 | F-13-R4 | `masking_miss` 신고 페이지는 마스킹 표본(NFR-02) 보강 후보로 집계하되, 사용자 데이터를 평가셋에 넣지 않는다(Q-25) |
 
 | AC ID | 수용 기준 |
 |-------|----------|
-| AC-F13-1 | Given masking_miss 신고 When 같은 페이지의 서명 URL을 앱 서버 또는 클라이언트 SDK로 직접 요청하면 Then 재가리기 전까지 둘 다 발급되지 않는다 |
+| AC-F13-1 | Given masking_miss 신고 When is_manager가 아닌 가족이 같은 페이지의 서명 URL을 앱 서버 또는 클라이언트 SDK로 직접 요청하면 Then 재가리기 전까지 둘 다 발급되지 않고, is_manager는 재가리기 화면에서 그 페이지를 볼 수 있다 |
 | AC-F13-2 | Given 신고 1건 When issue_reports와 audit_logs를 보면 Then 각 1건이 있고 식별자·건강정보 값 필드는 0건이다 |
 | AC-F13-3 | Given 재가리기 완료 When Storage를 점검하면 Then 이전 마스킹본 객체가 0건이다 |
 
@@ -636,7 +652,7 @@ F-xx 본문이 참조하는 모듈이다. LLM을 쓰는 모듈은 M-01 하나뿐
 |------|------|------|-----------|--------|----------|
 | M-01 | 서류 분류·필드 추출 | 멀티모달 LLM 구조화 출력(9장, Q-07·Q-18) | 마스킹본 페이지 → 부록 A 스키마 JSON | F-01 | AC-F01-5 정확도 게이트, NFR-17 |
 | M-02 | 식별자 검출·마스킹 | ① 서식 템플릿 좌표(Q-26) ② 서버 안에서 도는 OCR + 정규식(Q-23) ③ 직접 가리기. 원본을 외부 서비스로 보내지 않는다(F-01-R2a). 가림 합성은 서버 이미지 도구(9장) | 원본 페이지 → 가림 영역 bbox, 마스킹본 | F-01, F-13 | NFR-02 표본 600개 누락 0건 |
-| M-03 | 출처 위치 보정(사후 grounding) | OCR 텍스트와 추출값 문자열 대조 | 추출값 → bbox | F-01(SCR-07 하이라이트) | 2주차 게이트 미달 시 착수(12장). bbox는 nullable |
+| M-03 | 출처 위치 보정(사후 grounding) | OCR 텍스트와 추출값 문자열 대조 | 추출값 → bbox | F-01(SCR-07 하이라이트) | 3주차 정확도 게이트 미달 시 착수(12장). bbox는 nullable |
 | M-04 | 규칙 검증 | 결정적 규칙(8.10 V-01~V-07) | 추출 JSON → 필드별 validation_status, needs_attention | F-01 | 규칙별 단위 테스트 |
 | M-05 | 약품 정규화 | drug_master 후보 검색, 사용자 선택(LLM 미사용) | 약 이름 → drug_code 후보 3개 | F-10, MG-1 | P2. MVP는 정규화한 이름 문자열로 병합 |
 | M-06 | 용법 파서 | 결정적 규칙(1회량·1일 횟수·총 일수·용법 문구) | 확정 처방 → 일정 미리보기 | F-05, F-12 | AC-F05-1, 해석 불가 시 일정 미생성 |
@@ -655,16 +671,16 @@ F-xx 본문이 참조하는 모듈이다. LLM을 쓰는 모듈은 M-01 하나뿐
 | NFR-04 | 보안 | 서버 코드는 사용자 세션 클라이언트만 쓰고 RLS 우회 키를 쓰지 않음. Server Action·Route Handler 안에서도 인가 검사. 유일한 예외는 워커 모듈(`/api/internal/jobs`, 8.5 워커 권한) | 워커 모듈 밖 우회 키 사용 0건 | 코드 검색(CI, 허용 경로 1개 고정), 리뷰 체크리스트 |
 | NFR-07 | 개인정보 | 애플리케이션 로그·오류 추적에 건강정보·식별자 값을 남기지 않음(ID와 필드 경로만) | 로그 표본 1,000줄 중 민감 값 0건 | 로그 스캐너(정규식) |
 | NFR-08 | 개인정보 | 동의 6종을 항목별로 받고 철회하면 즉시 처리를 멈춤(6.2 표) | 철회 후 신규 처리 0건 | 동의 철회 통합 테스트 |
-| NFR-09 | 개인정보 | 공유 스냅샷 파기와 탈퇴 데이터 삭제 | 만료·폐기 7일 안에 스냅샷 파기 100%, 탈퇴 30일 안에 삭제(기간은 Q-24) | 일일 배치 결과 로그 |
+| NFR-09 | 개인정보 | 공유 스냅샷 파기와 탈퇴 데이터 삭제 | 만료·폐기 7일 안에 스냅샷 파기 100%, 탈퇴 30일 안에 삭제(기간은 Q-24) | 예약 작업 결과 로그 |
 | NFR-11 | 성능 | 서류 추출(마스킹 포함). 요청 안에서 동기 처리하지 않고 작업 큐로 처리한다(F-01-R13) | 업로드 요청 응답 5초 이하, 작업 대기 포함 p95 페이지당 25초 이하 | 평가셋 실행 로그, jobs 테이블 |
 | NFR-12 | 성능 | 가족 간 체크·취소 상태 반영. 기본 경로는 Supabase Realtime Postgres Changes(`medication_logs`의 INSERT·UPDATE 구독, RLS로 읽기 권한이 있는 클라이언트에만 전달. 취소는 update라 DELETE 이벤트에 의존하지 않는다). Realtime 연결이 끊기거나 구독이 거부되면 오늘의 복약 화면이 보이는 동안 3초 간격 폴링으로 대체하고, 재연결되면 폴링을 멈춘다(간격 3초 + 요청 시간이 5초 안에 들어오도록 v1.3에서 5초 → 3초로 정정) | 두 경로 모두 5초 이하 | 2개 계정 E2E 테스트 경로별 20회(Realtime 20회, Realtime 차단 후 폴링 20회) |
 | NFR-13 | 접근성 | WCAG 2.2 AA 수준: 명도 대비 4.5:1, 글자 200% 확대 시 기능 유지, 터치 영역 44px 이상 | 자동 점검 위반 0건(치명), 수동 점검 10항목 통과 | axe 자동 점검 + 수동 체크리스트 |
 | NFR-14 | 감사 로그 | 열람·공유·권한 변경·확인 행위를 audit_logs에 추가만 가능하게 기록 | 대상 이벤트 기록률 100%, update/delete 0건 | 이벤트 목록 대조 테스트 |
 | NFR-15 | 면책 | 6.3 표의 위치에 면책 문구 표시 | 지정 위치 표시율 100% | 화면 점검 체크리스트 |
 | NFR-16 | 가용성·백업 | 시연·베타 환경 백업과 복구. 백업 보존 기간은 7일 [확인 필요](호스팅 요금제 기본값 확인)이며, 삭제 요청 데이터는 이 기간이 지나면 백업에서도 사라진다(F-11-R4) | 일 1회 백업, 복구 리허설 1회 성공, 보존 기간 처리방침 기재 | 5주차 복구 리허설 기록 |
-| NFR-19 | 운영 | 예약 작업(9장)의 실행 상태를 기록하고 실패를 알린다 | 원본 삭제 작업 연속 실패 2회 시 운영자 경보, 작업 실패율 1% 이하 | 작업 실행 로그 |
 | NFR-17 | AI 운영 | 추출마다 provider, model_id, prompt_version, schema_version을 기록하고 버전이 바뀌면 평가셋 재측정 | 기록 누락 0건, 재측정 없이 버전 변경 0건 | extractions 테이블 점검, CI 게이트 |
 | NFR-18 | 비용 | 서류 1건 처리 원가(LLM 토큰 + OCR 호출)와 월 인프라 비용을 계측하고 상한을 둔다. 월 예산의 80%에 도달하면 운영자에게 경보, 100%에 도달하면 신규 추출을 수동 입력으로 돌린다 | 서류 1건 원가 상한 [확인 필요](Q-31), 시연·베타 기간 월 예산 [확인 필요](Q-31) | extractions의 토큰 사용량·OCR 호출 수 × 단가를 주간 집계. 2주차 평가셋 실행에서 첫 측정값을 얻는다 |
+| NFR-19 | 운영 | 예약 작업(9장)의 실행 상태를 기록하고 실패를 알린다 | 원본 삭제 작업 연속 실패 2회 시 운영자 경보, 작업 실패율 1% 이하 | 작업 실행 로그 |
 
 > 법 조문의 구체 요건(민감정보 별도 동의, 국외이전 근거, 법정대리인 동의 방식)은 이 문서에서 단정하지 않는다. 13장 Q-14·Q-18·Q-22에서 확정한다.
 >
@@ -737,7 +753,7 @@ F-xx 본문이 참조하는 모듈이다. LLM을 쓰는 모듈은 M-01 하나뿐
 | SCR-04 | 마스킹 미리보기 | SCR-03 | 가려진 영역 표시, 직접 가리기, 정보주체 동의 미충족 안내, "개인정보가 보여요" 신고 | F-01, F-13 | can_edit |
 | SCR-05 | 추출 확인 | SCR-04 | 행 단위 확인, 강조 필드, 원본 페이지 이동 | F-01 | can_edit |
 | SCR-06 | 타임라인 | SCR-02 | 진료과·기관·기간 필터, 미확인 배지 | F-03 | can_view |
-| SCR-07 | 기록 상세·원본 뷰어 | SCR-06 | 필드값, 출처 페이지, bbox 하이라이트, "개인정보가 보여요"·"값이 틀려요" 신고 | F-01, F-03, F-13 | can_view(보기·신고), can_edit(재가리기) |
+| SCR-07 | 기록 상세·원본 뷰어 | SCR-06 | 필드값, 출처 페이지, bbox 하이라이트, "개인정보가 보여요"·"값이 틀려요" 신고 | F-01, F-03, F-13 | can_view(보기·신고), is_manager(숨김 페이지 보기·재가리기, F-13-R2) |
 | SCR-08 | 요약 카드 | SCR-02 | 5블록 미리보기, PDF 받기 | F-04 | can_view |
 | SCR-09 | 공유 관리 | SCR-08 | 링크 생성, QR, PIN, 폐기, 열람 이력, bearer 경고 | F-04 | can_edit(생성), 생성자(폐기·잠금 해제) |
 | SCR-10 | 오늘의 복약 | SCR-02 | 예정·완료·놓침, 체크, 체크한 사람·시각, 종료·30일 주기 재확인 | F-05, F-07 | can_view(보기), can_edit(체크·재확인) |
@@ -944,18 +960,19 @@ documents / document_pages
 | documents | id, profile_id, uploaded_by | PK, FK |
 | documents | document_type | enum(5종+other), null 허용 |
 | documents | document_type_source | enum(model, user) |
-| documents | status | enum(uploaded, masking, extracting, needs_review, confirmed, failed, manual) |
-| documents | identifier_masked | boolean not null default false(false면 추출 호출 금지) |
+| documents | status | enum(uploaded, masking, awaiting_manual_mask, extracting, needs_review, confirmed, failed, manual). awaiting_manual_mask는 자동 검출 실패 후 직접 가리기 대기(E1) |
+| documents | identifier_masked | boolean not null default false. 모든 document_pages의 masked_at이 채워질 때만 true(F-01-R3a). false면 추출 호출 금지 |
 | documents | masking_version, issued_at, institution_name | null 허용 |
 | document_pages | id, document_id, page_no | unique(document_id, page_no) |
 | document_pages | storage_path | `documents/{profile_id}/{document_id}/{page}.jpg`(마스킹본만) |
 | document_pages | sha256, width_px, height_px | 중복 감지, bbox 정규화 |
+| document_pages | masked_at | 페이지 마스킹 완료 시각. 워커만 설정 |
 
 extractions / extraction_fields
 
 | 테이블 | 컬럼 | 제약 |
 |--------|------|------|
-| extractions | id, document_id, status | PK, FK. status enum(pending, done, failed). pending으로 먼저 insert한 뒤 LLM을 호출한다(F-01-R12) |
+| extractions | id, document_id, job_id, status | PK, FK. `unique(job_id)`로 같은 작업의 중복 추출을 막는다. status enum(pending, done, failed). pending으로 먼저 insert한 뒤 LLM을 호출한다(F-01-R12) |
 | extractions | provider, model_id, prompt_version, schema_version | not null |
 | extractions | raw_json, validation_report | jsonb |
 | extractions | latency_ms | int |
@@ -993,11 +1010,11 @@ medications / medication_schedules / medication_logs / drug_master
 | medications | drug_name_raw, drug_code | drug_code null 허용(M-05 사용자 선택) |
 | medications | dose_per_time numeric, dose_unit, times_per_day int, total_days int, instructions_raw | 0.5정 같은 소수 허용 |
 | medications | is_prn | boolean |
-| medications | start_date, expected_end_date | expected_end_date = start_date + total_days − 1 |
+| medications | start_date, expected_end_date, reported_start_date | start_date는 일정 확인일(KST, F-05-R3). expected_end_date = start_date + total_days − 1, 장기 복용 전환 시 null(F-05-R4). reported_start_date는 사용자가 적은 실제 복용 시작일(표시용, 일정 계산에 쓰지 않음, F-12-R1) |
 | medications | status, status_confirmed_at | enum(active, ended, stopped_by_user, unknown). status_confirmed_at은 등록·재확인 시각(F-05-R7 30일 주기 판정 기준) |
 | medication_schedules | id, medication_id, time_of_day, rule, activated_at | 규칙. activated_at null이면 미활성 |
 | medication_doses | id, medication_id, schedule_id, scheduled_at(timestamptz, KST 시각으로 계산) | 예정 시각 인스턴스. unique(medication_id, scheduled_at). 활성화 시 생성, 30일 초과·종료일 없는 약은 예약 작업이 30일치를 유지(F-05-R3) |
-| medication_logs | id, medication_id, dose_id, taken_at, checked_by, canceled_at | dose_id null = PRN 수동 기록. 부분 unique(dose_id) where canceled_at is null. 취소는 canceled_at update(F-05-R3a) |
+| medication_logs | id, medication_id, dose_id, taken_at, checked_by, canceled_at | taken_at default now(), checked_by = 현재 사용자(정책·TR-7로 강제, 사용자 삭제 시 set null). dose_id null = PRN 수동 기록. 부분 unique(dose_id) where canceled_at is null. 취소는 canceled_at update(F-05-R3a) |
 | drug_master | drug_code, product_name, ingredient, company | PK drug_code |
 | drug_master | source_url, license, fetched_at | 공공데이터 출처·이용 조건 기록 |
 
@@ -1010,13 +1027,13 @@ invitations / share_links / audit_logs / 기타
 | share_links | card_snapshot, card_schema_version | jsonb, 파기 시 null |
 | share_links | include_originals | boolean default false(P1) |
 | share_links | expires_at, revoked_at, snapshot_purged_at | 기본 24시간 |
-| share_links | pin_hash, pin_fail_count, locked_at | PIN 5회 실패 잠금 |
+| share_links | pin_hash, pin_fail_count, locked_at | PIN 숫자 6자리, 5회 실패 잠금. 모든 컬럼은 definer 함수로만 쓴다(F-04-R14) |
 | share_links | max_views, view_count | |
 | issue_reports | id, document_id, page_no, kind, reported_by, created_at, resolved_at | kind enum(masking_miss, extraction_error). 자유 텍스트·값 컬럼 없음 |
 | document_pages | hidden_at | masking_miss 신고 시 설정, 재가리기 후 null. 설정되어 있으면 서명 URL 발급 금지 |
 | audit_logs | id, actor_kind, actor_ref, profile_ref, action, target, created_at | actor_kind enum(user, share_link, system). actor_ref·profile_ref는 FK가 아닌 가명 ID(사용자·프로필 ID의 HMAC, 키는 서버 비밀). 추가만 가능. 원 ID와 연결 키를 지우면 삭제 후 되찾을 수 없다(8.12) |
 | consent_requests | id, profile_id, requested_by, types, created_at, resolved_at, result | types는 consents.type 배열. result enum(granted, declined). 정보주체 본인만 처리 |
-| jobs | id, kind, document_id, page_no, status, attempts, run_after, last_error_code, created_at | kind enum(mask, extract, purge_quarantine, purge_snapshot, purge_deleted, age14_notice, reconfirm, extend_doses). status enum(queued, running, done, failed). 값·본문 컬럼 없음(NFR-07) |
+| jobs | id, kind, document_id, page_no, status, attempts, run_after, locked_until, last_error_code, created_at | kind enum(mask, extract, purge_quarantine, purge_snapshot, purge_deleted, age14_notice, reconfirm, extend_doses, ban_user). status enum(queued, running, done, failed). 값·본문 컬럼 없음(NFR-07). page_no는 mask 작업만 채우고 extract는 서류 단위(null). 워커는 `status = queued and run_after <= now()` 또는 `status = running and locked_until < now()`(죽은 작업)인 행을 `for update skip locked`로 집고 locked_until = now() + 5분으로 선점한다 |
 | family_groups / family_members | id, name / group_id, user_id | 권한 컬럼 없음 |
 | symptoms | profile_id, body_part, severity, started_on, note, include_in_card | severity 0~10 |
 | appointments | profile_id, starts_at, institution_name, department, note | timestamptz |
@@ -1032,7 +1049,7 @@ invitations / share_links / audit_logs / 기타
 
 ### 8.4 헬퍼 함수
 
-모든 헬퍼는 `private` 스키마의 `security definer`, `set search_path = ''` 함수다. SQL 본문은 `docs/TECH-SPEC.md` 1절에 있다.
+모든 헬퍼는 `private` 스키마의 `security definer`, `set search_path = ''` 함수다. 날짜·권한 헬퍼의 SQL 본문은 `docs/TECH-SPEC.md` 1.1절, 그 밖의 함수는 1.2절에 시그니처와 필수 검사만 있고 본문은 구현 주차(12장)에 작성한다.
 
 | 함수 | 반환 | 규칙 |
 |------|------|------|
@@ -1041,7 +1058,11 @@ invitations / share_links / audit_logs / 기타
 | `private.editable_profile_ids()` | setof uuid | 위와 같되 `can_edit` 기준 |
 | `private.is_under_14(profile_id)` | boolean | `birth_date > today_kst() - 14년` |
 | `private.is_age14_grace_expired(profile_id)` | boolean | 관리 프로필(`account_user_id is null`)이고 `birth_date + 14년 + 30일(Q-30) <= today_kst()` |
-| `private.resolve_share_link(token_hash, ...)` | card_snapshot | F-04-R7 |
+| `private.resolve_share_link(token_hash, pin)` | 상태값 + card_snapshot | F-04-R7·R7a. 예외 대신 상태값 반환 |
+| `create_share_link`·`revoke_share_link`·`unlock_share_link` | share_links 행 | F-04-R14. 스냅샷은 함수 안에서 `as_of = now()`로 집계 |
+| `link_profile_account`·`request_deletion`·`correct_birth_date` | void | F-07-R6, F-11-R3·R4. profiles 보호 컬럼은 이 함수로만 변경(TR-7). `correct_birth_date`는 관리 프로필(`account_user_id is null`)의 is_manager만 호출하고 audit_logs에 남긴다 |
+| `report_issue(document_id, page_no, kind)` | void | F-13-R1·R2. viewable 사용자 누구나 호출. masking_miss면 hidden_at 설정(보기 전용 사용자도 신고 즉시 비공개 가능) |
+| `private.is_manager(profile_id)` | boolean | 현재 사용자가 그 프로필의 `is_manager = true`, `revoked_at is null` 권한을 가졌는지. 동의 insert, 숨김 페이지 select, 재가리기, 생년월일 정정이 쓴다 |
 
 ### 8.5 RLS 정책
 
@@ -1049,19 +1070,20 @@ invitations / share_links / audit_logs / 기타
 |--------|------|----------|------|
 | profiles | select | id가 viewable 목록에 있음 | viewable_profile_ids |
 | profiles | insert | 본인 프로필(account_user_id = 현재 사용자, 본인에게 is_manager 부여) 또는 14세 미만 관리 프로필(생성자에게 is_manager 부여). 두 경우 모두 같은 트랜잭션의 definer 함수로 처리 | 없음 |
-| profiles | update | editable 목록에 있음(using, with check 모두) | editable_profile_ids |
+| profiles | update | editable 목록에 있음(using, with check 모두). 바꿀 수 있는 컬럼은 display_name 등 표시 정보뿐이고 `account_user_id`·`birth_date`·`deletion_requested_at`은 definer 함수(`link_profile_account`, `request_deletion`, `correct_birth_date`)로만 바꾼다(TR-7) | editable_profile_ids, definer 함수 |
 | profiles | delete | is_manager이거나 본인. 마지막 관리자 불변식은 트리거로 검사 | 없음 |
 | profile_access | select | 본인 행이거나 해당 프로필의 is_manager | definer 함수 |
 | profile_access | insert/update/delete | 해당 프로필의 is_manager만. update는 using, with check 모두 | definer 함수 |
-| consents | select/insert | profile_id가 viewable이고 granted_by_user_id = 현재 사용자 | viewable_profile_ids |
-| consents | update | withdrawn_at 설정만, 동의 행위자 본인 | 없음 |
+| consents | select | profile_id가 viewable | viewable_profile_ids |
+| consents | insert | granted_by_user_id = 현재 사용자이고, 본인 계정 프로필이면 정보주체 본인(account_user_id = 현재 사용자), 관리 프로필이면 그 프로필의 is_manager만 | definer 함수 |
+| consents | update | withdrawn_at을 null에서 시각으로 설정하는 것만(되돌리기 금지, TR-7), 동의 행위자 본인 | 없음 |
 | consents | delete | 금지(정책 없음) | 없음 |
 | documents | select | viewable | viewable_profile_ids |
-| documents | insert/update/delete | editable(update는 using, with check 모두) | editable_profile_ids |
+| documents | insert/update/delete | editable(update는 using, with check 모두). status·identifier_masked는 워커만 바꾼다(TR-7) | editable_profile_ids |
 | document_pages, extractions, extraction_fields | select / 쓰기 | 상위 document의 profile_id 기준 viewable / editable | 두 헬퍼 |
 | records, self_reports, symptoms, medications, medication_schedules | select / insert·update·delete | viewable / editable(update는 using, with check 모두) | 두 헬퍼 |
 | medication_doses | select / insert·update·delete | viewable / editable(생성은 일정 확인 시와 예약 작업) | 두 헬퍼 |
-| medication_logs | select / insert | viewable / editable(체크는 can_edit 필요) | 두 헬퍼 |
+| medication_logs | select / insert | viewable / editable이고 `checked_by = (select auth.uid())`(체크는 can_edit 필요) | 두 헬퍼 |
 | medication_logs | update | `canceled_at` 설정만, 체크한 본인만, `taken_at` 30분 안. using, with check 모두 | 없음 |
 | medication_logs | delete | 금지(취소는 update, F-05-R3a) | 없음 |
 | consent_requests | select | 요청자 또는 정보주체 본인 | definer 함수 |
@@ -1070,13 +1092,13 @@ invitations / share_links / audit_logs / 기타
 | jobs | 전체 | 사용자 정책 없음. 사용자 요청은 definer 함수로 작업을 넣고, 처리·조회는 워커만 한다 | definer 함수 |
 | appointments, insurance_policies | select / 쓰기 | viewable / editable | 두 헬퍼 |
 | share_links | select | 생성자, is_manager, 또는 정보주체 본인(profiles.account_user_id = 현재 사용자) | definer 함수 |
-| share_links | insert | editable 프로필(F-04-R11), created_by = 현재 사용자 | editable_profile_ids |
-| share_links | update | 생성자만(revoked_at, locked_at 해제). using, with check 모두 | 없음 |
-| share_links | delete | 금지(폐기는 update) | 없음 |
+| share_links | insert | 사용자 정책 없음. `create_share_link` definer 함수만(F-04-R14). 함수 안에서 editable(F-04-R11) 확인 | definer 함수 |
+| share_links | update | 사용자 정책 없음. 폐기·잠금 해제는 생성자만 `revoke_share_link`·`unlock_share_link` 함수로 | definer 함수 |
+| share_links | delete | 금지(폐기는 `revoke_share_link`) | 없음 |
 | invitations | select/insert/delete | 해당 프로필 is_manager. 수락은 definer 함수로만 | definer 함수 |
 | audit_logs | insert | definer 함수로만 | definer 함수 |
 | audit_logs | select | 해당 프로필 is_manager 또는 정보주체 본인(본인이 관리자 권한을 철회한 뒤에도 자기 열람 이력은 본다). `profile_ref`가 가명이므로 definer 함수가 요청 프로필 ID의 가명을 계산해 거른다 | definer 함수 |
-| issue_reports | select / insert | viewable 프로필의 문서 / viewable 프로필의 문서, reported_by = 현재 사용자 | viewable_profile_ids |
+| issue_reports | select / insert | viewable 프로필의 문서 / 사용자 정책 없음. `report_issue` definer 함수만(viewable 확인, reported_by = 현재 사용자, masking_miss면 같은 트랜잭션에서 hidden_at 설정) | viewable_profile_ids, definer 함수 |
 | issue_reports | update/delete | 금지(해결 처리는 definer 함수) | 없음 |
 | audit_logs | update/delete | 금지 | 없음 |
 | drug_master | select | authenticated 읽기 전용 | 없음 |
@@ -1085,9 +1107,9 @@ invitations / share_links / audit_logs / 기타
 | family_groups | select / insert·update·delete | 본인이 멤버인 그룹 / 그룹 생성자만(update는 using, with check 모두) | definer 함수 |
 | family_members | select / insert·delete | 같은 그룹 멤버 / 그룹 생성자만(초대 수락은 definer 함수). 멤버십은 권한을 주지 않는다 | definer 함수 |
 
-Storage 정책(자연어): `documents` 버킷은 비공개다. select는 ① 객체 경로의 첫 폴더(profile_id)가 viewable 목록에 있고(삭제 요청 프로필은 헬퍼에서 빠짐) ② 그 경로의 `document_pages.hidden_at`이 null일 때만 허용한다. 서명 URL 발급도 이 select 정책을 따르므로 앱 서버를 거치지 않는 직접 요청도 막힌다(F-13-R2, F-11-R4). 쓰기는 editable 목록으로 확인한다. `quarantine` 버킷은 업로드한 본인만 insert할 수 있고 select 정책은 두지 않으며, 워커가 처리 후 객체를 지운다. 정확한 정책 식은 Q-20과 함께 검증한다.
+Storage 정책(자연어): `documents` 버킷은 비공개다. select는 ① 객체 경로의 첫 폴더(profile_id)가 viewable 목록에 있고(삭제 요청 프로필은 헬퍼에서 빠짐) ② 그 경로의 `document_pages.hidden_at`이 null이거나 현재 사용자가 그 프로필의 is_manager일 때만 허용한다(숨김 페이지는 재가리기하는 관리자만 봄, F-13-R2). 서명 URL 발급도 이 select 정책을 따르므로 앱 서버를 거치지 않는 직접 요청도 막힌다(F-13-R2, F-11-R4). 사용자 쓰기 정책은 없고 마스킹본은 워커만 쓴다. `quarantine` 버킷 insert는 경로 `{profile_id}/{document_id}/{page}`에서 ① profile_id가 editable 목록에 있고 ② 같은 profile_id의 documents 행(document_id)이 현재 사용자가 올린 `uploaded` 상태일 때만 허용한다. documents insert는 TR-5·TR-6을 통과해야 하므로, 동의 없는 프로필에는 원본을 올릴 수 없다. select 정책은 두지 않으며 워커가 처리 후 객체를 지운다. 정확한 정책 식은 Q-20과 함께 검증한다.
 
-워커 권한: 마스킹·원본 삭제·물리 삭제처럼 사용자 세션 없이 도는 작업은 RLS 우회 키가 필요하다. 이 키는 워커 전용 Route Handler(`/api/internal/jobs`, 예약 작업의 공유 비밀로만 호출) 한 모듈에서만 쓰고, 그 밖의 서버 코드에서는 쓰지 않는다(NFR-04의 유일한 예외, CI 코드 검색으로 위치 고정). Storage 객체는 Storage API로 지우고 `storage.objects` 행을 SQL로 직접 지우지 않는다(SQL 삭제는 실제 파일을 남길 수 있음 [확인 필요]).
+워커 권한: 마스킹·원본 삭제·물리 삭제·로그인 차단처럼 사용자 세션 없이 도는 작업은 RLS 우회 키가 필요하다. 이 키는 워커 전용 Route Handler(`/api/internal/jobs`, 공유 비밀로만 호출) 한 모듈에서만 쓰고, 그 밖의 서버 코드에서는 쓰지 않는다(NFR-04의 유일한 예외, CI 코드 검색으로 위치 고정). Storage 객체는 Storage API로 지우고 `storage.objects` 행을 SQL로 직접 지우지 않는다(SQL 삭제는 실제 파일을 남길 수 있음 [확인 필요]).
 
 ### 8.6 필드 → 기록 매핑 규칙
 
@@ -1115,26 +1137,29 @@ Storage 정책(자연어): `documents` 버킷은 비공개다. select는 ① 객
 | 함정 | 대응 |
 |------|------|
 | 정책 재귀 | profile_access를 조회하는 정책은 헬퍼 함수로만 작성 |
-| 인가 누락 | 사용자 세션 클라이언트(`createServerClient`)만 사용하고 Server Action·Route Handler 안에서도 인가를 검사한다. RLS 우회 키는 쓰지 않는다(Q-20). 익명 경로는 `private.resolve_share_link`로만 접근하며 원본은 받지 못한다(MVP) |
+| 인가 누락 | 사용자 세션 클라이언트(`createServerClient`)만 사용하고 Server Action·Route Handler 안에서도 인가를 검사한다. RLS 우회 키는 워커 모듈 밖에서 쓰지 않는다(8.5 워커 권한, Q-20). 익명 경로는 `resolve_share_link`로만 접근하며 원본은 받지 못한다(MVP) |
+| 컬럼 단위 변경 | RLS는 "어느 행"만 제한하고 "어느 컬럼"은 막지 못한다. 권한·동의·상태·시각처럼 사용자가 바꾸면 안 되는 컬럼은 ① 테이블 UPDATE 권한을 revoke하고 definer 함수로만 바꾸거나 ② 변경 가능 컬럼 화이트리스트 트리거(TR-7)로 막는다 |
+| 작업 중복 실행 | 예약 작업과 즉시 호출이 겹칠 수 있다. 워커는 `for update skip locked`와 `locked_until`로 작업을 선점하고, 외부 호출 결과는 `unique(job_id)`로 한 번만 저장한다 |
 | 권한 철회 후 잔여 | revoked_at 이후 서명 URL 발급과 푸시를 멈추고, 이미 발급된 공유 링크 목록을 관리자에게 보여 준다 |
 | 로그 유출 | 오류 추적 도구에 요청 본문을 보내지 않도록 마스킹 설정 |
-| 날짜 기준 | DB 기본 시간대는 UTC일 수 있다 [확인 필요]. `current_date`·`now()::date`를 직접 쓰지 않고 `private.today_kst()`만 쓴다. 앱 코드도 날짜 계산에 Asia/Seoul을 명시한다(AC-F05-8) |
+| 날짜 기준 | DB 기본 시간대는 UTC일 수 있다 [확인 필요]. `current_date`·`now()::date`를 직접 쓰지 않고 `private.today_kst()`만 쓴다. 앱 코드도 날짜 계산에 Asia/Seoul을 명시한다(AC-F05-8). pg_cron 일정 식은 UTC로 해석된다고 보고 KST 시각을 UTC로 바꿔 적는다(KST 00:05 = `5 15 * * *`) [확인 필요] |
 | 앱 코드에만 있는 차단 | 신고 페이지, 삭제 요청, 14세 유예 종료, 동의 없음처럼 "보이면 안 되는·하면 안 되는" 상태는 앱 코드가 아니라 RLS·Storage 정책·트리거(TR-5·TR-6)로 강제한다. 클라이언트 SDK 직접 호출로 우회되기 때문이다 |
 | 외부 호출 뒤 차단 | 외부 LLM 호출 전에 DB 검사를 통과해야 한다. extractions를 먼저 insert하고 호출한다(F-01-R12) |
 | 날짜 의존 집계 | 카드 집계처럼 결과가 오늘 날짜에 따라 바뀌는 함수는 기준 시각을 인자로 받는다(F-04-R1a) |
 
-### 8.9 트리거 규칙 (TR-1~TR-6)
+### 8.9 트리거 규칙 (TR-1~TR-7)
 
 RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. 트리거 함수는 `private` 스키마에 두고 `security definer`, `set search_path = ''`로 만든다. 트리거가 남기는 audit_logs의 `actor_kind`는 `system`이다.
 
 | TR-ID | 대상 테이블·시점 | 규칙 | 위반 시 | 검증 |
 |-------|----------------|------|--------|------|
-| TR-1 | profile_access before update/delete | 프로필의 마지막 유효 관리자(`is_manager = true`, `revoked_at is null`)를 제거하거나 is_manager를 false로 바꿀 수 없다 | 예외 발생, 변경 0행 | AC-F07-4 |
+| TR-1 | profile_access before update/delete | 프로필의 마지막 유효 관리자(`is_manager = true`, `revoked_at is null`)를 제거하거나 is_manager를 false로 바꿀 수 없다. 단, 부모 profiles 행이 삭제되는 중(cascade)이거나 `deletion_requested_at`이 설정된 프로필에는 적용하지 않는다 | 예외 발생, 변경 0행 | AC-F07-4, AC-F11-7 |
 | TR-2 | profile_access after update | `revoked_at`이 설정되거나 `can_edit`이 false로 바뀌면, 그 사용자가 해당 프로필로 만든 유효한 share_links에 `revoked_at = now()`를 설정하고 링크마다 audit_logs 1건을 남긴다 | 해당 없음(자동 처리) | AC-F07-3, S6 4단계 |
 | TR-3 | share_links before update | `card_snapshot`은 null로 바꾸는 것(파기)만 허용하고 다른 값으로 고칠 수 없다. `token_hash`, `profile_id`, `created_by`는 바꿀 수 없다 | 예외 발생 | F-04-R12, AC-F04-2 |
-| TR-4 | extractions before insert | 상위 documents의 `identifier_masked`가 false이면 추출 행을 만들 수 없다 | 예외 발생, LLM 호출 전 차단 | AC-F01-1, 8.8 마스킹 우회 |
-| TR-5 | documents before insert, extractions before insert | 정보주체 기준 유효 동의(`withdrawn_at is null`)가 있어야 한다. documents: 본인 계정 프로필은 `granted_by_user_id = profiles.account_user_id`인 `sensitive`, 관리 프로필은 `legal_guardian`. extractions: 위 조건 + 본인 계정 프로필은 정보주체 본인의 `overseas_transfer`(관리 프로필은 법정대리인의 `overseas_transfer`) | 예외 발생, 업로드·LLM 호출 전 차단 | AC-F01-7, AC-F01-8, AC-F01-10, AC-F07-2, AC-F11-1 |
+| TR-4 | extractions before insert | 상위 documents의 `identifier_masked`가 false이거나 masked_at이 null인 document_pages가 하나라도 있으면 추출 행을 만들 수 없다 | 예외 발생, LLM 호출 전 차단 | AC-F01-1, AC-F01-13 |
+| TR-5 | documents before insert, extractions before insert | 정보주체 기준 유효 동의(`withdrawn_at is null`)가 있어야 한다. documents: 본인 계정 프로필은 `granted_by_user_id = profiles.account_user_id`인 `sensitive`, 관리 프로필은 insert 당시 is_manager인 사용자가 준 `legal_guardian`. extractions: 위 조건 + 본인 계정 프로필은 정보주체 본인의 `overseas_transfer`(관리 프로필은 법정대리인의 `overseas_transfer`) | 예외 발생, 업로드·LLM 호출 전 차단 | AC-F01-7, AC-F01-8, AC-F01-10, AC-F07-2, AC-F11-1 |
 | TR-6 | documents·extractions·share_links before insert | `private.is_age14_grace_expired(profile_id)`가 true이면(14세 도래 후 유예 종료, 본인 미연결) 만들 수 없다. 열람·내보내기는 막지 않는다 | 예외 발생 | AC-F07-6 |
+| TR-7 | profiles·consents·documents·document_pages·medication_logs before update, medication_logs before insert | 사용자 세션의 변경은 테이블별 허용 컬럼만 바꿀 수 있다. profiles: 표시 정보만(`account_user_id`·`birth_date`·`deletion_requested_at` 금지). consents: `withdrawn_at` null → 시각만(되돌리기 금지). documents: `document_type`·`document_type_source` 등 사용자 확인 값만(`status`·`identifier_masked` 금지). document_pages: `hidden_at` 설정만(해제와 `masked_at`은 워커). medication_logs: insert 시 `checked_by`를 `auth.uid()`, `taken_at`을 `now()`로 덮어쓰고, update는 `canceled_at` null → 시각만, `taken_at` + 30분 안. definer 함수와 워커의 변경은 함수 안에서 설정한 세션 변수로 구분해 통과시킨다(위조 방지 방법은 1주차에 확정 [확인 필요], TECH-SPEC 1.2) | 예외 발생 | AC-F07-7, AC-F04-12, AC-F05-10 |
 
 > 14세 도래 **안내**(F-07-R8)는 현재 날짜에 따라 발생하는 사건이므로 예약 작업(`age14_notice`)으로 처리한다. 유예 종료 **차단**은 insert 시점에 날짜를 계산하는 TR-6이 맡는다. 14세 여부는 generated 컬럼으로 만들지 않는다(현재 날짜 의존).
 
@@ -1165,10 +1190,10 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | 대상 | 계정·프로필 물리 삭제 시 처리 | 이유 |
 |------|---------------------------|------|
 | profiles와 하위 건강정보(documents, document_pages, extractions, extraction_fields, records, self_reports, symptoms, medications, medication_*, appointments, insurance_policies, share_links, issue_reports, consent_requests) | `on delete cascade`, Storage 객체는 워커가 Storage API로 먼저 삭제 | 건강정보는 남기지 않는다 |
-| profile_access, invitations, family_members, push_subscriptions | 사용자·프로필 삭제 시 cascade | 권한 잔여 방지 |
+| profile_access, invitations, family_members, push_subscriptions | 사용자·프로필 삭제 시 cascade. 이때 TR-1(마지막 관리자)은 적용되지 않는다 | 권한 잔여 방지 |
 | consents | 프로필 삭제 시 cascade. 동의 증빙 보존 의무가 있으면 Q-24에서 기간을 정해 별도 보관 | 법적 보존 여부 미정 |
 | medication_logs.checked_by, documents.uploaded_by 등 다른 사람 프로필에 남은 행위자 칼럼 | `on delete set null`(삭제된 사용자의 체크·업로드 기록은 "탈퇴한 사용자"로 표시) | 남은 가족의 기록은 유지 |
-| audit_logs | 지우지 않는다. FK가 없고 가명 ID(HMAC)만 있으므로 원 ID가 지워지면 되찾을 수 없다 | 추가만 가능 원칙과 삭제권 양립 |
+| audit_logs | 지우지 않는다. FK가 없고 가명 ID(HMAC)만 있으므로 원 ID가 지워지면 되찾을 수 없다. HMAC 키는 DB 밖 서버 비밀(환경 변수)에 두어 DB 덤프만으로 가명을 되돌릴 수 없게 한다. 가명 계산이 필요한 definer 함수(감사 기록·조회)에 키를 넘기는 방식은 1주차에 정한다 [확인 필요] | 추가만 가능 원칙과 삭제권 양립 |
 | 백업 | 선택 삭제하지 않고 보존 기간(NFR-16) 경과로 소멸. 처리방침에 기재 | 백업 단위 삭제 불가 |
 
 ---
@@ -1188,8 +1213,8 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | DB 권한 | Postgres RLS + security definer 헬퍼(`search_path = ''`), 정책 안 `(select auth.uid())` | 프로필 단위 권한 | tech-notes §4, https://supabase.com/docs/guides/database/postgres/row-level-security |
 | 파일 저장 | Supabase Storage 비공개 버킷 | 마스킹본 페이지 저장, 경로 첫 폴더 기반 정책 | tech-notes §4, https://supabase.com/docs/guides/storage/security/access-control |
 | 원본 열람 | Storage `createSignedUrl(path, 30)` | 로그인한 can_view 사용자에게 30초 원본 열람(발급 후 폐기 불가, Q-09) | tech-notes §4, https://supabase.com/docs/reference/javascript/storage-from-createsignedurl |
-| 예약 작업 | Supabase pg_cron + pg_net(`net.http_post`) | 1분마다 워커 Route Handler(`/api/internal/jobs`)를 공유 비밀과 함께 호출. 매시간 격리 버킷 원본 삭제, 매일 스냅샷 파기·14세 안내·30일 재확인·복약 예정 시각 연장·삭제 요청 물리 삭제(NFR-19). Storage lifecycle policy는 버전 관리된 이전 버전만 지우므로(public alpha) 현재 객체의 TTL 삭제에 쓸 수 없다 | context7 `/websites/supabase`(2026-12-09 조회), https://supabase.com/docs/guides/database/extensions/pg_net , https://supabase.com/docs/guides/storage/buckets/lifecycle-policies |
-| 작업 큐 | `jobs` 테이블(8.2) + 워커 Route Handler | 페이지 단위 마스킹·추출, 1회 재시도, 상태 갱신(F-01-R13). 워커 1회 실행은 호스팅 함수 시간 제한 안에서 끝나는 개수만 처리 | 0주차 호스팅 결정 [확인 필요] |
+| 예약 작업 | Supabase pg_cron + pg_net(`net.http_post`) | 매분: 놓친 큐 작업 줍기(안전망)와 업로드 55분이 지난 격리 버킷 원본 삭제. 매일 KST 00:05(`5 15 * * *`, UTC 해석 가정 [확인 필요]): 스냅샷 파기·14세 안내·복약 status 정리·예정 시각 연장. 매일 KST 03:00: 삭제 요청 물리 삭제(NFR-19). 모든 작업은 멱등하게 작성한다. Storage lifecycle policy는 버전 관리된 이전 버전만 지우므로(public alpha) 현재 객체의 TTL 삭제에 쓸 수 없다 | context7 `/websites/supabase`(2026-12-09 조회), https://supabase.com/docs/guides/database/extensions/pg_net , https://supabase.com/docs/guides/storage/buckets/lifecycle-policies |
+| 작업 큐 | `jobs` 테이블(8.2) + 워커 Route Handler | 페이지 단위 마스킹, 서류 단위 추출, 1회 재시도, 상태 갱신(F-01-R13). jobs insert 트리거가 pg_net으로 워커를 즉시 호출해 대기를 없애고, 1분 cron은 실패한 호출을 줍는다. 선점은 `for update skip locked` + `locked_until`(8.2). 워커 1회 실행은 호스팅 함수 시간 제한 안에서 끝나는 개수만 처리 | 0주차 호스팅 결정 [확인 필요] |
 | 이미지 처리 | sharp `composite`(가림 사각형 합성), 브라우저 HEIC→JPEG 변환 | 마스킹본 생성(M-02). sharp 사전 빌드 바이너리는 HEIC·PDF 입력을 지원하지 않으므로 HEIC는 클라이언트 변환, PDF는 별도 래스터화 도구 | context7 `/lovell/sharp`(2026-12-09 조회), TECH-SPEC 4.1 |
 | PDF 래스터화 | [확인 필요](9.2 스파이크 S-03) | 업로드 PDF를 페이지 이미지로 변환, 활성 콘텐츠 제거 | 9.2 |
 | 실시간 동기화 | Supabase Realtime Postgres Changes. `alter publication supabase_realtime add table medication_logs`로 대상 테이블을 publication에 추가하고 클라이언트가 `postgres_changes`의 INSERT·UPDATE를 구독 | 가족 간 복약 체크·취소 반영(NFR-12). RLS가 걸린 테이블의 변경은 읽기 권한이 있는 클라이언트에만 전달된다. 연결 실패 시 3초 폴링 대체. 동시 연결 한도·요금은 Q-29 | context7 `/websites/supabase`(2026-12-09 조회), https://supabase.com/docs/guides/realtime/postgres-changes , https://supabase.com/docs/guides/realtime/authorization |
@@ -1217,11 +1242,11 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 
 | S-ID | 확인할 것 | 통과 기준 | 실패 시 기본값 | 관련 |
 |------|----------|----------|---------------|------|
-| S-01 | 예약 작업이 워커를 부르는 경로(pg_cron → pg_net → `/api/internal/jobs`)와 공유 비밀 검증 | 1분 주기 호출 10회 연속 성공, 비밀 없는 호출 거부 | 호스팅 cron으로 같은 엔드포인트 호출 | D1, NFR-19 |
-| S-02 | 워커 1회 실행에서 처리 가능한 페이지 수(호스팅 함수 시간 제한 안) | 10페이지 서류가 5분 안에 needs_review | 실행당 1페이지씩 처리 | D2, NFR-11 |
-| S-03 | PDF 래스터화 도구와 HEIC 브라우저 변환 | 평가셋 PDF·HEIC 각 5개가 JPEG 페이지로 변환되고 PDF 활성 콘텐츠가 남지 않음 | PDF 업로드는 P1로 미루고 이미지 업로드만 지원 | D4, F-01-R1 |
-| S-04 | 서식 템플릿 좌표 가리기와 서버 안 OCR의 주민등록번호 검출률 | 평가셋 서식 50장에서 누락 0건 | 직접 가리기 필수(Q-23 기본값), SC-S1-1은 5분 기준 | D3, M-02 |
-| S-05 | Realtime UPDATE 이벤트가 RLS 권한 있는 구독자에게만 오는지 | 권한 없는 계정 수신 0건, 권한 계정 20회 중 20회 수신 | 폴링만 사용 | D13, NFR-12 |
+| S-01 | 워커 호출 경로(jobs insert 트리거와 pg_cron → pg_net → `/api/internal/jobs`), 공유 비밀 검증, pg_cron 일정 식의 시간대 | 즉시 호출 지연 2초 이하, 1분 주기 호출 10회 연속 성공, 비밀 없는 호출 거부, 같은 작업 동시 호출 시 처리 1회 | 호스팅 cron으로 같은 엔드포인트 호출 | NFR-19, NFR-11 |
+| S-02 | 워커 1회 실행에서 처리 가능한 페이지 수(호스팅 함수 시간 제한 안) | 10페이지 서류가 5분 안에 needs_review | 실행당 1페이지씩 처리 | NFR-11 |
+| S-03 | PDF 래스터화 도구와 HEIC 브라우저 변환 | 평가셋 PDF·HEIC 각 5개가 JPEG 페이지로 변환되고 PDF 활성 콘텐츠가 남지 않음 | PDF 업로드는 P1로 미루고 이미지 업로드만 지원 | F-01-R1 |
+| S-04 | 서식 템플릿 좌표 가리기와 서버 안 OCR의 주민등록번호 검출률 | 평가셋 서식 50장에서 누락 0건 | 직접 가리기 필수(Q-23 기본값), SC-S1-1은 5분 기준 | M-02, F-01-R2a |
+| S-05 | Realtime UPDATE 이벤트가 RLS 권한 있는 구독자에게만 오는지 | 권한 없는 계정 수신 0건, 권한 계정 20회 중 20회 수신 | 폴링만 사용 | NFR-12 |
 | S-06 | 한글 PDF 렌더링(Q-03) | 한글 글리프 실렌더링 | 인쇄용 HTML | F-04-R4 |
 
 ---
@@ -1292,16 +1317,16 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | R-01 | 디지털의료기기 해당성(SaMD): 기능이 진단·치료 보조로 해석될 수 있음 | 높음 | 중간 | ① 판단·권고·위험도 표시 금지(Non-goals) ② LLM 미사용 결정적 카드 ③ 디지털의료제품법 체계에서 식약처 사전 상담(Q-15) | 기능 확장(P2) 때 경계가 다시 흐려질 수 있음 | PM |
 | R-02 | 개인정보: 민감정보 처리와 LLM 벤더 국외이전 | 높음 | 중간 | ① sensitive·overseas_transfer 별도 동의 ② 미동의 시 수동 입력 대체 ③ 벤더 학습 미사용·무보존 계약(Q-18) ④ 처리방침에 이전 국가·항목 공개(Q-14) | 벤더 정책 변경, 동의 근거의 적법성 해석 | PM, 변호사 |
 | R-03 | 보험업법: 청구·고지 도우미가 모집이나 판단으로 해석될 수 있음 | 중간 | 중간 | ① 판단 없는 고정 문구 ② 보장·환급 판단 문구 금지 테스트 ③ 실손24 외부 이동만 ④ F-08은 Q-16 결론 전 착수하지 않음 | 법률 해석 결과에 따라 F-09 축소 가능 | PM, 변호사 |
-| R-04 | AI 오추출(특히 약 용량·일수) | 높음 | 중간 | ① 행 단위 사용자 확인 ② 규칙 검증(V-01~V-07) ③ 확정 데이터만 카드·일정에 사용 ④ 2주차 정확도 게이트와 사후 grounding | 사용자가 확인 단계에서 오류를 못 보고 넘길 수 있음 | 개발 리드 |
+| R-04 | AI 오추출(특히 약 용량·일수) | 높음 | 중간 | ① 행 단위 사용자 확인 ② 규칙 검증(V-01~V-07) ③ 확정 데이터만 카드·일정에 사용 ④ 3주차 정확도 게이트와 사후 grounding | 사용자가 확인 단계에서 오류를 못 보고 넘길 수 있음 | 개발 리드 |
 | R-05 | 공유 링크 bearer 위험: 토큰을 가진 누구나 열람(전달·인쇄본 포함) | 중간 | 중간 | ① 24시간 기본 만료 ② 즉시 폐기 ③ PIN(QR 인쇄 시 기본 켬) ④ 원본 기본 비공개 ⑤ 열람 이력 표시 | 만료 전에 전달된 링크는 열람될 수 있음 | 개발 리드 |
-| R-06 | 서류 이미지 속 주민등록번호 노출 | 높음 | 높음 | ① 격리 버킷 처리 후 즉시 삭제 + 매시간 예약 작업 삭제(F-01-R2) ② 템플릿·서버 내 OCR 검출 + 직접 가리기 ③ 마스킹 전 추출 차단 ④ 원본을 외부 OCR로 보내지 않음(F-01-R2a) | 비정형 위치에 적힌 번호의 검출 누락, 예약 작업 장애 시 원본 잔존(NFR-19 경보) | 개발 리드 |
+| R-06 | 서류 이미지 속 주민등록번호 노출 | 높음 | 높음 | ① 격리 버킷 처리 후 즉시 삭제 + 매분 예약 작업이 55분 경과 원본 삭제(F-01-R2) ② 템플릿·서버 내 OCR 검출 + 직접 가리기 ③ 마스킹 전 추출 차단 ④ 원본을 외부 OCR로 보내지 않음(F-01-R2a) | 비정형 위치에 적힌 번호의 검출 누락, 예약 작업 장애 시 원본 잔존(NFR-19 경보) | 개발 리드 |
 | R-07 | 미성년·대리 동의 요건 미충족 | 높음 | 중간 | ① 14세 미만 legal_guardian 동의 ② 성인 대리 등록 P1 연기 ③ 동의 방식 자문(Q-22) | 법정대리인 확인 수준이 부족하다고 판단될 가능성 | PM, 변호사 |
-| R-08 | 1~2인 팀 5주 일정 초과 | 중간 | 높음 | ① 연기 순서 사전 확정: 자동 마스킹 검출(직접 가리기만 유지) → Realtime(폴링만 유지) → F-04 QR(링크만 유지) → F-07 관리 프로필 ② 주차별 완료 기준 ③ 1주차 기술 스파이크 ④ 평가셋 수집을 1·2주차로 분할 | 시연 범위 축소 | PM |
+| R-08 | 1~2인 팀 5주 일정 초과 | 중간 | 높음 | ① 연기 순서 사전 확정: 자동 마스킹 검출(직접 가리기만 유지) → Realtime(폴링만 유지) → F-04 QR(링크만 유지) → F-07 관리 프로필 ② 주차별 완료 기준 ③ 1주차 기술 스파이크 ④ 평가셋 수집을 1~3주차로 분할하고 정확도 게이트를 3주차 말(12-31)에 판정 | 시연 범위 축소 | PM |
 | R-09 | 공공 API·외부 서비스 정책 변경 | 낮음 | 중간 | ① F-10 P2 ② 캐시와 출처 기록 | 서비스 중단 시 기능 일시 불가 | 개발 리드 |
 | R-10 | 모델 버전 변경으로 추출 품질 변동 | 중간 | 중간 | ① 실행 메타 기록 ② 버전 변경 시 평가셋 재측정 CI 게이트 | 재측정 주기 사이의 품질 저하 | 개발 리드 |
 | R-11 | Realtime 연결 불안정·한도 초과로 가족 간 체크 상태가 늦게 보임 | 중간 | 중간 | ① 3초 폴링 대체 경로를 기본 구현(NFR-12) ② 연결 상태를 화면에 표시(WF-5) ③ unique 제약으로 중복 체크 차단(F-05-R3) ④ 동시 연결 한도 확인(Q-29) | 폴링 중 배터리·요청량 증가 | 개발 리드 |
 | R-12 | LLM·OCR 비용이 예산을 넘음 | 중간 | 중간 | ① 서류 1건 원가 계측과 상한(NFR-18) ② 80% 경보, 100%에서 수동 입력 전환 ③ 페이지·파일 상한(F-01-R1) ④ 평가셋 실행 비용을 2주차에 먼저 측정 | 사용량 급증 시 일부 사용자가 수동 입력을 쓰게 됨 | PM |
-| R-13 | 14세 도래 전환을 놓쳐 본인 동의 없이 처리가 계속됨 | 높음 | 낮음 | ① 일일 배치와 관리자 안내(F-07-R8) ② 유예 후 신규 처리 중단 기본값(Q-30) ③ AC-F07-6 자동 테스트 | 유예 기간의 적법성 해석 | PM, 변호사 |
+| R-13 | 14세 도래 전환을 놓쳐 본인 동의 없이 처리가 계속됨 | 높음 | 낮음 | ① 매일 예약 작업과 관리자 안내(F-07-R8) ② 유예 후 신규 처리 중단 기본값(Q-30) ③ AC-F07-6 자동 테스트 | 유예 기간의 적법성 해석 | PM, 변호사 |
 | R-14 | 문제 가설이 틀렸거나 지불 의향이 낮음 | 높음 | 중간 | ① 1.6 인터뷰로 1주차까지 문제 검증 ② 베타 사업 KPI(10.4)로 리텐션·지불 의향 판정 ③ 14.5 판정 기준에 따라 범위 조정 | 표본이 작아 결론이 흔들릴 수 있음 | PM |
 | R-15 | 워커용 RLS 우회 키 유출·오용 | 높음 | 낮음 | ① 워커 모듈 한 곳에서만 사용(NFR-04, CI 경로 고정) ② 워커 엔드포인트는 예약 작업 공유 비밀로만 호출 ③ 워커는 jobs에 적힌 작업만 수행하고 사용자 입력을 받지 않음 | 키가 노출되면 RLS 전체가 무력화됨 | 개발 리드 |
 | R-16 | 예약 작업·워커 장애로 원본 삭제, 스냅샷 파기, 물리 삭제가 밀림 | 높음 | 중간 | ① 처리 직후 즉시 삭제가 기본 경로(예약 작업은 보조) ② 연속 실패 2회 경보(NFR-19) ③ 작업은 멱등하게 작성해 재실행 가능 | 장애 동안 원본이 1시간 넘게 남을 수 있음 | 개발 리드 |
@@ -1318,8 +1343,8 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | H-06 | 공유 링크 유출 | 전달·분실 | 민감정보 노출 | 24시간, PIN, 폐기, 원본 비공개 | AC-F04-3~5 |
 | H-07 | 복용 중인 약이 카드에서 빠짐 | 처방전 없는 약 미등록, 장기 처방 약의 재확인 누락 | 의사가 불완전한 목록을 전체 목록으로 오해 | 직접 등록(F-12), 30일 주기 재확인(F-05-R7), A블록 고정 문구(F-04-R13) | AC-F12-1, AC-F04-9, AC-F04-10 |
 | H-08 | 저장된 마스킹본에 식별자 노출 | 자동 검출 누락 후 사용자가 직접 가리기도 놓침 | 고유식별정보 노출 | 신고 즉시 비공개·재가리기(F-13), Storage 정책으로 강제. 잔여: 이미 발급된 서명 URL은 최대 30초 유효 | AC-F13-1, AC-F13-3 |
-| H-10 | 체크 취소가 다른 가족에게 안 보임 | 취소가 화면에 반영되지 않아 "이미 먹임"으로 오해 | 미복용 | 취소를 update로 처리하고 Realtime UPDATE 구독(F-05-R3a) | AC-F05-7 |
 | H-09 | 정보주체 동의 없는 처리 | 가족 편집자가 본인 동의 없이 업로드·추출 | 위법 처리, 신뢰 훼손 | 정보주체 기준 동의 검사(F-01-R10, TR-5) | AC-F01-7, AC-F01-8 |
+| H-10 | 체크 취소가 다른 가족에게 안 보임 | 취소가 화면에 반영되지 않아 "이미 먹임"으로 오해 | 미복용 | 취소를 update로 처리하고 Realtime UPDATE 구독(F-05-R3a) | AC-F05-7 |
 
 ### 11.3 규제 교차 체크리스트(데이터·기능 관점)
 
@@ -1349,11 +1374,11 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | 주차 | 목표 | F-xx | 산출물 | 완료 기준 |
 |------|------|------|--------|----------|
 | 0주 (12-09~12-11, 3일) | 준비 | 없음 | 패키지 버전 고정(9.1), **호스팅과 함수 시간 제한 결정**, LLM 벤더·동의 방식의 "미결 시 기본값" 적용 결정(13장), **법률 자문(Q-14·Q-18·Q-22) 일정 확정**, 평가셋 수집 착수(가상값 합성 서식 우선, 실서류는 기증 동의서에 외부 LLM 전송 명시), 1.6 인터뷰 모집, 저장소·CI 골격 | TECH-SPEC 3절 고정 버전 칸이 채워짐, 호스팅 확정, 인터뷰 일정 6건 이상 확정, 평가셋 수집 경로(기증 동의 양식) 확정, 자문 일정 확정(미확보 시 10.2 플랜 B 준비 착수) |
-| 1주 (12-14~12-18) | 기반 | F-01(동의·업로드 골격), F-07(스키마) | Auth(@supabase/ssr, proxy.ts), 스키마(jobs·consent_requests·medication_doses 포함), 헬퍼 함수·RLS·Storage 정책(hidden_at·삭제 요청 포함), TR-1~TR-6, Storage 2개 버킷, 동의 6종, **예약 작업·워커 골격(S-01)**, **직접 가리기 경로(기본 경로로 먼저 완성)**, 스파이크 S-01~S-06(9.2), 평가셋 1차 50장 | 타인 프로필 접근 거부 테스트 통과, TR-5·TR-6 테스트 통과, AC-F01-10·AC-F01-12 통과, 9.2 스파이크 결과 반영, **평가셋 50장 라벨링 완료**, 1.6 인터뷰 결과를 1.5에 반영 |
-| 2주 (12-21~12-24, 4일) | S1 | F-01, F-03, F-13 | 작업 큐 기반 추출(F-01-R12·R13)·검증(V-01~V-07)·행 단위 확인 화면, 타임라인, 신고 버튼, **평가셋 100장 이상 완료(12-22까지, train/test 분할 고정)**, 마스킹 표본 600개, 평가셋 실행, 서류 1건 원가 첫 측정(NFR-18) | **정확도 게이트**: critical 필드 exact match 95% 이상, 서류 단위 부트스트랩 95% CI 하한 92% 이상, 마스킹 표본 600개 누락 0건(NFR-02). 미달 시 사후 grounding(M-03) 착수 결정. 자동 마스킹이 미달이면 직접 가리기 필수(Q-23 기본값)로 확정 |
-| 3주 (12-28~12-31, 4일) | S2 | F-04, F-02 텍스트 | 결정적 집계, PDF, `/s/[token]`, QR, 자가 보고 화면, 카드 변경 표시, A블록 고정 문구 | 만료·폐기 링크 차단, 미확인 기록 제외, 결정성 해시 테스트 통과, AC-F04-8·9 통과 |
-| 4주 (01-04~01-08) | S3 | F-05 앱 내 체크·주기 재확인, F-12, F-07 초대·프리셋·미성년 관리 프로필 | 용법 파서, 일정 미리보기와 예정 시각 생성(medication_doses), 더블체크와 취소(update), **3초 폴링을 먼저 구현하고 Realtime은 S-05·Q-29 확인 후 켬**, 직접 등록 복약, 14세 도래 안내 작업, 정보주체 동의 요청 흐름(F-07-R9) | 2개 계정에서 같은 체크·취소 상태 5초 안 반영(폴링 20회, Realtime을 켰으면 20회 추가), 보기 전용 사용자 체크 불가, AC-F05-6~8·AC-F07-6·AC-F12-1~3 통과 |
-| 5주 (01-11~01-15) | 안정화·시연 | 전체 P0, F-11(P0 범위) | 감사 로그(가명 ID), 면책, 동의 철회·삭제 요청 접수와 즉시 노출 중단, 접근성 점검, 스냅샷 파기 작업, 복구 리허설, 시연 데이터, S5 예외 흐름 테스트 | S1~S3 시연 스크립트 끝까지 통과, E1~E5 재현 테스트 통과, AC-F11-1·3·5·6 통과 |
+| 1주 (12-14~12-18) | 기반 | F-01(동의·업로드 골격), F-07(스키마) | Auth(@supabase/ssr, proxy.ts), 핵심 스키마(profiles·profile_access·consents·documents·document_pages·jobs·audit_logs), 헬퍼 함수·RLS·Storage 정책, TR-1·TR-4·TR-5·TR-7, **감사 기록 함수(이후 주차가 모두 씀)**, Storage 2개 버킷, 동의 6종, **워커·작업 큐 골격(S-01)**, **업로드 전 브라우저 직접 가리기(기본 경로)**, 스파이크 S-01~S-04(9.2), 평가셋 1차 30장 | 타인 프로필 접근 거부, TR-5·TR-7 테스트 통과(AC-F07-7), AC-F01-12·AC-F01-14 통과, S-01~S-04 결과 반영, **평가셋 30장 라벨링 완료**, 1.6 인터뷰 결과를 1.5에 반영 |
+| 2주 (12-21~12-24, 4일) | S1 | F-01, F-03 | 서류 단위 추출 작업(F-01-R12·R13)·검증(V-01~V-07)·행 단위 확인 화면, 타임라인, **평가셋 누적 70장(train/test 분할 기준 고정)**, 마스킹 표본 수집, 평가셋 1차 실행, 서류 1건 원가 첫 측정(NFR-18) | AC-F01-1~4·AC-F01-10·AC-F01-11·AC-F01-13 통과, 평가셋 1차 실행 결과 기록(게이트 판정은 3주차) |
+| 3주 (12-28~12-31, 4일) | S2 | F-04, F-02 텍스트 | 한글 PDF 스파이크(S-06, 첫날), 결정적 집계, `create_share_link`·`resolve_share_link`(상태값 반환), TR-3, PDF, `/s/[token]`, QR, 자가 보고 화면, 카드 변경 표시, A블록 고정 문구, **평가셋 100장 완료(12-29)**. S2 시연의 가족 권한은 시드 데이터로 만든다(초대 UI는 4주차) | 만료·폐기 링크 차단, 미확인 기록 제외, 결정성 해시 테스트, AC-F04-8~14 통과. **정확도 게이트(12-31)**: critical 필드 exact match 95% 이상, 서류 단위 부트스트랩 95% CI 하한 92% 이상, 마스킹 표본 600개 누락 0건(NFR-02). 미달 시 사후 grounding(M-03) 착수 결정. 자동 마스킹이 미달이면 직접 가리기 필수(Q-23 기본값)로 확정 |
+| 4주 (01-04~01-08) | S3 | F-05 앱 내 체크·주기 재확인, F-12, F-07 초대·프리셋·미성년 관리 프로필 | 용법 파서, 일정 미리보기와 예정 시각 생성(medication_doses), 더블체크와 취소(update), **3초 폴링을 먼저 구현하고 Realtime은 S-05·Q-29 확인 후 켬**, 직접 등록 복약, 예정 시각 연장·status 정리 예약 작업(`extend_doses`, F-05-R4), TR-2·TR-6, 14세 도래 안내 작업, 정보주체 동의 요청(consent_requests, F-07-R9) | 2개 계정에서 같은 체크·취소 상태 5초 안 반영(폴링 20회, Realtime을 켰으면 20회 추가), 보기 전용 사용자 체크 불가, AC-F05-5~13·AC-F07-6~8·AC-F12-1~3 통과 |
+| 5주 (01-11~01-15) | 안정화·시연 | 전체 P0, F-13, F-11(P0 범위) | 신고 버튼과 hidden_at 재가리기(F-13), 면책, 동의 철회·삭제 요청 접수와 즉시 노출 중단, 계정 삭제 시 접근 권한 회수와 `ban_user` 작업, 접근성 점검, 스냅샷 파기 작업, 복구 리허설, 시연 데이터, S5 예외 흐름 테스트 | S1~S3 시연 스크립트 끝까지 통과, E1~E5 재현 테스트 통과, AC-F13-1~3·AC-F11-1·3·5·6·8 통과 |
 | 버퍼 (01-18~01-22) | 지연 흡수·베타 준비 | 미완료 P0, F-11 나머지 | 밀린 작업, F-11 PDF 내보내기·물리 삭제 작업(8.12), 베타 온보딩 자료, 베타 동의 문안 반영 | AC-F11-2(PDF)·AC-F11-4·AC-F11-7 통과. 미완료 P0 0건이면 베타 준비에 쓴다. 버퍼가 끝나도 P0가 남으면 연기 순서(R-08)대로 범위를 줄인다 |
 | 베타 (01-25~02-19) | 검증 | 전체 P0 | 10.2 베타 운영 | 10.1·10.3·10.4 지표 집계, 14.5 판정 |
 
@@ -1404,7 +1429,7 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | Q-17 | 사용자 복용약 조합에 DUR 정보를 매칭해 보여 주는 것이 적법한가? | F-10 | RA-13 | 변호사, 인허가 전문가 | MVP 이후 | DUR 매칭 표시하지 않음 |
 | Q-18 | 어느 LLM 벤더를 고르고, 의료 이미지 보관·학습 정책과 국외이전 근거는 무엇으로 할 것인가? | F-01, R-02 | RA-12 | PM, 변호사 | 2026-12-18 | 학습 미사용·무보존 조건을 문서로 확인한 벤더만 사용. 확인 전에는 가상 서류로만 추출 시연 |
 | Q-19 | 본인 계정이 없는 성인을 대리 등록해도 되는가? 동의 능력이 없을 때는? | F-07 P1 | RA-14 | 변호사 | P1 착수 전 | 성인 대리 등록 제외 |
-| Q-20 | 서버에서 RLS 우회 키를 쓸 것인가, `resolve_share_link`의 호출 경로(노출 스키마, public 래퍼, anon 실행 권한)와 익명 원본 접근은 어떻게 할 것인가? | F-04, 8장 | RA-27 | 개발 리드 | 2026-12-28 | RLS 우회 키는 워커 모듈 한 곳에서만 사용(8.5 워커 권한, R-15), 그 밖의 서버 코드는 미사용. 익명 원본 비공개, `resolve_share_link`는 public 래퍼로 anon 실행 권한만 부여 |
+| Q-20 | 서버에서 RLS 우회 키를 쓸 것인가, `resolve_share_link`의 호출 경로(노출 스키마, public 래퍼, anon 실행 권한)와 익명 원본 접근은 어떻게 할 것인가? | F-04, 8장 | RA-27 | 개발 리드 | 2026-12-28 | RLS 우회 키는 워커 모듈 한 곳에서만 사용(8.5 워커 권한, R-15), 그 밖의 서버 코드는 미사용. 익명 원본 비공개, `resolve_share_link`는 public 래퍼로 anon·authenticated 실행 권한 부여, 열람 주체는 함수 안에서 판정(F-04-R7a) |
 | Q-21 | 식약처 의약품 API의 일일 트래픽 제한은 얼마인가? | F-10 | RA-09 | 개발 리드 | P2 착수 전 | F-10 착수 보류 |
 | Q-22 | 14세 미만 관리 프로필의 법정대리인 동의는 어떤 방식과 확인 수준이 필요한가? | F-07, consents | RA-14 | 개인정보 전문 변호사 | 2026-12-18 | 관리 프로필 기능은 가상 데이터로만 시연, 실사용 베타에서는 끔 |
 | Q-23 | 마스킹용 OCR을 국내 리전 또는 온디바이스로 처리할 수 있는가? 단가와 검출률은? | F-01, R-06 | RA-23 | 개발 리드 | 2026-12-18 | 직접 가리기 필수, 자동 검출은 보조. 서식 템플릿 좌표 가리기와 서버 안 OCR만 검토하고 원본을 외부 OCR로 보내지 않음(F-01-R2a, 9.2 S-04) |
@@ -1413,7 +1438,7 @@ RLS만으로 표현하기 어려운 불변식은 DB 트리거로 강제한다. �
 | Q-26 | 처방전·진단서 서식별로 주민등록번호와 질병분류기호가 실제로 어떻게 기재되는가? | F-01, 부록 A | RA-01 | 간호사·약사 검토 | 2026-12-24 | 평가셋 서식 기준으로 마스킹 영역 템플릿을 만들고 직접 가리기로 보완 |
 | Q-27 | 같은 성분이 다른 처방에 겹칠 때 사실만 표시하는 것도 의료 판단으로 볼 수 있는가? | F-05 | RA-13 | 인허가 전문가, 약사 | MVP 이후 | 성분 중복 사실을 표시하지 않음 |
 | Q-28 | 장기 처방의 총 투약일수 상한 검증값(현재 경고 기준 180일)은 적절한가? | V-02 | RA-01 | 약사 | 2026-12-24 | 180일 초과 시 경고 유지 |
-| Q-29 | Supabase Realtime의 동시 연결 한도와 요금은 베타 규모(프로필 20~30개 [확인 필요])에 충분한가? DELETE 이벤트에도 RLS가 적용되는가? | NFR-12, R-11 | 해당 없음(v1.2 신규) | 개발 리드 | 2027-01-04 | 폴링 대체 경로를 기본 구현하고 Realtime은 확인 후 켬. 구독은 INSERT 이벤트만 |
+| Q-29 | Supabase Realtime의 동시 연결 한도와 요금은 베타 규모(프로필 20~30개 [확인 필요])에 충분한가? UPDATE 이벤트도 RLS 권한 있는 구독자에게만 전달되는가(9.2 S-05)? | NFR-12, R-11 | 해당 없음(v1.2 신규) | 개발 리드 | 2027-01-04 | 폴링 대체 경로를 기본 구현하고 Realtime은 확인 후 켬. 구독은 INSERT·UPDATE 이벤트(체크 취소는 UPDATE, F-05-R3a) |
 | Q-30 | 관리 프로필 대상자가 만 14세가 되면 기존 법정대리인 동의는 언제까지 유효하고, 본인 동의 전환 유예 기간은 며칠이어야 하는가? | F-07-R8, S6, R-13 | RA-14 | 개인정보 전문 변호사 | 2027-01-04 | 도래일부터 30일 유예 [확인 필요], 이후 신규 업로드·추출·공유 중단, 열람·내보내기만 허용 |
 | Q-31 | 가격(14.3), 무료 범위, 서류 1건 원가 상한과 월 예산(NFR-18)은 얼마로 할 것인가? | 14장, NFR-18, 10.4 | 해당 없음(v1.2 신규) | PM | 2027-01-22(베타 전) | 베타 기간 전면 무료, 가격은 베타 4주차 설문으로 판정. 원가 상한은 2주차 첫 측정값의 1.5배 [확인 필요] |
 | Q-32 | 환자 이름을 마스킹하지 않고 외부 LLM에 보내도 되는가? 국외이전 동의 항목에 이름이 포함되어야 하는가? | F-01, 8.11, V-07 | RA-12 | 개인정보 전문 변호사 | 2026-12-18 | 이름을 동의서 이전 항목에 명시하고 전송. V-07은 서버에서 마스킹 전 OCR로 대조할 수 있으면 그 방식으로 전환 |
@@ -1438,8 +1463,8 @@ MVP와 베타는 매출 목표가 없다. 이 장은 베타에서 검증할 사�
 ### 14.2 가치 제안과 무료·유료 경계
 
 | 가치 | 무료(가설) | 유료(가설) | 경계 이유 |
-| 데이터 관리(F-11)·신고(F-13)·직접 등록 복약(F-12) | 무제한 | 없음 | 정보주체 권리와 안전 기능이다 |
 |------|-----------|-----------|----------|
+| 데이터 관리(F-11)·신고(F-13)·직접 등록 복약(F-12) | 무제한 | 없음 | 정보주체 권리와 안전 기능이다 |
 | 서류 → 확인된 기록 | 월 서류 N건까지 AI 추출 [확인 필요]. 수동 입력은 무제한 | AI 추출 한도 확대 | AI 추출만 변동 원가(NFR-18)가 생긴다 |
 | 진료 전 요약 카드 | 카드·PDF·공유 링크 무제한 | 없음 | North Star(10.1)를 막지 않는다 |
 | 가족 돌봄 | 프로필 2개, 구성원 2명 [확인 필요] | 프로필·구성원 확대 | 가족 단위가 지불 의향이 가장 높을 것이라는 가설 |
