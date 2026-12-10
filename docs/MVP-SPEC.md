@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 기준 PRD | `docs/PRD.md` v1.13 (태그 `prd-v1.13`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
+| 기준 PRD | `docs/PRD.md` v1.14 (태그 `prd-v1.14`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
 | 용도 | 개발 세션이 매번 읽는 짧은 명세. PRD(약 9만 토큰)를 통째로 읽지 않고, 여기서 정한 ID만 PRD에서 찾아 읽는다 |
 | 범위 | MVP P0(12장 1~5주차 + 버퍼). 이 문서는 Stage 0(MVP)의 SPEC이다. Stage 1~12는 착수 때 `docs/stages/STAGE-<n>-SPEC.md`를 같은 형식으로 만든다(PRD 12.1 ST-3). F-15 웹 푸시(복약·보호자 미복용)는 v1.12부터 MVP(S4-5). P1·P2(F-04b·c, F-06·F-08·F-09·F-10, F-14, F-16, F-17, 알림톡)와 Stage 6(미성년 관리 프로필)는 다루지 않는다 |
 | 갱신 | PRD 버전이 오르면 같은 커밋에서 이 문서의 기준 PRD와 영향 받는 증분을 고친다 |
@@ -41,9 +41,9 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | 서버 로직 | Route Handler·Server Action만. 별도 서버리스 플랫폼 없음 | 9장 |
 | 인증 | `@supabase/ssr` `createServerClient`(쿠키 `getAll`/`setAll`), 세션 갱신은 `proxy.ts`. 인가는 `getClaims()`·`getUser()`, `getSession()`은 인가에 쓰지 않음 | 9장 |
 | DB | Supabase Postgres + RLS. 마이그레이션(`supabase/migrations`)이 SQL 원본 | 8.4 |
-| 저장소 | Storage 비공개 버킷 2개(격리 원본, 마스킹본) | 9장, F-01-R13 |
+| 저장소 | Storage 비공개 `documents` 버킷 1개(기기에서 가린 이미지만, 격리 버킷 없음) | 9장, F-01-R2·R13 |
 | 비동기 | `jobs` 테이블 + 워커 Route Handler(`/api/internal/jobs`), insert 트리거의 pg_net 즉시 호출 + pg_cron 1분 안전망 | 9장, S-01 |
-| 이미지 | 브라우저에서 정규화 JPEG(HEIC 변환·PDF 페이지 렌더링·EXIF 회전), 서버 sharp `composite`로 가림 합성 | F-01-R1·R3, M-02 |
+| 이미지 | 브라우저에서 정규화(HEIC 변환·PDF 페이지 렌더링·EXIF 회전) → canvas에 가림 칠하기 → JPEG 재인코딩(EXIF 없음). 서버 sharp `extract`·`stats`로 가림 확인만 | F-01-R1·R2b·R2c·R3, M-02 |
 | AI | Anthropic `messages.parse` + `zodOutputFormat`(또는 OpenAI 대안, Q-07) | 9장, 부록 A |
 | PDF·QR | `@react-pdf/renderer` `renderToBuffer` + 한글 폰트(S-06), `qrcode` `toDataURL` | 9장 |
 | 실시간 | 3초 폴링 먼저, Realtime `postgres_changes`는 S-05 통과 후 | 9장, 12장 4주 |
@@ -59,7 +59,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - RLS 우회 키(service_role)는 워커 모듈 밖에서 import하지 않는다. 앱의 나머지는 사용자 세션 클라이언트만 쓰고, Server Action·Route Handler 안에서도 인가를 다시 검사한다.
 - 건강정보 테이블(documents·extractions·medications·self_reports·symptoms)을 만드는 증분은 그 테이블에 TR-5 동의 검사를 연결한다(AC-F12-4).
 - 날짜 판정은 DB에서 `private.today_kst()`, 앱에서 Asia/Seoul 명시. `current_date`·`now()::date` 금지. pg_cron 식은 UTC로 환산(KST 00:05 = `5 15 * * *`).
-- 마스킹 전 원본은 외부 서비스로 보내지 않는다(F-01-R2a). 주민등록번호 등 L4는 저장하지 않는다.
+- 가리지 않은 원본은 기기를 떠나지 않는다. 서버·외부 서비스 어디로도 보내지 않는다(F-01-R2a·R2b). 주민등록번호 등 L4는 저장하지 않는다.
 - 오류 로그·추적 도구에 요청 본문, 건강정보 값을 남기지 않는다. jobs·issue_reports에는 값을 저장하지 않는다.
 - audit_logs는 추가만 가능. 감사 대상은 `audit_subjects` 가명으로 기록(8.12).
 - 사용자에게 보이는 고정 문구(면책·보험)는 PRD 6.3 원문 그대로 쓴다.
@@ -104,27 +104,27 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 완료 기준: TR-5 테스트(동의 없는 documents·extractions insert 거부, 본인 계정 프로필), TR-4 테스트, AC-F01-7·8·10 통과
 - 규모: M
 
-#### S1-3 업로드와 브라우저 직접 가리기
+#### S1-3 기기에서 가리기와 업로드
 - 읽을 PRD: F-01-R1·R2a·R3·R13, 9.2 S-03, AC-F01-9·14, 7.2의 업로드 화면 행
-- 산출물: 촬영·선택 화면, 브라우저 정규화 JPEG(HEIC 변환, PDF 페이지 렌더링, EXIF 회전), 직접 가리기 UI(좌표는 정규화 이미지 기준), Storage 버킷 2개와 정책, 업로드 순서(documents insert → 격리 버킷 업로드 → `enqueue_masking`), 격리 버킷 `allowed_mime_types`·`file_size_limit` 설정
-- 완료 기준: AC-F01-14, S-03 결과를 `docs/verification/S1-3.md`에 기록(실패 시 PDF는 P1로 미루는 기본값 적용)
+- 산출물: 촬영·선택 화면, 브라우저 정규화 이미지(HEIC 변환, PDF 페이지 렌더링, EXIF 회전), 가림 화면(SCR-04: 서식 템플릿 미리 선택, 주민등록번호 영역 해제 불가·위치 조정, 직접 가리기, "번호 없음" 확인), canvas 칠하기와 JPEG 재인코딩(EXIF 없음), `documents` 버킷 1개와 정책(insert는 `uploaded` 문서만, select는 `masked_at` 있을 때만), 업로드 순서(documents insert → 칠한 이미지 업로드·`document_pages` 영역 좌표 → `enqueue_mask_check`), 버킷 `allowed_mime_types`·`file_size_limit` 설정
+- 완료 기준: AC-F01-14·18·19, S-03 결과를 `docs/verification/S1-3.md`에 기록(실패 시 PDF는 P1로 미루는 기본값 적용)
 - 규모: L
 
-#### S1-4 작업 큐·워커·원본 삭제
+#### S1-4 작업 큐·워커·가림 확인
 - 읽을 PRD: 9장 "예약 작업"·"작업 큐" 행, 9.2 S-01·S-02, 8.2 jobs, AC-F01-12, NFR-11
-- 산출물: `/api/internal/jobs`(공유 비밀 검증), Vault의 `worker_url`·`worker_secret`(환경별, 마이그레이션 밖) 설정 스크립트, jobs insert 트리거 → pg_net 호출, 마스킹 전 워커 파일 검사(F-01-R1 ②), pg_cron 1분 안전망, `for update skip locked` + `locked_until` 선점, 페이지 단위 마스킹 작업(sharp 합성 → 마스킹본 버킷, `masked_at` 설정), 업로드 55분 지난 원본 삭제 작업
-- 완료 기준: S-01 통과 기준(즉시 호출 2초 이하, 비밀 없는 호출 거부, 동시 호출 처리 1회), S-02 측정 기록, AC-F01-9(위장 파일 20종, 버킷 제한 + 워커 검사), AC-F01-12 통과
+- 산출물: `/api/internal/jobs`(공유 비밀 검증), Vault의 `worker_url`·`worker_secret`(환경별, 마이그레이션 밖) 설정 스크립트, jobs insert 트리거 → pg_net 호출, 가림 확인 전 워커 파일 검사(F-01-R1 ②), pg_cron 1분 안전망, `for update skip locked` + `locked_until` 선점, 페이지 단위 가림 확인 작업(`mask_check`: sharp `extract`·`stats`로 선언 영역·템플릿 주민등록번호 영역 픽셀 확인, EXIF 거부, 통과 시 `masked_at`, 거부 시 객체 삭제·`failed`), `purge_stale_upload` 일일 작업
+- 완료 기준: S-01 통과 기준(즉시 호출 2초 이하, 비밀 없는 호출 거부, 동시 호출 처리 1회), S-02 측정 기록, AC-F01-9(위장 파일 20종, 버킷 제한 + 워커 검사), AC-F01-11 중 가림 확인 작업 생성 부분, AC-F01-12(칠하지 않은 이미지 직접 업로드 거부) 통과. 픽셀 확인 기준값(밝기 평균·표준편차)을 `docs/verification/S1-4.md`에 기록
 - 규모: L
 
 #### S1-5 (v1.8에서 생략)
-- PRD 9.2 S-04를 MVP에서 수행하지 않는다. 템플릿 좌표 가리기는 S1-4의 페이지 마스킹 작업에 넣고, 직접 가리기 필수(Q-23 기본값)로 간다
+- PRD 9.2 S-04를 MVP에서 수행하지 않는다. 템플릿 좌표 미리 선택은 S1-3의 브라우저 가림 화면에 넣고(서버는 S1-4에서 확인만), 직접 가리기 필수(Q-23 기본값)로 간다
 
 ### 2주차 — S1 처방전 정리 (12-21~12-24)
 
 #### S2-1 서류 단위 추출 작업
-- 읽을 PRD: F-01-R4~R13 중 추출 관련 행, 5.3.4 M-01 모델 계약, 8.4 `precheck_extraction`, 8.10 V-01~V-07·M-04, 부록 A(스키마 1.3.0), AC-F01-1~4·13·15·16
-- 산출물: 모든 페이지 마스킹 후 서류 단위 추출 작업 등록, `precheck_extraction`, LLM 구조화 출력(zod 스키마), extraction_fields 저장, 검증 V-01~V-07, 1회 재시도(같은 extractions 행), 상태 갱신
-- 완료 기준: AC-F01-1~4·13·15·16 통과(LLM은 테스트에서 고정 응답으로 대체 + 실제 호출 1회 수동 확인), 서류 1건 원가 측정 기록(NFR-18)
+- 읽을 PRD: F-01-R4~R13 중 추출 관련 행, 5.3.4 M-01 모델 계약, 8.4 `precheck_extraction`, 8.10 V-01~V-07·M-04, 부록 A(스키마 1.3.0), AC-F01-1~4·13·15·16·20, F-01-R2c ②
+- 산출물: 모든 페이지 가림 확인 후 서류 단위 추출 작업 등록, `precheck_extraction`, LLM 구조화 출력(zod 스키마), 저장 전 주민등록번호 형식 검사(F-01-R2c ②, 검출 시 저장 안 함·페이지 숨김·경보), extraction_fields 저장, 검증 V-01~V-07, 1회 재시도(같은 extractions 행), 상태 갱신
+- 완료 기준: AC-F01-1~4·13·15·16·20 통과(LLM은 테스트에서 고정 응답으로 대체 + 실제 호출 1회 수동 확인), 서류 1건 원가 측정 기록(NFR-18)
 - 규모: L
 
 #### S2-2 행 단위 확인과 수동 입력
