@@ -1,1 +1,16 @@
 docs/.omc/
+.omc/state/
+.omc/sessions/
+.omc/project-memory.json
+.omc/prd.json
+.omc/notepads/
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+supabase/.branches/
+supabase/.temp/
