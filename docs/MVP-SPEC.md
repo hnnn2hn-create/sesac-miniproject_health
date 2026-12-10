@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 기준 PRD | `docs/PRD.md` v1.7 (태그 `prd-v1.7`). 이 문서와 PRD가 충돌하면 PRD가 우선한다. v1.7은 MVP 이후 단계 로드맵(PRD 12.1)만 추가했고 이 문서의 증분은 바뀌지 않는다 |
+| 기준 PRD | `docs/PRD.md` v1.8 (태그 `prd-v1.8`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
 | 용도 | 개발 세션이 매번 읽는 짧은 명세. PRD(약 9만 토큰)를 통째로 읽지 않고, 여기서 정한 ID만 PRD에서 찾아 읽는다 |
 | 범위 | MVP P0(12장 1~5주차 + 버퍼). P1·P2(F-06·F-08·F-09·F-10, 웹 푸시)는 다루지 않는다 |
 | 갱신 | PRD 버전이 오르면 같은 커밋에서 이 문서의 기준 PRD와 영향 받는 증분을 고친다 |
@@ -47,7 +47,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | AI | Anthropic `messages.parse` + `zodOutputFormat`(또는 OpenAI 대안, Q-07) | 9장, 부록 A |
 | PDF·QR | `@react-pdf/renderer` `renderToBuffer` + 한글 폰트(S-06), `qrcode` `toDataURL` | 9장 |
 | 실시간 | 3초 폴링 먼저, Realtime `postgres_changes`는 S-05 통과 후 | 9장, 12장 4주 |
-| 패키지 | 정확한 버전 고정(범위 기호 금지), `package-lock.json` 커밋, CI는 `npm ci` | 9.1 PV-1~4 |
+| 패키지·점검 | 정확한 버전 고정(범위 기호 금지), `package-lock.json` 커밋, 설치는 `npm ci`. 점검은 로컬 `npm run check`(lint → typecheck → test). 원격 CI·외부 오류 추적·메일 발송은 쓰지 않는다(필요해 보이면 사용자 확인) | 9장, 9.1 PV-1~4 |
 
 라이브러리 API를 쓰기 전에는 Context7로 현재 문서를 확인한다.
 
@@ -57,6 +57,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 모든 개인 데이터 테이블에 select/insert/update/delete RLS 정책. profile_access를 보는 정책은 헬퍼 함수로만(재귀 방지). 정책 안 `auth.uid()`와 헬퍼는 `(select ...)`로 감싼다.
 - 함수·트리거는 `security definer` + `set search_path = ''`, 헬퍼는 `private` 스키마. 예외: TR-7만 security invoker(8.9).
 - RLS 우회 키(service_role)는 워커 모듈 밖에서 import하지 않는다. 앱의 나머지는 사용자 세션 클라이언트만 쓰고, Server Action·Route Handler 안에서도 인가를 다시 검사한다.
+- 건강정보 테이블(documents·extractions·medications·self_reports·symptoms)을 만드는 증분은 그 테이블에 TR-5 동의 검사를 연결한다(AC-F12-4).
 - 날짜 판정은 DB에서 `private.today_kst()`, 앱에서 Asia/Seoul 명시. `current_date`·`now()::date` 금지. pg_cron 식은 UTC로 환산(KST 00:05 = `5 15 * * *`).
 - 마스킹 전 원본은 외부 서비스로 보내지 않는다(F-01-R2a). 주민등록번호 등 L4는 저장하지 않는다.
 - 오류 로그·추적 도구에 요청 본문, 건강정보 값을 남기지 않는다. jobs·issue_reports에는 값을 저장하지 않는다.
@@ -71,7 +72,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 **증분 공통 완료 조건(DoD)**
 1. 증분 절의 완료 기준 전부 통과(테스트 출력 또는 검증 기록으로 증거).
-2. `npm run lint`, `npm run typecheck`, `npm test`(DB 테스트 포함) 통과.
+2. `npm run check`(lint → typecheck → test, DB 테스트 포함) 통과. 반복 측정·E2E는 증분 완료 기준에 적힌 횟수만 한다.
 3. 새 마이그레이션이 빈 DB에서 처음부터 적용됨(`supabase db reset`).
 4. 커밋 1개 이상(메시지에 증분 ID), 4절 사용량 표 갱신.
 
@@ -84,9 +85,9 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 ### 1주차 — 기반 (12-14~12-18)
 
 #### S1-0 저장소 골격과 로그인
-- 읽을 PRD: 9장 표, 9.1, 8.8 "인가 누락" 행
-- 산출물: Next.js 앱(TS·Tailwind v4), 고정 버전 `package.json`·잠금 파일, `lib/supabase/{server,client}.ts`, `proxy.ts` 세션 갱신, 이메일 로그인·로그아웃, 보호 경로 1개, `supabase init`·로컬 실행 스크립트, `.env.example`, CI(npm ci → lint → typecheck → test), PWA manifest
-- 완료 기준: 비로그인으로 보호 경로 접근 시 로그인으로 이동, 로그인 후 접근 가능. `package.json`에 `^`·`~` 0개. CI 통과
+- 읽을 PRD: 9장 본문·표, 9.1, NFR-04
+- 산출물: Next.js 앱(TS·Tailwind v4), 고정 버전 `package.json`·잠금 파일, `lib/supabase/{server,client}.ts`, `proxy.ts` 세션 갱신, 이메일+비밀번호 로그인·로그아웃(메일 인증·재설정 메일 없음), 보호 경로 1개, `supabase init`·로컬 실행 스크립트, `.env.example`, `npm run check` 스크립트, PWA manifest
+- 완료 기준: 비로그인으로 보호 경로 접근 시 로그인으로 이동, 로그인 후 접근 가능. `package.json`에 `^`·`~` 0개. `npm run check` 통과
 - 규모: M
 
 #### S1-1 핵심 스키마·헬퍼·RLS·감사
@@ -103,21 +104,18 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 #### S1-3 업로드와 브라우저 직접 가리기
 - 읽을 PRD: F-01-R1·R2a·R3·R13, 9.2 S-03, AC-F01-9·14, 7.2의 업로드 화면 행
-- 산출물: 촬영·선택 화면, 브라우저 정규화 JPEG(HEIC 변환, PDF 페이지 렌더링, EXIF 회전), 직접 가리기 UI(좌표는 정규화 이미지 기준), Storage 버킷 2개와 정책, 업로드 순서(documents insert → 격리 버킷 업로드 → `enqueue_masking`), 서버 매직바이트·크기·페이지 수 검사
-- 완료 기준: AC-F01-9(위장 파일 20종 차단 100%), AC-F01-14, S-03 결과를 `docs/verification/S1-3.md`에 기록(실패 시 PDF는 P1로 미루는 기본값 적용)
+- 산출물: 촬영·선택 화면, 브라우저 정규화 JPEG(HEIC 변환, PDF 페이지 렌더링, EXIF 회전), 직접 가리기 UI(좌표는 정규화 이미지 기준), Storage 버킷 2개와 정책, 업로드 순서(documents insert → 격리 버킷 업로드 → `enqueue_masking`), 격리 버킷 `allowed_mime_types`·`file_size_limit` 설정
+- 완료 기준: AC-F01-14, S-03 결과를 `docs/verification/S1-3.md`에 기록(실패 시 PDF는 P1로 미루는 기본값 적용)
 - 규모: L
 
 #### S1-4 작업 큐·워커·원본 삭제
 - 읽을 PRD: 9장 "예약 작업"·"작업 큐" 행, 9.2 S-01·S-02, 8.2 jobs, AC-F01-12, NFR-11
-- 산출물: `/api/internal/jobs`(공유 비밀 검증), jobs insert 트리거 → pg_net 호출, pg_cron 1분 안전망, `for update skip locked` + `locked_until` 선점, 페이지 단위 마스킹 작업(sharp 합성 → 마스킹본 버킷, `masked_at` 설정), 업로드 55분 지난 원본 삭제 작업
-- 완료 기준: S-01 통과 기준(즉시 호출 2초 이하, 비밀 없는 호출 거부, 동시 호출 처리 1회), S-02 측정 기록, AC-F01-12 통과
+- 산출물: `/api/internal/jobs`(공유 비밀 검증), Vault의 `worker_url`·`worker_secret`(환경별, 마이그레이션 밖) 설정 스크립트, jobs insert 트리거 → pg_net 호출, 마스킹 전 워커 파일 검사(F-01-R1 ②), pg_cron 1분 안전망, `for update skip locked` + `locked_until` 선점, 페이지 단위 마스킹 작업(sharp 합성 → 마스킹본 버킷, `masked_at` 설정), 업로드 55분 지난 원본 삭제 작업
+- 완료 기준: S-01 통과 기준(즉시 호출 2초 이하, 비밀 없는 호출 거부, 동시 호출 처리 1회), S-02 측정 기록, AC-F01-9(위장 파일 20종, 버킷 제한 + 워커 검사), AC-F01-12 통과
 - 규모: L
 
-#### S1-5 자동 식별자 검출 스파이크(S-04)
-- 읽을 PRD: 9.2 S-04, M-02, 8.11, F-01-R2a, Q-23·Q-26
-- 산출물: 합성 서식 생성 스크립트(가상값), 템플릿 좌표 가리기, 서버 안 OCR 검출 시도, 측정 스크립트
-- 완료 기준: 합성 50장 결과 기록. 누락 0건이 아니면 "직접 가리기 필수" 기본값으로 확정하고 PRD 미결 사항 갱신 필요 여부를 보고
-- 규모: M
+#### S1-5 (v1.8에서 생략)
+- PRD 9.2 S-04를 MVP에서 수행하지 않는다. 템플릿 좌표 가리기는 S1-4의 페이지 마스킹 작업에 넣고, 직접 가리기 필수(Q-23 기본값)로 간다
 
 ### 2주차 — S1 처방전 정리 (12-21~12-24)
 
@@ -129,7 +127,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 #### S2-2 행 단위 확인과 수동 입력
 - 읽을 PRD: F-01의 확인 화면 요구, F-01-R7, 8.6, 8.7, 7.2·7.3의 확인 화면, AC-F01-10·11
-- 산출물: 필드 행 단위 확인·수정 화면, 원본(마스킹본) 페이지 이동, 수동 입력(`provider = manual`, `job_id` null), records 매핑, 복약 중복 병합
+- 산출물: 필드 행 단위 확인·수정 화면, 원본(마스킹본) 페이지 이동, 수동 입력(`provider = manual`, `job_id` null), records 매핑(8.6, `other`는 보관만), 복약 중복 병합
 - 완료 기준: AC-F01-10·11 통과, 8.6·8.7 규칙 단위 테스트
 - 규모: M
 
@@ -160,9 +158,9 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 규모: M
 
 #### S3-2 공유 링크·PDF·QR
-- 읽을 PRD: F-04-R7·R7a·R12·R14, 8.4 `create_share_link`·`resolve_share_link`·`revoke_share_link`·`unlock_share_link`, 8.9 TR-3, AC-F04-2·12·14
-- 산출물: 링크 생성·폐기·잠금 해제, `/s/[token]`(PIN, 상태값 표시), TR-3, PDF 출력, QR
-- 완료 기준: 만료·폐기 링크 차단, PIN 오답 잠금, AC-F04-2·12·14 통과
+- 읽을 PRD: F-04-R7·R7a·R7b·R12·R14, 8.4 `create_share_link`·`resolve_share_link`·`revoke_share_link`·`unlock_share_link`, 8.9 TR-3, AC-F04-2·12·14
+- 산출물: 링크 생성·폐기·잠금 해제, `/s/[token]`(GET은 "카드 보기" 버튼만, POST에서 조회. PIN, 상태값 표시), TR-3, PDF 출력, QR
+- 완료 기준: 만료·폐기 링크 차단, PIN 오답 잠금, AC-F04-2·12·14·15 통과
 - 규모: M
 
 #### S3-3 정확도 게이트(12-31)
@@ -174,7 +172,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 ### 4주차 — S3 가족 복약 더블체크 (01-04~01-08)
 
 #### S4-1 용법 파서와 예정 시각 생성
-- 읽을 PRD: F-05-R1~R4, 8.2 medications·medication_schedules·medication_doses, AC-F05-1~8
+- 읽을 PRD: F-05-R1~R4(R1a 기본 시각 포함), 8.2 medications·medication_schedules·medication_doses, AC-F05-1~8
 - 산출물: 용법 파서, 일정 미리보기·확인, `course_start` = 처방일과 dose 생성 시작 분리, medication_doses 생성, `extend_doses`·status 정리 예약 작업
 - 완료 기준: AC-F05-1~8 통과(KST 경계 테스트 포함)
 - 규모: L
@@ -182,13 +180,13 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 #### S4-2 복약 체크·취소·동기화
 - 읽을 PRD: F-05 체크 관련 행, 8.9 TR-7, NFR-12, 9.2 S-05, AC-F05-9~13, AC-F04-6·10
 - 산출물: 체크·취소(update), TR-7, 3초 폴링, 30일 주기 재확인·종료 재확인, (S-05 통과 시) Realtime
-- 완료 기준: 2계정 같은 상태 5초 안 반영(폴링 20회), 보기 전용 사용자 체크 불가, 위 AC 통과
+- 완료 기준: 2계정 같은 상태 5초 안 반영(폴링 5회), 놓침 표시(F-05-R6 기준), 보기 전용 사용자 체크 불가, 위 AC 통과
 - 규모: M
 
 #### S4-3 직접 등록 복약
 - 읽을 PRD: F-12 절, AC-F12-1~3
 - 산출물: 수동 등록, 자가 보고 라벨, 카드 포함 토글, 체크 일정 연결
-- 완료 기준: AC-F12-1~3 통과
+- 완료 기준: AC-F12-1~4 통과
 - 규모: S
 
 #### S4-4 가족 초대·권한·미성년 프로필
@@ -238,7 +236,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S1-2 | M | | | | |
 | S1-3 | L | | | | |
 | S1-4 | L | | | | |
-| S1-5 | M | | | | |
+| S1-5 | 생략 | | | | v1.8에서 S-04 생략 |
 | S2-1 | L | | | | |
 | S2-2 | M | | | | |
 | S2-3 | S | | | | |
