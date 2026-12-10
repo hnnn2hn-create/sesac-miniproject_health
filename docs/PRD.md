@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |------|------|
 | 문서 | `docs/PRD.md`. 요구사항·데이터 모델·기술 구성·일정의 단일 원본이다. 별도 기술 명세·평가 파일을 두지 않고, 이전 판은 git 태그(`prd-v1.5` 등)로만 본다 |
-| 버전 | v1.8 (2026-12-10, Asia/Seoul) |
+| 버전 | v1.9 (2026-12-10, Asia/Seoul) |
 | 상태 | 개발 착수용 초안. 문제 검증 인터뷰(1.6), 법률 자문(Q-14·Q-16·Q-18·Q-22·Q-30), 1주차 스파이크(9.2), 3주차 정확도 게이트 결과를 반영해 다음 판으로 갱신한다. 값이 확인되지 않은 곳은 `[확인 필요]`로 표시했다 |
 | 근거 자료 | 기술 조사 노트(`.omc/research/tech-notes.md`, 9장 "검증 출처"의 tech-notes §·W 번호), 다분야 합동 검토(2026-12-09) |
 | 용어 | 서류(document), 기록(record), 프로필(profile), 자가 보고(self-report) |
@@ -15,6 +15,7 @@
 | v1.0~v1.6 | 2026-12-09 | 초안부터 v1.5 평가 반영까지. 판마다의 상세는 git 태그 `prd-v1.5`·`prd-v1.6`과 커밋 메시지에서 본다 |
 | v1.7 | 2026-12-09 | 단계 로드맵(12.1, Stage 0~5), 부록 A.2 추가 서류 유형 후보, F-02-R5·F-06·F-08·F-09·F-10 범위 보강, Q-34~Q-38과 PM 결정(Q-34·Q-35·Q-37). MVP 범위 변경 없음 |
 | v1.8 | 2026-12-10 | **v1.7 평가 반영**: 업로드 검사를 버킷 제한 + 워커 검사로 정의(F-01-R1, AC-F01-9), 워커 호출 주소·비밀은 Vault(9장), 서버 OCR은 MVP에서 쓰지 않고 S-04 생략, 건강정보 동의 검사를 직접 등록 약·증상 메모·자가 보고까지 확장(TR-5, AC-F12-4), `other` 서류 동작 정의(8.6), 기본 복용 시각·놓침 기준(F-05-R1a·R6), 로그인·초대 전달 방식(9장, F-07-R1), 공유 링크 미리보기 봇 대응(F-04-R7b, AC-F04-15), `medication_logs.profile_id`, 원본 잔존 시간 통일(56분), 부록 A 예시 1.2.0. **작업량 축소**: 원격 CI 대신 로컬 점검 스크립트, 평가셋 재측정은 수동 스크립트, E2E 반복 5회, 인터뷰 6명, 법률 자문은 착수 조건이 아닌 실서류 베타 조건, R-08 연기 순서에 평가 규모 축소 추가. **분량 정리**: 변경 이력 압축, 2.1 벤치마킹 표·11.2 위해요인 표·8.8 중복 행·S2·S3 성공 조건 표 삭제 |
+| v1.9 | 2026-12-10 | **핵심 기능의 데이터·모델 정의(5.3)**: 데이터 자산 목록(D-01~D-23), 기능별 데이터 흐름, M-01 모델 계약(학습 없음, 선정·변경·실패 규칙). **진료과 기준표와 결정 규칙**(5.3.3 DEP-1~6, M-07): records.department를 기준표 코드(`department_code`)·인쇄 원문·결정 출처로 나눔(8.2), F-03 필터 2단계와 미분류(F-03-R1, AC-F03-1·5). 추출 스키마 1.3.0(처방전·진단서에 선택 필드 `department`). M-02·M-03·F-01-R2a를 MVP의 서버 OCR 미사용과 맞춤 |
 
 ---
 
@@ -243,7 +244,7 @@ MVP 이후 기능을 어떤 순서로 더하는지는 12.1 단계 로드맵(Stag
 |---------|--------------|
 | F-01-R1 | 카메라 촬영, 갤러리 선택, PDF 선택을 지원한다. 허용 형식 JPEG·PNG·HEIC·PDF, 파일당 20MB, 서류당 10페이지 이하. 브라우저가 모든 입력을 정규화 JPEG(F-01-R3)로 바꿔 올린다: HEIC는 JPEG로 변환하고(sharp 기본 빌드가 HEIC·PDF를 읽지 못함), PDF는 페이지별로 렌더링한다. 원본 PDF 파일은 서버로 보내지 않으므로 PDF의 스크립트·첨부 파일도 서버에 오지 않는다. 별도 서버 업로드 경로는 없다(클라이언트가 격리 버킷에 직접 올림, F-01-R2). 검사는 두 겹이다: ① 격리 버킷 설정 `allowed_mime_types = image/jpeg`, `file_size_limit = 20MB`(Storage가 거부) ② 워커가 마스킹 전에 매직바이트(JPEG), 크기, 이미지 크기, 서류당 페이지 수(10)를 다시 검사하고, 실패하면 원본을 지우고 documents를 `failed`로 둔다(마스킹본·추출 0건) |
 | F-01-R2 | 업로드 순서: ① `documents` 행을 `uploaded`로 먼저 insert한다(TR-5 동의 검사) ② 원본을 국내 리전 격리 버킷 `quarantine/{profile_id}/{document_id}/{page}`에 올린다(Storage 정책이 경로의 문서 행과 권한을 확인, 8.5) ③ 워커가 식별자 검출(M-02)로 8.11 마스킹 대상 영역(필수: 주민등록번호)을 가린 마스킹본을 `documents` 버킷에 저장하고, 원본은 마스킹본 저장 직후 같은 작업에서 삭제한다. 삭제가 실패하거나 사용자가 직접 가리기를 끝내지 않은 원본은 매분 도는 예약 작업이 업로드 55분 뒤부터 삭제한다(최대 잔존 56분) |
-| F-01-R2a | 마스킹 전 원본(L4 포함)은 외부 서비스로 보내지 않는다. 식별자 검출은 ① 서식 템플릿 좌표 가리기(Q-26) ② 서버 안에서 도는 OCR ③ 직접 가리기 순서로 시도한다. 국내 리전 외부 OCR은 처리위탁 근거가 확인될 때(Q-23)까지 쓰지 않는다 |
+| F-01-R2a | 마스킹 전 원본(L4 포함)은 외부 서비스로 보내지 않는다. 식별자 검출은 ① 서식 템플릿 좌표 가리기(Q-26) ② 서버 안에서 도는 OCR ③ 직접 가리기 순서로 시도한다. MVP는 ②를 쓰지 않고 ①과 ③만 쓴다(9.2 S-04). 국내 리전 외부 OCR은 처리위탁 근거가 확인될 때(Q-23)까지 쓰지 않는다 |
 | F-01-R3 | 이미지 좌표는 **브라우저가 만든 정규화 이미지** 하나를 기준으로 한다. 브라우저가 EXIF 회전을 적용한 JPEG(PDF는 페이지별로 렌더링한 JPEG, HEIC는 변환한 JPEG)를 만들어 그대로 올리고, 서버는 이 이미지를 다시 회전·변환하지 않는다. 자동 검출(서버)과 직접 가리기(브라우저)의 좌표는 모두 이 이미지 기준이다. "직접 가리기" 도구는 업로드 전 미리보기와 자동 검출 실패 뒤(E1) 모두에서 같은 이미지로 제공하며, 서버에는 좌표만 보낸다. 자동 검출이 실패하면 사용자가 가리기 전까지 추출을 시작하지 않는다 |
 | F-01-R3a | 마스킹 완료 여부는 **페이지 단위**(`document_pages.masked_at`)로 기록한다. `documents.identifier_masked`는 모든 페이지의 masked_at이 채워졌을 때만 true가 된다(TR-4) |
 | F-01-R4 | 다중 페이지는 `document_pages`로 저장하고, 모델이 분류한 서류 유형을 사용자가 바꿀 수 있다 |
@@ -312,7 +313,7 @@ MVP 이후 기능을 어떤 순서로 더하는지는 12.1 단계 로드맵(Stag
 
 | 요구 ID | 상세 요구사항 |
 |---------|--------------|
-| F-03-R1 | 진료과·기관·기간(시작일~종료일) 필터를 제공한다 |
+| F-03-R1 | 진료과·기관·기간(시작일~종료일) 필터를 제공한다. 진료과 필터는 기준표 2단계(진료과 → 내과 세부 분과)와 "미분류"를 둔다(5.3.3 DEP-5) |
 | F-03-R2 | 각 항목에서 원본 서류 페이지로 이동한다(로그인한 can_view 사용자, 30초 서명 URL. 서명 URL은 발급 뒤 폐기할 수 없으므로(Q-09) 수명을 짧게 둔다) |
 | F-03-R3 | 권한 있는 프로필 간 전환을 지원한다 |
 | F-03-R4 | `user_confirmed = false` 인 항목에는 미확인 배지를 단다 |
@@ -320,10 +321,11 @@ MVP 이후 기능을 어떤 순서로 더하는지는 12.1 단계 로드맵(Stag
 
 | AC ID | 수용 기준 |
 |-------|----------|
-| AC-F03-1 | Given 진료과 "내과" 필터 When 조회하면 Then 다른 진료과 항목이 0건이다 |
+| AC-F03-1 | Given 진료과 "순환기내과" 필터 When 조회하면 Then 다른 진료과와 내과의 다른 분과 항목이 0건이다. "내과" 필터는 `IM`과 내과 세부 분과 항목을 모두 보여 준다 |
 | AC-F03-2 | Given 미확인 기록 When 타임라인을 보면 Then 해당 항목에 미확인 배지가 있다 |
 | AC-F03-3 | Given profile_access가 없는 프로필 When 전환 목록을 열면 Then 그 프로필은 목록에 없고 직접 요청도 RLS로 0행이다 |
 | AC-F03-4 | 기록 200건 프로필에서 타임라인 첫 화면 p95 목표치 1.5초 이하 |
+| AC-F03-5 | Given 진료과가 인쇄되지 않은 처방전과 같은 날·같은 기관의 확정 영수증(정형외과) When 처방전을 확인하면 Then 진료과 기본값이 정형외과·"추정" 표시이고, 약 이름만 있고 단서가 없는 처방전은 미분류다(DEP-3·4) |
 
 ### F-04. 진료 전 요약 카드
 
@@ -568,11 +570,75 @@ F-xx 본문이 참조하는 모듈이다. LLM을 쓰는 모듈은 M-01 하나뿐
 | M-ID | 모듈 | 방식 | 입력 → 출력 | 쓰는 곳 | 품질 기준 |
 |------|------|------|-----------|--------|----------|
 | M-01 | 서류 분류·필드 추출 | 멀티모달 LLM 구조화 출력(9장, Q-07·Q-18) | 마스킹본 페이지 → 부록 A 스키마 JSON | F-01 | AC-F01-5 정확도 게이트, NFR-17 |
-| M-02 | 식별자 검출·마스킹 | ① 서식 템플릿 좌표(Q-26) ② 서버 안에서 도는 OCR + 정규식(Q-23) ③ 직접 가리기. 원본을 외부 서비스로 보내지 않는다(F-01-R2a). 가림 합성은 서버 이미지 도구(9장) | 원본 페이지 → 가림 영역 bbox, 마스킹본 | F-01, F-13 | NFR-02 표본 600개 누락 0건 |
-| M-03 | 출처 위치 보정(사후 grounding) | OCR 텍스트와 추출값 문자열 대조 | 추출값 → bbox | F-01(SCR-07 하이라이트) | 3주차 정확도 게이트 미달 시 착수(12장). bbox는 nullable |
+| M-02 | 식별자 검출·마스킹 | ① 서식 템플릿 좌표(Q-26, D-10) ② 서버 안에서 도는 OCR + 정규식(Q-23, MVP 미사용) ③ 직접 가리기. MVP는 ①+③. 원본을 외부 서비스로 보내지 않는다(F-01-R2a). 가림 합성은 서버 이미지 도구(9장) | 원본 페이지 → 가림 영역 bbox, 마스킹본 | F-01, F-13 | NFR-02 표본 600개 누락 0건 |
+| M-03 | 출처 위치 보정(사후 grounding) | OCR 텍스트와 추출값 문자열 대조 | 추출값 → bbox | F-01(SCR-07 하이라이트) | MVP에는 서버 OCR이 없으므로 착수하려면 OCR 도입(Q-10·Q-23)이 먼저다. 그 전까지 bbox는 M-01이 준 값만 쓰고 없으면 null(페이지 이동만). bbox는 nullable |
 | M-04 | 규칙 검증 | 결정적 규칙(8.10 V-01~V-07) | 추출 JSON → 필드별 validation_status, needs_attention | F-01 | 규칙별 단위 테스트 |
 | M-05 | 약품 정규화 | 공공 의약품 목록 후보 검색, 사용자 선택(LLM 미사용) | 약 이름 → drug_code 후보 3개 | F-10, MG-1 | P2. MVP는 정규화한 이름 문자열로 병합 |
 | M-06 | 용법 파서 | 결정적 규칙(1회량·1일 횟수·총 일수·용법 문구) | 확정 처방 → 일정 미리보기 | F-05, F-12 | AC-F05-1, 해석 불가 시 일정 미생성 |
+| M-07 | 진료과 결정 | 결정적 규칙(5.3.3 DEP-3, 기준표 D-09 별칭 완전 일치) | 인쇄된 진료과·같은 날 visit 기록·기관명 → department_code, department_source | F-01 확인 화면, F-03 | DEP 규칙별 단위 테스트, 약·진단명으로 추정 0건 |
+
+### 5.3 핵심 기능의 데이터·모델 정의
+
+핵심 기능(F-01·F-03·F-04·F-05·F-07·F-12)이 어떤 데이터를 받아 어떤 모델·규칙으로 무엇을 만드는지 한곳에 모은 절이다. 컬럼은 8.2, 추출 스키마는 부록 A, 모듈 방식은 5.2가 원본이고 이 절은 그 연결을 정의한다. 모델은 기성 LLM API 1개(M-01)와 결정적 규칙뿐이며, **이 서비스는 모델을 학습·미세조정하지 않는다**(Q-25 기본값: 사용자 데이터를 학습·개선에 쓰지 않음).
+
+#### 5.3.1 데이터 자산
+
+| D-ID | 데이터 | 종류 | 생성·출처 | 저장 위치 | 민감도 | 보존 | 쓰는 곳 | 단계 |
+|------|--------|------|----------|----------|--------|------|--------|------|
+| D-01 | 서류 원본 페이지 | 사용자 | 촬영·선택 후 브라우저 정규화 JPEG(F-01-R3) | `quarantine` 버킷 | L4 포함 | 최대 56분(NFR-02) | M-02 | 0 |
+| D-02 | 마스킹본 페이지 | 파생 | M-02 | `documents` 버킷, document_pages | L3 | 삭제 요청까지(8.12) | M-01, F-03, F-13 | 0 |
+| D-03 | 추출 결과 | 파생 | M-01 또는 수동 입력, M-04 검증 | extractions·extraction_fields | L3 | 서류와 같음 | F-01 확인 화면 | 0 |
+| D-04 | 확정 기록 | 파생 + 사람 확인 | 8.6 매핑, M-07 진료과 | records | L3 | 서류와 같음 | F-03, F-04 | 0 |
+| D-05 | 복약 | 파생 + 사용자 | 8.6·8.7, F-12 직접 등록, M-06 일정 | medications·medication_schedules·medication_doses·medication_logs | L3 | 프로필과 같음 | F-04, F-05, F-07 | 0 |
+| D-06 | 주관 입력 | 사용자 | 증상 메모, 자가 보고(알레르기·과거력) | symptoms·self_reports | L3 | 프로필과 같음 | F-02, F-04 | 0 |
+| D-07 | 카드 스냅샷 | 파생 | F-04 결정적 집계(`as_of`) | share_links.card_snapshot | L3 | 링크 만료·폐기 후 7일 안에 파기 | F-04 | 0 |
+| D-08 | 권한·동의 | 사용자 | 초대·동의 화면 | profile_access·invitations·consents·consent_requests | L2 | 프로필과 같음 | 전 기능(RLS, TR-5) | 0 |
+| D-09 | 진료과 기준표 | 기준 | 5.3.3 DEP-1·DEP-2 | 코드 상수(저장소, 버전 관리) | L1 | 영구 | M-07, F-03 | 0 |
+| D-10 | 서식 템플릿 | 기준 | 평가셋 서식에서 만든 마스킹 영역(Q-26, 8.11). 서식마다 template_id·버전·페이지 비율·가림 bbox 목록 | 코드 상수 | L1 | 영구 | M-02 | 0 |
+| D-11 | 추출 평가셋 | 평가 | 가상값 합성 서식(게이트 판정용) + 기증 실서류(Q-18 해소 후). 서류마다 부록 A 형식 정답 JSON, train/test 분할은 2주차에 고정 | 합성분은 저장소 `eval/`. 기증 실서류는 git에 넣지 않고 개발자 로컬 암호화 폴더 | 합성 L1, 기증 L3 | 기증 동의서 기간 | M-01 선정·회귀(AC-F01-5, NFR-17) | 0 |
+| D-12 | 마스킹 표본 | 평가 | 주민등록번호 영역 600개(축소 시 300개, R-08)와 정답 bbox | D-11과 같음 | D-11과 같음 | D-11과 같음 | M-02(NFR-02) | 0 |
+| D-13 | 운영 기록 | 운영 | jobs, audit_logs, 추출 실행 메타(provider·model_id·prompt_version·schema_version·latency_ms), 원가 계측(NFR-18) | DB | L2(건강정보 값 미저장) | 8.12 | 운영·KPI | 0 |
+| D-20 | 의약품 기준 정보 | 기준(공공) | 식약처 e약은요·허가정보 API(9장) | drug_master(착수 때 8.2에 추가) | L1 | 출처 갱신 주기 | M-05, F-10 | 4 |
+| D-21 | 진료·검사 일정 | 파생 | appointment_slip·test_instruction 추출(A.2) | appointments(착수 때 추가) | L3 | 프로필과 같음 | F-06 | 3 |
+| D-22 | 질병분류 코드표(KCD) | 기준(공공) | 통계청 한국표준질병·사인분류 [확인 필요: 배포 형식·이용 조건] | 코드 상수 또는 테이블 | L1 | 판 단위 | 진단 코드 이름 표시. MVP는 서류에 인쇄된 병명만 쓴다 | 1b |
+| D-23 | 보험 계약·약관 | 사용자 + 공개 문서 | 사용자가 입력한 보험 상품, 보험사 공시실 약관 PDF | insurance_policies·조항 색인(착수 때 추가) | L2 / L1 | 프로필과 같음 | F-08, F-09 | 5a~5c |
+
+#### 5.3.2 기능별 데이터 흐름
+
+| 기능 | 입력 | 처리(모델·규칙) | 출력 | 사람 확인 | 품질 기준 |
+|------|------|----------------|------|----------|----------|
+| F-01 서류 정리 | D-01, D-08(동의) | M-02(D-10) → M-01 → M-04 → 사용자 확인 → 8.6 매핑 + M-07 + 8.7 병합 | D-02, D-03, D-04, D-05 | 약 1행 또는 서류 1건 단위(F-01-R6). 확인 전 기록은 미확인 | AC-F01-5, NFR-02, NFR-17 |
+| F-03 타임라인 | D-04, D-09 | 결정적 필터(진료과 2단계·기관·기간, DEP-5) | 조회 화면(저장 없음) | 해당 없음 | AC-F03-1~5 |
+| F-04 요약 카드 | D-04(확정), D-05(복용 중), D-06(카드 포함) | 결정적 집계(F-04-R1·R1a). LLM 미사용 | D-07, PDF, QR | 사용자가 확정한 데이터만 입력 | AC-F04-2 결정성 해시 |
+| F-05·F-12 복약 | D-05(확정 처방 또는 직접 등록) | M-06 용법 파서, 기본 시각(F-05-R1a) | medication_schedules·medication_doses, 체크 기록 | 일정 미리보기 확인 후 활성화 | AC-F05-1 |
+| F-07 가족 돌봄 | D-08 | RLS(8.5), Realtime(9장) | 권한 범위 안의 D-04·D-05 공유, 체크 동기화 | 초대 수락 | NFR-12 |
+| F-13 신고 | D-02 | 즉시 숨김 → 직접 재가리기(M-02 ③) | document_pages.hidden_at, issue_reports | 사용자 | F-13 AC |
+
+#### 5.3.3 진료과 기준표(D-09)와 진료과 결정 규칙(M-07)
+
+"진료과별로 본다"는 제품의 핵심 요구(1.2)인데, 서류마다 진료과 표기가 다르고(순환기내과·심장내과·내과) 처방전·약봉투에는 진료과가 없는 경우가 많다. 그래서 진료과는 자유 텍스트로 두지 않고 기준표 코드로 저장한다(8.2 records).
+
+| 규칙 | 내용 |
+|------|------|
+| DEP-1 | 기준표는 2단계다. 1단계 진료과(의료법 시행규칙의 진료과목 기준, 코드는 심평원 진료과목 코드와 대응표를 둔다 [확인 필요]): 내과, 신경과, 정신건강의학과, 외과, 정형외과, 신경외과, 심장혈관흉부외과, 성형외과, 마취통증의학과, 산부인과, 소아청소년과, 안과, 이비인후과, 피부과, 비뇨의학과, 영상의학과, 방사선종양학과, 병리과, 진단검사의학과, 재활의학과, 핵의학과, 가정의학과, 응급의학과, 직업환경의학과, 예방의학과, 치과, 한방, 기타. 2단계는 내과 세부 분과 9개(순환기, 소화기, 호흡기, 내분비대사, 신장, 혈액종양, 감염, 류마티스, 알레르기). 코드 예: `IM`(내과), `IM-CARD`(순환기내과), `OS`(정형외과) |
+| DEP-2 | 코드마다 별칭 목록을 둔다(예: `IM-CARD` ← 순환기내과, 심장내과, 심혈관내과). 매칭은 공백·괄호를 지운 뒤 완전 일치만 쓴다(부분 일치·유사도 매칭 없음). 기준표와 별칭은 간호사·약사 검토 후 확정한다(Q-26 검토자) |
+| DEP-3 | M-07은 기록의 진료과를 다음 순서로 정하고, 정해지면 멈춘다. ① 서류에 인쇄된 진료과 문자열(부록 A `department`)을 DEP-2로 매칭(`document`) ② 같은 프로필·같은 기관·같은 날짜의 확정 visit 기록의 진료과(`same_day_visit`) ③ 기관명에 진료과 이름이 들어 있으면 그 진료과(예: "가상정형외과의원", `institution_name`) ④ 없으면 미분류(null). ②③은 확인 화면에서 "추정" 표시와 함께 기본 선택값으로만 보여 주며, 사용자가 바꾸면 `user`로 기록한다 |
+| DEP-4 | 약 이름·진단명·증상으로 진료과를 추정하지 않는다(해석 금지 원칙, F-02 금지 사항). M-01도 진료과를 만들어 내지 않고 서류에 인쇄된 문자열만 옮긴다 |
+| DEP-5 | 필터에서 "내과"를 고르면 `IM`과 내과 세부 분과 전부, "순환기내과"를 고르면 `IM-CARD`만 나온다. 미분류 기록은 "미분류" 필터로 보고, 타임라인에서 바로 진료과를 지정할 수 있다(can_edit) |
+| DEP-6 | 기준표를 바꾸면 코드 상수의 버전을 올린다. 코드는 지우지 않고 사용 중지만 한다(기존 기록 보존) |
+
+#### 5.3.4 M-01 모델 계약
+
+| 항목 | 정의 |
+|------|------|
+| 종류 | 외부 멀티모달 LLM API의 구조화 출력(9장). 학습·미세조정 없음. 학습 미사용·무보존을 문서로 확인한 벤더만 쓴다(Q-18) |
+| 입력 | 서류 1건의 마스킹본 페이지 전부(최대 10장, D-02), 시스템 프롬프트(`prompt_version`), 출력 스키마(zod, `schema_version`). 원본(D-01), 다른 서류, 프로필 정보는 넣지 않는다 |
+| 작업 | ① 서류 유형 분류(5종 + other) ② 유형별 필드 추출(부록 A). 해석·요약·진료과 추정은 하지 않는다(DEP-4) |
+| 출력 | 부록 A 스키마 JSON. 필드마다 value·confidence·source{page, bbox}·absent_reason. 서류에 없는 값은 만들지 않고 `absent_reason = not_on_document`로 둔다 |
+| 신뢰도 | confidence는 보정되지 않은 모델 자가 보고값이다. 확정 판정에 쓰지 않고 needs_attention 계산의 보조 입력으로만 쓴다(F-01-R5). 확정은 사람이 한다 |
+| 선정 | 후보 모델마다 D-11 train 분할로 프롬프트를 조정하고, test 분할의 critical 필드 정확도가 가장 높으면서 서류 1건 원가가 NFR-18 상한 안인 모델 1개로 고정한다(Q-07). 정확도가 같으면 원가가 낮은 쪽 |
+| 변경 | model_id·prompt_version·schema_version 중 하나라도 바뀌면 D-11 test 분할을 다시 돌려 GO-5 기준을 넘어야 반영한다(NFR-17, SV-3) |
+| 실패 | 스키마 위반·시간 초과는 같은 extractions 행으로 1회 재시도하고, 다시 실패하면 failed로 두고 수동 입력을 안내한다(F-01-R7) |
 
 ---
 
@@ -907,7 +973,8 @@ records / self_reports
 |--------|------|------|
 | records | id, profile_id | PK, FK |
 | records | record_type | enum(visit, prescription, diagnosis, surgery, test) |
-| records | occurred_on, department, institution_name, title | |
+| records | occurred_on, institution_name, title | |
+| records | department_code, department_raw, department_source | department_code는 진료과 기준표 코드(D-09, null = 미분류), department_raw는 서류에 인쇄된 문자열 원문(null 허용), department_source enum(document, same_day_visit, institution_name, user) null 허용(5.3.3 DEP-3) |
 | records | code_system, code | null 허용(KCD, EDI 등, MVP 이후 상호운용성 대비) |
 | records | user_confirmed | boolean not null default false |
 | records | source_document_id | FK not null |
@@ -1363,16 +1430,16 @@ MVP와 베타는 매출 목표가 없다. 이 장은 베타에서 검증할 사�
 |------|----------|----------|
 | medical_receipt(진료비 영수증) | visit_start, visit_end, department, patient_category, amounts | visit_start 필수(critical), 나머지 선택 |
 | itemized_bill(진료비 세부내역서) | lines[].item_name, code, unit_price, count, days, amount, performed_on | lines 필수 |
-| prescription(처방전) | prescribed_on, items[].drug_name, dose_per_time, dose_unit, times_per_day, total_days, instructions, diagnosis_code | prescribed_on·items 필수, diagnosis_code 선택 |
+| prescription(처방전) | prescribed_on, items[].drug_name, dose_per_time, dose_unit, times_per_day, total_days, instructions, diagnosis_code, department | prescribed_on·items 필수, diagnosis_code·department 선택(department는 1.3.0 추가, 인쇄된 경우만) |
 | pharmacy_receipt(약제비 영수증·약봉투) | dispensed_on, items[].drug_name, instructions, total_days | dispensed_on·items 필수 |
-| diagnosis_certificate(진단서·소견서) | diagnosis_name, diagnosed_on, diagnosis_code, onset_on, opinion | diagnosis_name·diagnosed_on 필수 |
+| diagnosis_certificate(진단서·소견서) | diagnosis_name, diagnosed_on, diagnosis_code, onset_on, opinion, department | diagnosis_name·diagnosed_on 필수, department 선택(1.3.0) |
 | 공통 메타 | document_type, issued_at, institution, patient_name, user_confirmed, 필드별 confidence·source{page, bbox}·absent_reason | document_type·source.page 필수, bbox nullable. patient_name은 1.2.0에서 추가했고 Q-32 결론 전에는 추출하지 않는다(V-07) |
 
-추출 결과의 형식은 코드의 zod 스키마가 원본이다(`$id` `health-assistant/extraction/1.2.0`, SV-5). 필드마다 `value`, `confidence`(0~1), `source{page, bbox}`(bbox는 nullable), 값이 없으면 `absent_reason`을 둔다. 처방전 추출 예시(가상값, 1.2.0 형식):
+추출 결과의 형식은 코드의 zod 스키마가 원본이다(`$id` `health-assistant/extraction/1.3.0`, SV-5). 필드마다 `value`, `confidence`(0~1), `source{page, bbox}`(bbox는 nullable), 값이 없으면 `absent_reason`을 둔다. 처방전 추출 예시(가상값, 1.3.0 형식):
 
 ```json
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "document_type": "prescription",
   "document_type_confidence": 0.97,
   "issued_at": { "value": "2026-11-02", "confidence": 0.95, "source": { "page": 1, "bbox": [0.62, 0.08, 0.88, 0.11] } },
@@ -1381,6 +1448,7 @@ MVP와 베타는 매출 목표가 없다. 이 장은 베타에서 검증할 사�
   "fields": {
     "prescribed_on": { "value": "2026-11-02", "confidence": 0.95, "source": { "page": 1, "bbox": null } },
     "diagnosis_code": { "value": null, "confidence": 0.0, "source": { "page": 1, "bbox": null }, "absent_reason": "not_on_document" },
+    "department": { "value": null, "confidence": 0.0, "source": { "page": 1, "bbox": null }, "absent_reason": "not_on_document" },
     "items": [
       {
         "drug_name": { "value": "가상정 10mg", "confidence": 0.91, "source": { "page": 1, "bbox": [0.10, 0.42, 0.45, 0.45] } },
@@ -1398,7 +1466,7 @@ MVP와 베타는 매출 목표가 없다. 이 장은 베타에서 검증할 사�
 
 ### A.1 스키마 버전 정책
 
-추출 스키마(`schema_version`, `$id`)와 공유 카드 스키마(`share_links.card_schema_version`)는 각각 Semantic Versioning(MAJOR.MINOR.PATCH)을 따른다. 현재 추출 스키마는 1.2.0이다.
+추출 스키마(`schema_version`, `$id`)와 공유 카드 스키마(`share_links.card_schema_version`)는 각각 Semantic Versioning(MAJOR.MINOR.PATCH)을 따른다. 현재 추출 스키마는 1.3.0이다.
 
 | 변경 종류 | 올리는 자리 | 예 | 필요한 조치 |
 |----------|-----------|-----|------------|
@@ -1412,7 +1480,7 @@ MVP와 베타는 매출 목표가 없다. 이 장은 베타에서 검증할 사�
 | SV-2 | 애플리케이션은 현재 MAJOR와 바로 이전 MAJOR를 읽을 수 있어야 한다. 그보다 오래된 데이터는 마이그레이션 후 읽는다 |
 | SV-3 | 프롬프트(`prompt_version`)와 스키마 버전은 따로 올린다. 둘 중 하나라도 바뀌면 평가셋을 다시 돌린다 |
 | SV-4 | 이미 발급된 공유 카드 스냅샷은 생성 시점의 `card_schema_version`으로 렌더링한다(TR-3로 내용 변경 금지). 렌더러는 발급 가능한 최대 수명(24시간 + 파기 유예 7일) 동안 이전 카드 스키마를 지원한다 |
-| SV-5 | 버전 변경은 코드의 zod 스키마(`$id`·`const` 포함)와 이 부록의 필드 표를 같은 커밋에서 고친다. 현재 버전은 1.2.0이다(patient_name 추가, MINOR) |
+| SV-5 | 버전 변경은 코드의 zod 스키마(`$id`·`const` 포함)와 이 부록의 필드 표를 같은 커밋에서 고친다. 현재 버전은 1.3.0이다(1.2.0 patient_name 추가, 1.3.0 처방전·진단서 department 추가, 모두 MINOR) |
 
 ### A.2 추가 서류 유형 후보 (Stage 1, 12.1)
 
