@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 기준 PRD | `docs/PRD.md` v1.18 (태그 `prd-v1.18`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
+| 기준 PRD | `docs/PRD.md` v1.19 (태그 `prd-v1.19`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
 | 용도 | 개발 세션이 매번 읽는 짧은 명세. PRD(약 9만 토큰)를 통째로 읽지 않고, 여기서 정한 ID만 PRD에서 찾아 읽는다 |
 | 범위 | MVP P0 = **0a 최소 MVP**(PRD 12장 0~5단계, S1~S3 가상 데이터 시연에 필요한 것만) → **0b 베타 준비**(실서류 베타 전 필수, 이전의 버퍼). 0a를 모두 끝낸 뒤 0b를 시작한다. 최소 MVP 조정(2026-12-11)으로 Stage 1에 옮긴 것: 돌봄 분담 보기, 카드 변경 표시·재발급, 방문 진료과 초점, QR, 재가리기, 직접 등록 복약(F-12), 체험 서류, Realtime(PRD 12장 "최소 MVP 조정" 표). **날짜 기한 없음**: 모든 증분이 완료 기준을 통과하면 MVP가 끝난다(PRD 12장, 2026-12-11). 일정 경보는 사용량 기록으로 판단한다(PRD 11.3 R-08). 이 문서는 Stage 0(MVP)의 SPEC이다. Stage 1~12는 착수 때 `docs/stages/STAGE-<n>-SPEC.md`를 같은 형식으로 만든다(PRD 12.1 ST-3). F-15 웹 푸시(복약·보호자 미복용)는 v1.12부터 MVP(S4-5). P1·P2(F-04b·c, F-06·F-08·F-09·F-10, F-14, F-16, F-17, 알림톡)와 Stage 6(미성년 관리 프로필)는 다루지 않는다 |
 | 갱신 | PRD 버전이 오르면 같은 커밋에서 이 문서의 기준 PRD와 영향 받는 증분을 고친다 |
@@ -44,7 +44,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | 저장소 | Storage 비공개 `documents` 버킷 1개(기기에서 가린 이미지만, 격리 버킷 없음) | 9장, F-01-R2·R13 |
 | 비동기 | `jobs` 테이블 + 워커 Route Handler(`/api/internal/jobs`), insert 트리거의 pg_net 즉시 호출 + pg_cron 1분 안전망 | 9장, S-01 |
 | 이미지 | 브라우저에서 정규화(HEIC 변환·PDF 페이지 렌더링·EXIF 회전) → canvas에 가림 칠하기 → JPEG 재인코딩(EXIF 없음). 서버 sharp `extract`·`stats`로 가림 확인만 | F-01-R1·R2b·R2c·R3, M-02 |
-| AI | Anthropic `messages.parse` + `zodOutputFormat`(또는 OpenAI 대안, Q-07) | 9장, 부록 A |
+| AI | 벤더는 S2-1에서 평가셋으로 측정해 하나로 정한다(Q-07). 후보: Anthropic `messages.parse` + `zodOutputFormat`, OpenAI. SDK 경로를 둘 다 유지하지 않는다 | 9장, 부록 A |
 | PDF | `@react-pdf/renderer` `renderToBuffer` + 한글 폰트(S-06). QR(`qrcode`)은 Stage 1 | 9장, 12장 |
 | 실시간 | 3초 폴링만. Realtime `postgres_changes`와 S-05는 Stage 1 | 9장, 12장 |
 | 패키지·점검 | 정확한 버전 고정(범위 기호 금지), `package-lock.json` 커밋, 설치는 `npm ci`. 점검은 로컬 `npm run check`(lint → typecheck → test). 원격 CI·외부 오류 추적·메일 발송은 쓰지 않는다(필요해 보이면 사용자 확인) | 9장, 9.1 PV-1~4 |
@@ -144,9 +144,9 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 규모: S
 
 #### S2-4 평가셋 실행기
-- 읽을 PRD: AC-F01-5, NFR-02, 10.3 정확도 지표 행, 5.3.1 D-11·D-11b·D-12·D-12b
-- 산출물: 평가셋(train/test 분할 고정) 실행 스크립트, 필드 정확도·마스킹 누락 집계 리포트(합성과 실촬영 분할을 따로, 실촬영은 촬영 조건 태그별)
-- 완료 기준: 1차 실행 결과를 `docs/verification/S2-4.md`에 기록(게이트 판정은 S3-4)
+- 읽을 PRD: AC-F01-5, NFR-02, 10.3 정확도 지표 행, 5.3.1 D-11(공공 약 이름 원천 포함)·D-11b·D-12·D-12b
+- 산출물: 합성 처방전 생성 스크립트(약 이름·성분·함량은 식약처 의약품 제품 허가정보 파일에서 무작위 추출, 파일 다운로드만·API 키 없음, 출처·날짜·이용허락 조건은 `eval/SOURCES.md`), 평가셋(train/test 분할 고정) 실행 스크립트, 필드 정확도·마스킹 누락 집계 리포트(합성과 실촬영 분할을 따로, 실촬영은 촬영 조건 태그별)
+- 완료 기준: 1차 실행 결과를 `docs/verification/S2-4.md`에 기록(게이트 판정은 S3-3)
 - 규모: S
 
 ### 3단계 — S2 진료 전 요약
