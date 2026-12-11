@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 기준 PRD | `docs/PRD.md` v1.19 (태그 `prd-v1.19`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
+| 기준 PRD | `docs/PRD.md` v1.20 (태그 `prd-v1.20`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
 | 용도 | 개발 세션이 매번 읽는 짧은 명세. PRD(약 9만 토큰)를 통째로 읽지 않고, 여기서 정한 ID만 PRD에서 찾아 읽는다 |
 | 범위 | MVP P0 = **0a 최소 MVP**(PRD 12장 0~5단계, S1~S3 가상 데이터 시연에 필요한 것만) → **0b 베타 준비**(실서류 베타 전 필수, 이전의 버퍼). 0a를 모두 끝낸 뒤 0b를 시작한다. 최소 MVP 조정(2026-12-11)으로 Stage 1에 옮긴 것: 돌봄 분담 보기, 카드 변경 표시·재발급, 방문 진료과 초점, QR, 재가리기, 직접 등록 복약(F-12), 체험 서류, Realtime(PRD 12장 "최소 MVP 조정" 표). **날짜 기한 없음**: 모든 증분이 완료 기준을 통과하면 MVP가 끝난다(PRD 12장, 2026-12-11). 일정 경보는 사용량 기록으로 판단한다(PRD 11.3 R-08). 이 문서는 Stage 0(MVP)의 SPEC이다. Stage 1~12는 착수 때 `docs/stages/STAGE-<n>-SPEC.md`를 같은 형식으로 만든다(PRD 12.1 ST-3). F-15 웹 푸시(복약·보호자 미복용)는 v1.12부터 MVP(S4-5). P1·P2(F-04b·c, F-06·F-08·F-09·F-10, F-14, F-16, F-17, 알림톡)와 Stage 6(미성년 관리 프로필)는 다루지 않는다 |
 | 갱신 | PRD 버전이 오르면 같은 커밋에서 이 문서의 기준 PRD와 영향 받는 증분을 고친다 |
@@ -40,7 +40,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | 앱 | Next.js App Router 16 이상, TypeScript 5.9.3 이상, Tailwind v4(`@tailwindcss/postcss`) | 9장, 9.1 PV-4 |
 | 서버 로직 | Route Handler·Server Action만. 별도 서버리스 플랫폼 없음 | 9장 |
 | 인증 | `@supabase/ssr` `createServerClient`(쿠키 `getAll`/`setAll`), 세션 갱신은 `proxy.ts`. 인가는 `getClaims()`·`getUser()`, `getSession()`은 인가에 쓰지 않음 | 9장 |
-| DB | Supabase Postgres + RLS. 마이그레이션(`supabase/migrations`)이 SQL 원본 | 8.4 |
+| DB | Supabase Postgres + RLS. 마이그레이션(`supabase/migrations`)이 SQL 원본. 로컬 테스트는 PGlite + pgTAP(auth 스텁), Docker 없음 | 8.4, 9장 |
 | 저장소 | Storage 비공개 `documents` 버킷 1개(기기에서 가린 이미지만, 격리 버킷 없음) | 9장, F-01-R2·R13 |
 | 비동기 | `jobs` 테이블 + 워커 Route Handler(`/api/internal/jobs`), insert 트리거의 pg_net 즉시 호출 + pg_cron 1분 안전망 | 9장, S-01 |
 | 이미지 | 브라우저에서 정규화(HEIC 변환·PDF 페이지 렌더링·EXIF 회전) → canvas에 가림 칠하기 → JPEG 재인코딩(EXIF 없음). 서버 sharp `extract`·`stats`로 가림 확인만 | F-01-R1·R2b·R2c·R3, M-02 |
@@ -68,14 +68,14 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 **코드·테스트**
 - 디렉터리: `app/`(화면·Route Handler), `lib/`(도메인 로직, 순수 함수 우선), `lib/supabase/`(클라이언트 생성), `lib/worker/`(service_role 허용 구역), `supabase/migrations/`, `supabase/tests/`(pgTAP), `tests/`(단위·통합), `e2e/`(필요할 때).
-- RLS·트리거는 pgTAP 또는 통합 테스트로 **계정 3개 교차**(본인, 권한 있는 가족, 무관 계정) 검증(NFR-03).
+- RLS·트리거는 PGlite에서 pgTAP 또는 통합 테스트로 **계정 3개 교차**(본인, 권한 있는 가족, 무관 계정) 검증(NFR-03).
 - 각 AC는 테스트 이름에 AC ID를 넣는다(예: `it("AC-F01-9 위장 파일 차단", ...)`). 수동 확인만 가능한 AC는 `docs/verification/<증분 ID>.md`에 절차와 결과를 적는다.
 - `test.skip`/`.only`, TODO 스텁은 완료로 치지 않는다.
 
 **증분 공통 완료 조건(DoD)**
 1. 증분 절의 완료 기준 전부 통과(테스트 출력 또는 검증 기록으로 증거).
 2. `npm run check`(lint → typecheck → test, DB 테스트 포함) 통과. 반복 측정·E2E는 증분 완료 기준에 적힌 횟수만 한다.
-3. 새 마이그레이션이 빈 DB에서 처음부터 적용됨(`supabase db reset`).
+3. 새 마이그레이션이 빈 PGlite DB에서 처음부터 적용됨(`npm run test:db`, Docker 없음. PRD 9장 "로컬 개발 환경" 행).
 4. 커밋 1개 이상(메시지에 증분 ID), 4절 사용량 표 갱신.
 
 ---
@@ -97,12 +97,28 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 위 5개 테이블 마이그레이션, `private.today_kst`·`viewable_profile_ids`·`editable_profile_ids`·`is_manager`, RLS(`is_under_14`·`is_age14_grace_expired`는 Stage 6으로 이동, v1.12), TR-1, 감사 기록 함수, 가입 시 본인 프로필·관리자 권한 생성. profiles에는 사용자 delete 정책을 두지 않음(삭제는 `request_deletion`과 워커만)
 - 완료 기준: 3계정 교차 테스트로 타인 프로필 접근 거부(NFR-03), TR-1 테스트(AC-F07-4 해당 부분), 헬퍼 단위 테스트
 - 규모: M
+- 이월: 가입 화면(S1-0)은 이름·생년월일을 받지 않아 가입 트리거가 본인 프로필을 만들지 못한다. `signUp`의 `options.data`(display_name, birth_date)로 넘기거나 온보딩에서 `create_own_profile`을 부르는 화면이 필요하다(B-4 또는 프로필이 필요한 첫 증분). `docs/verification/S1-0.md`의 `npm run db:start` 절차는 스크립트 삭제로 더는 쓸 수 없다
 
 #### S1-2 동의와 서류 스키마
 - 읽을 PRD: 6.2, F-11-R1, 8.2의 documents·document_pages·extractions·jobs, 8.5 해당 테이블, 8.9 TR-4·TR-5, AC-F01-7·8·10
 - 산출물: consents.type enum 9종 정의, 동의 화면은 MVP 3종(terms·sensitive·overseas_transfer, 항목별, 버전·시각 저장), documents·document_pages·extractions·jobs 마이그레이션과 RLS(documents 사용자 delete 정책 없음, extractions의 raw_json·status·모델 정보와 document_pages.masked_at·hidden_at은 워커만 씀), TR-4·TR-5(TR-6은 Stage 6)
 - 완료 기준: TR-5 테스트(동의 없는 documents·extractions insert 거부, 본인 계정 프로필), TR-4 테스트, AC-F01-7·8·10 통과
 - 규모: M
+- 이월: 동의 화면(`/consent`)은 본인 프로필이 있어야 저장된다. S1-1 이월(가입 때 이름·생년월일 미수집)이 풀리기 전에는 "본인 프로필이 아직 없어" 안내만 보인다. AC-F01-10의 모의 서버 수신 0건 검사는 워커·추출 작업이 생기는 S2-1에서 한다(S1-2는 DB 층: overseas_transfer 없으면 pending 추출 행 insert 거부). `document_pages.storage_path` 형식(`{profile_id}/{document_id}/{page}.jpg`)과 상위 서류 일치는 S1-3 Storage 정책·`enqueue_mask_check`에서 확인한다
+
+#### UI-1 시연 모드 기반: 시드 데이터·저장소 인터페이스·가짜 추출·디자인 기초
+- 배경: PRD v1.20 ACC-7, 12장 "화면 먼저 개발과 시연 모드". 0a는 화면을 보며 만든다. DB 없이 가짜 데이터로 시작하고 0b B-0에서 걷어낸다
+- 읽을 PRD: 6.5 ACC-7, 12장 "화면 먼저 개발과 시연 모드" 표, 8.2의 profiles·profile_access·records·medications·medication_schedules·medication_doses·medication_logs·symptoms 열, 부록 A(처방전 추출 필드), D-11, NFR-21
+- 산출물: ① 시드 파일 1개(`seed/demo.json` 등, 사람이 고치기 쉬운 형식): 현재 사용자(기본 김지은), 가족(김영수 정보주체, 김지은·김지훈 보기+편집), 이름·생년월일·관계·권한 프리셋, 확정 처방전 몇 건·복용약·복약 일정·체크 기록·증상 메모(약 이름은 공공 허가정보 기반 가상 처방) ② 시드 검증(zod)과 다시 넣기 명령 1개(`npm run seed` 등) ③ 저장소 인터페이스(`lib/data/`)와 메모리 구현: 화면은 이 인터페이스로만 읽고 쓴다. 권한 프리셋(보기/보기+편집)을 메모리 구현에서도 똑같이 검사 ④ 가짜 추출 모듈(서류 유형별 고정 결과, 부록 A 스키마, 검증 실패 필드 일부 포함) ⑤ shadcn/ui 초기화와 큰 글씨·고대비 테마(본문 18px 이상, 버튼 48px 이상, WCAG AA) ⑥ 시연 모드에서 로그인 화면 없이 홈으로 들어가는 경로(시드의 현재 사용자 사용). 시연 모드 코드는 모두 "[MVP 전용]" 표시
+- 완료 기준: 시드 파일을 고치고 명령 1번 → 앱에 반영(검증 기록), 잘못된 시드는 이유와 함께 거부하는 테스트, 보기 전용 사용자의 쓰기 거부 테스트(메모리 구현), 가짜 추출 결과가 부록 A 스키마 검증 통과, 대비 검사 통과 기록, `npm run check` 통과
+- 규모: M
+
+#### UI-2 전 화면 뼈대(가짜 데이터)
+- 읽을 PRD: 7.1 화면 트리, 7.2 화면 표의 SCR-02·03·04·05·06·07·08·09·10·11·12·13·17·19·21, 7.3 와이어프레임, 6.3 면책 문구 위치
+- 산출물: 위 화면을 UI-1 저장소에서 읽는 모바일 화면으로 깔기(프로필 전환 김지은↔김영수, 하단 탭, 빈 상태·오류 상태 자리). 버튼은 동작이 정해진 것만 연결하고 나머지는 "준비 중" 표시. 실제 업로드·추출·공유 링크·알림 동작은 각 증분(S1-3 이후)이 채운다
+- 완료 기준: 홈에서 모든 화면으로 이동 가능, 시드의 현재 사용자를 김지훈으로 바꾸면 화면이 그 사람 기준으로 바뀜(검증 기록), 화면별 렌더링 테스트 1개 이상, `npm run check` 통과
+- 규모: M
+- 이후 증분과의 관계: S1-3~S5-3은 UI-2 화면에 실제 동작을 채운다. 실제 DB(Supabase) 연결 시점은 S1-3 착수 때 정한다(ST-9 확인)
 
 #### S1-3 기기에서 가리기와 업로드
 - 읽을 PRD: F-01-R1·R2a·R3·R4·R13, E1, 9.2 S-03, AC-F01-9·14·21, 7.2의 업로드 화면 행
@@ -229,6 +245,12 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 ### 0b 베타 준비 — 실서류 베타 전 필수 (0a 완료 뒤 시작)
 
+#### B-0 MVP 전용 시연 모드 제거 (0b 첫 작업, 필수)
+- 배경: 0a 시연 동안 로그인 화면을 건너뛰도록 시연 계정 자동 로그인과 시드 기반 시연 모드를 넣었다(사용자 결정 2026-12-11, PRD ACC-7). 실서류·실사용자가 들어오는 베타 전에는 반드시 없앤다
+- 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
+- 완료 기준: 저장소에서 `MVP_DEMO`·"MVP 전용" 검색 0건, 비로그인 /home 접근 시 /login 이동 테스트 통과
+- 규모: S
+
 #### B-1 내보내기와 물리 삭제
 - 읽을 PRD: F-11 나머지, 8.12, NFR-19, AC-F11-2·4·7
 - 산출물: PDF 내보내기, KST 03:00 물리 삭제 작업
@@ -269,8 +291,10 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | 증분 | 예상 | 실제 토큰 | 실제 비용 | 세션 수 | 메모 |
 |------|------|----------|----------|--------|------|
 | S1-0 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | Ralph 1회. Docker 없음: 실제 로그인은 docs/verification/S1-0.md 수동 절차로 남김. CLI 3.5는 config.jsonc 생성(PRD ACC-1은 config.toml) |
-| S1-1 | M | | | | |
-| S1-2 | M | | | | |
+| S1-1 | M | | | | PGlite+pgTAP, Docker 없음 |
+| S1-2 | M | | | | PGlite+pgTAP. consent_type enum 9종은 S1-1에 이미 있어 그대로 씀. 워커 전용 열은 열 권한으로 막음(TR-7 전까지) |
+| UI-1 | M | | | | v1.20 신규: 시드·저장소 인터페이스·가짜 추출·디자인 기초 |
+| UI-2 | M | | | | v1.20 신규: 전 화면 뼈대(가짜 데이터) |
 | S1-3 | L | | | | |
 | S1-4 | L | | | | |
 | S1-5 | S | | | | 웹 푸시 스파이크(S-07, PRD 평가 반영으로 4단계에서 당김) |
@@ -302,4 +326,6 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | 시점 | 근거(실측) | 조정 내용 |
 |------|-----------|----------|
 | 2026-12-11 최소 MVP 조정 | PRD P4 재적용(PM 결정) | 0a 최소 MVP 21개 증분(S1-0~S5-3, S4-3·S5-4 결번), 0b 베타 준비 5개(B-1~B-5). S4-4 M→S, S3-1·S3-2·S3-3·S5-1은 범위 축소(규모 표기 유지) |
+| 2026-12-11 화면 먼저(v1.20) | PM 결정: 화면을 보며 개발, DB 없이 가짜 데이터로 시작 | UI-1·UI-2(각 M)를 S1-2와 S1-3 사이에 추가. B-0 범위에 시연 모드 전체 제거를 더함 |
+| 2026-12-11 Docker 대안 | Docker Desktop 설치 2회 실패(Windows 기능 DISM 0xc1900401) | Docker를 쓰지 않는다. S1-1·S1-2 DB 테스트는 PGlite + pgTAP(auth 스텁)로 한다. S1-1 산출물에 `npm run test:db`(빈 PGlite에 마이그레이션 적용 → pgTAP 실행)를 더한다. Storage·pg_net·pg_cron·Vault·실제 Auth는 S1-3·S1-4에서 Supabase 프로젝트로 확인(생성 전 사용자 확인). `db:start`·`db:reset` 스크립트는 S1-1에서 정리 |
 | S1-0 완료 후 | 세션 1개로 완료 기준 통과, 재작업 없음(토큰 실측은 /cost 기입 대기) | 규모 유지. 단 S1-1부터 `supabase db reset`·pgTAP에 Docker가 필요한데 현재 PC에 없다 → S1-1 착수 전 Docker Desktop 설치 필요(설치 여부는 사용자 확인) |
