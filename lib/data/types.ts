@@ -1,0 +1,139 @@
+// 화면이 쓰는 도메인 타입. 열 이름은 PRD 8.2와 같게 둔다(나중에 Supabase 구현으로 바꿀 때 그대로 쓰기 위함).
+
+export type UserAccount = { id: string; display_name: string };
+
+export type Profile = {
+  id: string;
+  account_user_id: string | null;
+  display_name: string;
+  birth_date: string;
+};
+
+export type ProfileAccess = {
+  profile_id: string;
+  user_id: string;
+  can_view: boolean;
+  can_edit: boolean;
+  is_manager: boolean;
+  /** 시연 데이터의 호칭(딸, 아들 등). PRD 8.2에는 없고 화면 표시용이다. */
+  relation_label: string | null;
+};
+
+export type DocumentType =
+  | "medical_receipt"
+  | "itemized_bill"
+  | "prescription"
+  | "pharmacy_receipt"
+  | "diagnosis_certificate"
+  | "other";
+
+export type HealthDocument = {
+  id: string;
+  profile_id: string;
+  document_type: DocumentType;
+  status: "confirmed";
+  issued_at: string;
+  institution_name: string;
+};
+
+export type RecordType = "visit" | "prescription" | "diagnosis" | "surgery" | "test";
+
+export type HealthRecord = {
+  id: string;
+  profile_id: string;
+  record_type: RecordType;
+  occurred_on: string;
+  institution_name: string;
+  title: string;
+  department_raw: string | null;
+  department_source: "document" | null;
+  user_confirmed: boolean;
+  source_document_id: string;
+};
+
+export type MedicationStatus = "active" | "ended" | "stopped_by_user" | "unknown";
+
+export type Medication = {
+  id: string;
+  profile_id: string;
+  source_record_ids: string[];
+  source_kind: "document";
+  drug_name_raw: string;
+  dose_per_time: number;
+  dose_unit: string;
+  times_per_day: number;
+  total_days: number;
+  instructions_raw: string;
+  is_prn: boolean;
+  course_start: string;
+  expected_end_date: string;
+  status: MedicationStatus;
+};
+
+export type MedicationSchedule = {
+  id: string;
+  medication_id: string;
+  time_of_day: string;
+  activated_at: string;
+};
+
+export type MedicationDose = {
+  id: string;
+  medication_id: string;
+  schedule_id: string;
+  /** timestamptz(+09:00). */
+  scheduled_at: string;
+};
+
+export type MedicationLog = {
+  id: string;
+  profile_id: string;
+  medication_id: string;
+  dose_id: string;
+  taken_at: string;
+  checked_by: string;
+  canceled_at: string | null;
+};
+
+export type Symptom = {
+  id: string;
+  profile_id: string;
+  body_part: string;
+  severity: number;
+  started_on: string;
+  note: string;
+  include_in_card: boolean;
+};
+
+/** 메모리 저장소의 전체 상태. `npm run seed`가 seed/demo.json에서 만든다. */
+export type DemoStore = {
+  format: 1;
+  generated_on: string;
+  current_user_id: string;
+  users: UserAccount[];
+  profiles: Profile[];
+  profile_access: ProfileAccess[];
+  documents: HealthDocument[];
+  records: HealthRecord[];
+  medications: Medication[];
+  medication_schedules: MedicationSchedule[];
+  medication_doses: MedicationDose[];
+  medication_logs: MedicationLog[];
+  symptoms: Symptom[];
+};
+
+/** 현재 사용자가 볼 수 있는 프로필과 그 권한. */
+export type AccessibleProfile = {
+  profile: Profile;
+  is_self: boolean;
+  can_edit: boolean;
+  relation_label: string | null;
+};
+
+export type DoseWithLog = {
+  dose: MedicationDose;
+  medication: Medication;
+  log: (MedicationLog & { checked_by_name: string }) | null;
+};
+
+export type NewSymptom = Pick<Symptom, "body_part" | "severity" | "started_on" | "note" | "include_in_card">;

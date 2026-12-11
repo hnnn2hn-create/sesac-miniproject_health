@@ -1,0 +1,121 @@
+{
+  "$comment": "[MVP 전용 — 0b B-0에서 삭제] 시연 데이터. 고친 뒤 `npm run seed`를 실행하면 앱에 반영된다. 날짜는 YYYY-MM-DD 또는 today, today-3, today+2 형식(KST 기준, seed 실행일에 계산). 모두 가상의 인물·가상 처방이다.",
+  "current_user": "jieun",
+  "people": [
+    { "key": "youngsoo", "name": "김영수", "birth_date": "1953-04-12" },
+    { "key": "jieun", "name": "김지은", "birth_date": "1984-09-03" },
+    { "key": "jihun", "name": "김지훈", "birth_date": "1987-02-20" }
+  ],
+  "family": [
+    { "profile": "youngsoo", "member": "jieun", "relation": "딸", "preset": "view_edit" },
+    { "profile": "youngsoo", "member": "jihun", "relation": "아들", "preset": "view_edit" }
+  ],
+  "documents": [
+    {
+      "key": "rx-internal",
+      "profile": "youngsoo",
+      "type": "prescription",
+      "issued_on": "today-3",
+      "institution": "가상내과의원",
+      "department": "내과"
+    },
+    {
+      "key": "rx-ortho",
+      "profile": "youngsoo",
+      "type": "prescription",
+      "issued_on": "today-20",
+      "institution": "가상정형외과의원",
+      "department": "정형외과"
+    },
+    {
+      "key": "rx-jieun",
+      "profile": "jieun",
+      "type": "prescription",
+      "issued_on": "today-1",
+      "institution": "가상이비인후과의원",
+      "department": "이비인후과"
+    }
+  ],
+  "medications": [
+    {
+      "key": "amlodipine",
+      "document": "rx-internal",
+      "drug_name": "암로디핀베실산염정 5mg",
+      "dose_per_time": 1,
+      "dose_unit": "정",
+      "times_per_day": 1,
+      "total_days": 30,
+      "instructions": "아침 식후 30분",
+      "times": ["08:00"]
+    },
+    {
+      "key": "metformin",
+      "document": "rx-internal",
+      "drug_name": "메트포르민염산염정 500mg",
+      "dose_per_time": 1,
+      "dose_unit": "정",
+      "times_per_day": 2,
+      "total_days": 30,
+      "instructions": "아침·저녁 식후 30분",
+      "times": ["08:00", "19:00"]
+    },
+    {
+      "key": "atorvastatin",
+      "document": "rx-internal",
+      "drug_name": "아토르바스타틴칼슘정 10mg",
+      "dose_per_time": 1,
+      "dose_unit": "정",
+      "times_per_day": 1,
+      "total_days": 30,
+      "instructions": "저녁 식후 30분",
+      "times": ["19:00"]
+    },
+    {
+      "key": "celecoxib",
+      "document": "rx-ortho",
+      "drug_name": "세레콕시브캡슐 200mg",
+      "dose_per_time": 1,
+      "dose_unit": "캡슐",
+      "times_per_day": 1,
+      "total_days": 14,
+      "instructions": "아침 식후 30분",
+      "times": ["08:00"]
+    },
+    {
+      "key": "loratadine",
+      "document": "rx-jieun",
+      "drug_name": "로라타딘정 10mg",
+      "dose_per_time": 1,
+      "dose_unit": "정",
+      "times_per_day": 1,
+      "total_days": 5,
+      "instructions": "자기 전",
+      "times": ["22:00"]
+    }
+  ],
+  "dose_checks": [
+    { "medication": "amlodipine", "date": "today-1", "time": "08:00", "checked_by": "jihun" },
+    { "medication": "metformin", "date": "today-1", "time": "08:00", "checked_by": "jihun" },
+    { "medication": "metformin", "date": "today-1", "time": "19:00", "checked_by": "jieun" },
+    { "medication": "atorvastatin", "date": "today-1", "time": "19:00", "checked_by": "jieun" },
+    { "medication": "amlodipine", "date": "today", "time": "08:00", "checked_by": "jihun" }
+  ],
+  "symptoms": [
+    {
+      "profile": "youngsoo",
+      "body_part": "머리",
+      "severity": 4,
+      "started_on": "today-2",
+      "note": "오후에 머리가 무겁다고 함",
+      "include_in_card": true
+    },
+    {
+      "profile": "youngsoo",
+      "body_part": "무릎",
+      "severity": 3,
+      "started_on": "today-25",
+      "note": "계단 내려갈 때 오른쪽 무릎이 시큰함",
+      "include_in_card": false
+    }
+  ]
+}

@@ -14,3 +14,6 @@ next-env.d.ts
 !.env.example
 supabase/.branches/
 supabase/.temp/
+
+# [MVP 전용] 시연 저장소 상태(npm run seed가 만듦)
+.data/

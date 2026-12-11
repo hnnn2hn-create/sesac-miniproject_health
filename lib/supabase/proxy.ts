@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { HOME_PATH, LOGIN_PATH, isLoginPath, isProtectedPath } from "@/lib/auth/routes";
 import { mvpDemoCredentials } from "@/lib/auth/mvp-demo-login";
+import { isDemoMode } from "@/lib/demo/mode";
 import { supabaseEnv } from "./env";
 
 const CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
@@ -22,6 +23,18 @@ function redirectWithSession(request: NextRequest, from: NextResponse, pathname:
 
 // 매 요청마다 세션 토큰을 갱신하고(getClaims), 보호 경로의 비로그인 접근을 로그인으로 보낸다.
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  // [MVP 전용 — 0b 전에 삭제(MVP-SPEC B-0)] 시연 모드(ACC-7): DB 없이 seed의 현재 사용자로 본다.
+  // Supabase를 부르지 않고, 로그인 화면으로 오면 홈으로 보낸다.
+  if (isDemoMode()) {
+    if (isLoginPath(request.nextUrl.pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = HOME_PATH;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
   const { url, anonKey } = supabaseEnv();
 
