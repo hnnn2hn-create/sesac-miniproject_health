@@ -16,6 +16,33 @@ export const ko = {
     title: "내 건강 기록",
     signedInAs: "로그인한 계정",
     settings: "설정",
+    consent: "동의 관리",
+  },
+  consent: {
+    title: "동의 관리",
+    intro: "항목마다 따로 동의합니다. 동의한 문서 버전과 시각을 기록합니다.",
+    items: {
+      terms: {
+        title: "서비스 이용약관",
+        description: "건강내비를 쓰려면 필요합니다. 동의하지 않으면 서비스를 이용할 수 없습니다.",
+      },
+      sensitive: {
+        title: "민감정보(건강정보) 처리",
+        description:
+          "서류 업로드 등 건강정보를 처음 입력하기 전에 필요합니다. 동의하지 않으면 건강정보를 입력할 수 없습니다.",
+      },
+      overseas_transfer: {
+        title: "외부 AI 서비스 처리(국외 이전)",
+        description:
+          "가린 서류 이미지를 외부 AI 서비스로 읽기 전에 필요합니다. 동의하지 않으면 직접 입력으로 대신합니다.",
+      },
+    },
+    agree: "동의하기",
+    agreed: "동의함",
+    version: "버전",
+    agreedAt: "동의 시각",
+    granted: "동의를 저장했습니다.",
+    back: "내 건강 기록으로",
   },
   settings: {
     title: "설정",
@@ -35,6 +62,8 @@ export const ko = {
     signUpFailed: "가입하지 못했습니다. 이미 가입한 이메일인지 확인해 주세요.",
     updateFailed: "비밀번호를 바꾸지 못했습니다. 다시 시도해 주세요.",
     unauthorized: "다시 로그인해 주세요.",
+    noProfile: "본인 프로필이 아직 없어 동의를 저장할 수 없습니다.",
+    consentFailed: "동의를 저장하지 못했습니다. 다시 시도해 주세요.",
   },
 } as const;
 

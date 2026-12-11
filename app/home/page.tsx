@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LOGIN_PATH, SETTINGS_PATH } from "@/lib/auth/routes";
+import { CONSENT_PATH, LOGIN_PATH, SETTINGS_PATH } from "@/lib/auth/routes";
 import { ko } from "@/lib/copy/ko";
 import { getCurrentClaims } from "@/lib/supabase/server";
 
@@ -15,6 +15,9 @@ export default async function HomePage() {
       <p className="text-sm text-slate-600">
         {ko.home.signedInAs}: {typeof claims.email === "string" ? claims.email : ""}
       </p>
+      <Link href={CONSENT_PATH} className="text-teal-800 underline">
+        {ko.home.consent}
+      </Link>
       <Link href={SETTINGS_PATH} className="text-teal-800 underline">
         {ko.home.settings}
       </Link>
