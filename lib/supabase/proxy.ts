@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { HOME_PATH, LOGIN_PATH, isLoginPath, isProtectedPath } from "@/lib/auth/routes";
+import { mvpDemoCredentials } from "@/lib/auth/mvp-demo-login";
 import { supabaseEnv } from "./env";
 
 const CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
@@ -40,8 +41,15 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
 
   // createServerClient와 getClaims() 사이에 다른 코드를 넣지 않는다(세션 갱신 순서).
   const { data, error } = await supabase.auth.getClaims();
-  const signedIn = !error && Boolean(data?.claims?.sub);
+  let signedIn = !error && Boolean(data?.claims?.sub);
   const { pathname } = request.nextUrl;
+
+  // [MVP 전용 — 0b 전에 삭제(MVP-SPEC B-0)] 시연 계정 자동 로그인으로 로그인 화면을 건너뛴다.
+  const demo = mvpDemoCredentials();
+  if (!signedIn && demo && (isProtectedPath(pathname) || isLoginPath(pathname))) {
+    const { error: demoError } = await supabase.auth.signInWithPassword(demo);
+    signedIn = !demoError;
+  }
 
   if (!signedIn && isProtectedPath(pathname)) {
     return redirectWithSession(request, response, LOGIN_PATH);
