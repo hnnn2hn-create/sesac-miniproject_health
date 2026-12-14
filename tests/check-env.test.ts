@@ -34,6 +34,11 @@ describe("npm run check: 공개 변수·RLS 우회 키 검사", () => {
     expect(findViolations(files)).toEqual([]);
   });
 
+  it("NFR-04 서명 URL 전용 모듈(lib/server/signed-url.ts)은 허용, 같은 폴더의 다른 파일은 실패", () => {
+    expect(findViolations([{ path: "lib/server/signed-url.ts", content: `process.env.${SERVICE_KEY}` }])).toEqual([]);
+    expect(findViolations([{ path: "lib/server/other.ts", content: `process.env.${SERVICE_KEY}` }])[0]).toContain("NFR-04");
+  });
+
   it("현재 저장소 소스는 검사를 통과", () => {
     const root = fileURLToPath(new URL("..", import.meta.url));
     expect(findViolations(collectFiles(root))).toEqual([]);

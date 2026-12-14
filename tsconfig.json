@@ -19,5 +19,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "**/*.mjs", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", ".next", "supabase"]
+  "exclude": ["node_modules", ".next", "supabase", "public/pdfjs"]
 }

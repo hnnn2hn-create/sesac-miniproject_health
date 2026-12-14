@@ -1,7 +1,8 @@
 // [MVP 전용 — 0b B-0에서 삭제] `npm run seed`: seed/demo.json을 검사하고 시연 저장소(.data/demo-store.json)를 다시 만든다.
-// 이전에 앱에서 바꾼 체크·메모는 모두 seed 내용으로 되돌아간다.
-import { readFileSync } from "node:fs";
+// 이전에 앱에서 바꾼 체크·메모·올린 서류(.data/storage)는 모두 seed 내용으로 되돌아간다.
+import { readFileSync, rmSync } from "node:fs";
 import { kstDate } from "@/lib/date/kst";
+import { STORAGE_DIR } from "@/lib/demo/object-store";
 import { buildStore } from "@/lib/demo/seed";
 import { SEED_FILE, STORE_FILE, writeStoreFile } from "@/lib/demo/store-file";
 
@@ -22,6 +23,7 @@ if (!result.ok) {
 }
 
 writeStoreFile(result.store, STORE_FILE);
+rmSync(STORAGE_DIR, { recursive: true, force: true });
 const s = result.store;
 const me = s.users.find((u) => u.id === s.current_user_id)?.display_name;
 console.log(

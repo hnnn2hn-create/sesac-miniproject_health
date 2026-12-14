@@ -2,12 +2,15 @@
 // 0a는 메모리 구현(lib/data/memory.ts), 이후 같은 인터페이스의 Supabase 구현으로 바꾼다.
 import type {
   AccessibleProfile,
+  DocumentPage,
+  DocumentType,
   DoseWithLog,
   HealthDocument,
   HealthRecord,
   Medication,
   MedicationDetail,
   MedicationLog,
+  NewDocumentPage,
   NewSymptom,
   ProfileMember,
   RecordDetail,
@@ -17,6 +20,12 @@ import type {
 } from "./types";
 
 export type DataErrorCode = "forbidden" | "not_found" | "already_checked" | "invalid";
+
+/** documents 버킷 저장(시연: 내 컴퓨터 폴더, 이후 Supabase Storage). 버킷 제한·정책 검사는 저장소가 먼저 한다. */
+export interface ObjectStore {
+  put(path: string, bytes: Uint8Array): Promise<void>;
+  has(path: string): Promise<boolean>;
+}
 
 export class DataAccessError extends Error {
   constructor(
@@ -56,4 +65,17 @@ export interface Repository {
   cancelDoseLog(logId: string): Promise<MedicationLog>;
   /** can_edit 필요. */
   addSymptom(profileId: string, input: NewSymptom): Promise<Symptom>;
+
+  // ── 업로드(F-01-R13 순서: 서류 행 → 페이지 이미지·좌표 → enqueueMaskCheck) ──
+  /** documents insert(status = uploaded). can_edit 필요(TR-5 동의 검사는 DB에서). */
+  createUploadDocument(profileId: string, documentType: DocumentType): Promise<HealthDocument>;
+  /**
+   * 칠한 JPEG 1장을 documents 버킷 경로에 올리고 document_pages 행을 넣는다.
+   * Storage 정책(8.5)과 같은 조건: 올린 사람 본인, 서류가 uploaded, 페이지 1~10. 버킷 제한: JPEG, 20MB 이하.
+   */
+  putDocumentPage(documentId: string, page: NewDocumentPage, jpeg: Uint8Array): Promise<DocumentPage>;
+  /** enqueue_mask_check(8.4): 페이지가 빠짐없고 가린 곳 0개 페이지는 "번호 없음" 확인(E1). status = verifying. */
+  enqueueMaskCheck(documentId: string, pageCount: number): Promise<HealthDocument>;
+  /** can_view_page(8.5): 볼 수 있고 숨김이 아니며 가림 확인이 끝난 페이지의 storage_path, 아니면 null. */
+  canViewPage(pageId: string): Promise<string | null>;
 }

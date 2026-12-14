@@ -82,7 +82,7 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
             </div>
           ))}
         </dl>
-        {document && <p className="mt-2 text-primary">[{ko.demo.record.sourceLabel(document.issued_at, document.institution_name)}]</p>}
+        {document && <p className="mt-2 text-primary">[{ko.demo.record.sourceLabel(document.issued_at ?? "", document.institution_name ?? "")}]</p>}
       </Card>
       <Section id="record-meds" title={ko.demo.record.meds}>
         {medications.length === 0 ? (

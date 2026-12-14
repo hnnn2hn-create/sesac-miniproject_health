@@ -1,13 +1,14 @@
 // @ts-check
 // 로컬 점검(npm run check 첫 단계).
 // 1) PRD 6.5 ACC-4: 소스에 허용된 2개 외의 NEXT_PUBLIC_ 변수가 있으면 실패한다.
-// 2) PRD NFR-04: RLS 우회 키(service role)는 lib/worker/ 밖 코드에서 쓰지 않는다.
+// 2) PRD NFR-04: RLS 우회 키(service role)는 허용 경로 2개(워커 모듈 lib/worker/, 서명 URL 모듈 lib/server/signed-url.ts) 밖에서 쓰지 않는다.
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ALLOWED_PUBLIC_VARS = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"];
 export const SERVICE_ROLE_ALLOWED_DIR = "lib/worker/";
+export const SERVICE_ROLE_ALLOWED_FILE = "lib/server/signed-url.ts";
 
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".omc", "docs", "out", "supabase"]);
 const CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;
@@ -31,8 +32,9 @@ export function findViolations(files) {
       }
     }
     const isCode = CODE_EXT.test(path);
-    if (isCode && !path.startsWith(SERVICE_ROLE_ALLOWED_DIR) && SERVICE_ROLE.test(content)) {
-      violations.push(`${path}: RLS 우회 키는 ${SERVICE_ROLE_ALLOWED_DIR} 안에서만 쓴다 (NFR-04)`);
+    const allowed = path.startsWith(SERVICE_ROLE_ALLOWED_DIR) || path === SERVICE_ROLE_ALLOWED_FILE;
+    if (isCode && !allowed && SERVICE_ROLE.test(content)) {
+      violations.push(`${path}: RLS 우회 키는 ${SERVICE_ROLE_ALLOWED_DIR}·${SERVICE_ROLE_ALLOWED_FILE}에서만 쓴다 (NFR-04)`);
     }
   }
   return violations;

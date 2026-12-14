@@ -33,7 +33,7 @@ export function ReviewScreen({ extraction, attention }: Props) {
     <>
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon" aria-label={ko.demo.back}>
-          <Link href="/documents/new/mask">←</Link>
+          <Link href="/documents/new">←</Link>
         </Button>
         <h1 className="text-2xl font-bold">{ko.demo.review.title}</h1>
       </div>

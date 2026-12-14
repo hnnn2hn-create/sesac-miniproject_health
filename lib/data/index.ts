@@ -2,10 +2,11 @@ import "server-only";
 import { kstDate } from "@/lib/date/kst";
 import { isDemoMode } from "@/lib/demo/mode";
 import { buildStore } from "@/lib/demo/seed";
+import { createFileObjectStore } from "@/lib/demo/object-store";
 import { loadStoreFile, persistStoreFile } from "@/lib/demo/store-file";
 import seedJson from "@/seed/demo.json";
 import type { DemoStore } from "./types";
-import { createMemoryRepository } from "./memory";
+import { createMemoryObjectStore, createMemoryRepository } from "./memory";
 import type { Repository } from "./repository";
 
 export { DataAccessError, type Repository } from "./repository";
@@ -14,6 +15,7 @@ export { DataAccessError, type Repository } from "./repository";
 // 그래서 배포 서버에서는 seed/demo.json으로 메모리에만 저장소를 만든다.
 // 화면에서 바꾼 내용은 서버가 다시 시작되면 seed 상태로 돌아간다.
 let memoryOnlyStore: DemoStore | null = null;
+const memoryOnlyObjects = createMemoryObjectStore();
 
 function loadMemoryOnlyStore(): DemoStore {
   if (!memoryOnlyStore) {
@@ -36,7 +38,10 @@ export function getRepository(): Repository {
   }
   // [MVP 전용 — 0b B-0에서 삭제]
   if (process.env.VERCEL) {
-    return createMemoryRepository(loadMemoryOnlyStore());
+    return createMemoryRepository(loadMemoryOnlyStore(), { objects: memoryOnlyObjects });
   }
-  return createMemoryRepository(loadStoreFile(), { onChange: (store) => persistStoreFile(store) });
+  return createMemoryRepository(loadStoreFile(), {
+    onChange: (store) => persistStoreFile(store),
+    objects: createFileObjectStore(),
+  });
 }

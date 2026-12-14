@@ -9,7 +9,7 @@ import { SelfReportsScreen, SymptomsScreen } from "@/components/demo/screens/not
 import { FamilyScreen, NotificationsScreen, SettingsScreen } from "@/components/demo/screens/people";
 import { RecordDetailScreen, ShareScreen, SummaryCardScreen, TimelineScreen } from "@/components/demo/screens/records";
 import { ReviewScreen } from "@/components/demo/screens/review";
-import { MaskScreen, UploadScreen } from "@/components/demo/screens/upload";
+import { UploadScreen } from "@/components/demo/screens/upload";
 import { ko } from "@/lib/copy/ko";
 import { createMemoryRepository } from "@/lib/data/memory";
 import { buildStore, type SeedInput } from "@/lib/demo/seed";
@@ -96,13 +96,21 @@ describe("UI-2 화면별 렌더링", () => {
     expect(isDisabled(attrsOf(out, "button", ko.demo.home.takePhoto))).toBe(true);
   });
 
-  it("SCR-03·04 서류 올리기·가리기: 예시 처방전 흐름과 준비 중 버튼", () => {
-    const up = html(<UploadScreen canEdit />);
-    expect(up).toContain('href="/documents/new/mask"');
-    expect(up).toContain(`${ko.demo.upload.camera} · ${ko.demo.soon}`);
-    const mask = html(<MaskScreen canEdit />);
-    expect(mask).toContain('href="/documents/new/review"');
-    expect(mask).toContain(ko.demo.mask.fixedArea);
+  it("SCR-03 서류 올리기: 유형 선택과 촬영·사진·PDF 고르기(HEIC는 accept에 넣지 않음)", () => {
+    const up = html(<UploadScreen profileId="p-jieun" profileName="김지은의 기록" canEdit />);
+    for (const label of [ko.demo.upload.camera, ko.demo.upload.gallery, ko.demo.upload.pdf]) expect(up).toContain(label);
+    expect(up).toContain(`<option value="prescription" selected="">${ko.demo.upload.types.prescription}</option>`);
+    expect(up).toContain('capture="environment"');
+    expect(up).toContain('accept="application/pdf"');
+    expect(up).not.toContain("image/heic");
+    expect(up.match(/<input type="file"[^>]*>/g)?.every((t) => !isDisabled(t))).toBe(true);
+  });
+
+  it("SCR-03 서류 올리기: 보기 전용이면 고르기가 모두 꺼져 있다", () => {
+    const up = html(<UploadScreen profileId="p-youngsoo" profileName="김영수의 기록" canEdit={false} />);
+    const inputs = up.match(/<input type="file"[^>]*>/g) ?? [];
+    expect(inputs).toHaveLength(3);
+    expect(inputs.every(isDisabled)).toBe(true);
   });
 
   it("SCR-05 추출 확인: 첫 약을 보여 주고, 확인 필요 필드가 있는 약은 확인 버튼이 꺼져 있다", () => {

@@ -1,18 +1,62 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
-import { DataAccessError, type Repository } from "./repository";
-import type { AccessibleProfile, DemoStore, MedicationLog, NewSymptom, ProfileMember, Symptom } from "./types";
+import { MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
+import { DataAccessError, type ObjectStore, type Repository } from "./repository";
+import type {
+  AccessibleProfile,
+  DemoStore,
+  DocumentPage,
+  HealthDocument,
+  MedicationLog,
+  NewDocumentPage,
+  NewSymptom,
+  ProfileMember,
+  Symptom,
+} from "./types";
+
+/** documents 버킷 경로 {profile_id}/{document_id}/{page}.jpg(8.5). */
+export function documentObjectPath(profileId: string, documentId: string, pageNo: number): string {
+  return `${profileId}/${documentId}/${pageNo}.jpg`;
+}
+
+/** 메모리에만 두는 객체 저장소(테스트·배포 서버용). */
+export function createMemoryObjectStore(): ObjectStore & { objects: Map<string, Uint8Array> } {
+  const objects = new Map<string, Uint8Array>();
+  return {
+    objects,
+    async put(path, bytes) {
+      objects.set(path, bytes);
+    },
+    async has(path) {
+      return objects.has(path);
+    },
+  };
+}
 
 export type MemoryRepositoryOptions = {
   /** 현재 시각(테스트용). */
   now?: () => Date;
   /** 쓰기 뒤 상태를 저장할 때 부른다(시연 서버는 파일에 저장). */
   onChange?: (store: DemoStore) => void;
+  /** documents 버킷(기본: 메모리). 시연 서버는 .data/storage 폴더를 쓴다. */
+  objects?: ObjectStore;
 };
 
 export function createMemoryRepository(store: DemoStore, options: MemoryRepositoryOptions = {}): Repository {
   const now = options.now ?? (() => new Date());
   const actor = store.current_user_id;
   const changed = () => options.onChange?.(store);
+  const objects = options.objects ?? createMemoryObjectStore();
+  const pages = (): DocumentPage[] => (store.document_pages ??= []);
+
+  /** 올린 사람 본인의 uploaded 서류(Storage insert 정책·enqueue_mask_check 공통 조건). */
+  const ownUploadingDocument = (documentId: string): HealthDocument => {
+    const doc = store.documents.find((d) => d.id === documentId);
+    if (!doc || !access(doc.profile_id)) throw new DataAccessError("not_found", "서류를 찾을 수 없습니다.");
+    editable(doc.profile_id);
+    if (doc.uploaded_by !== actor) throw new DataAccessError("forbidden", "서류를 올린 사람만 이어서 올릴 수 있습니다.");
+    if (doc.status !== "uploaded") throw new DataAccessError("invalid", "이미 보낸 서류입니다.");
+    return doc;
+  };
 
   const access = (profileId: string): AccessibleProfile | null => {
     const profile = store.profiles.find((p) => p.id === profileId);
@@ -64,7 +108,7 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       viewable(profileId);
       return store.documents
         .filter((d) => d.profile_id === profileId)
-        .sort((a, b) => b.issued_at.localeCompare(a.issued_at));
+        .sort((a, b) => (b.issued_at ?? "9999").localeCompare(a.issued_at ?? "9999"));
     },
 
     async listRecords(profileId) {
@@ -200,6 +244,89 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       store.symptoms.push(symptom);
       changed();
       return symptom;
+    },
+    async createUploadDocument(profileId, documentType) {
+      editable(profileId);
+      const doc: HealthDocument = {
+        id: `up-${now().getTime()}-${store.documents.length + 1}`,
+        profile_id: profileId,
+        document_type: documentType,
+        document_type_source: "user",
+        status: "uploaded",
+        issued_at: null,
+        institution_name: null,
+        uploaded_by: actor,
+      };
+      store.documents.push(doc);
+      changed();
+      return doc;
+    },
+
+    async putDocumentPage(documentId, page: NewDocumentPage, jpeg) {
+      const doc = ownUploadingDocument(documentId);
+      if (!Number.isInteger(page.page_no) || page.page_no < 1 || page.page_no > MAX_PAGES) {
+        throw new DataAccessError("forbidden", "페이지 번호는 1~10입니다.");
+      }
+      // 버킷 제한(allowed_mime_types = image/jpeg, file_size_limit = 20MB)
+      if (jpeg.byteLength > MAX_FILE_BYTES) throw new DataAccessError("invalid", "파일이 20MB를 넘습니다.");
+      if (sniffKind(jpeg.subarray(0, 16)) !== "jpeg") throw new DataAccessError("invalid", "JPEG만 올릴 수 있습니다.");
+      if (pages().some((p) => p.document_id === documentId && p.page_no === page.page_no)) {
+        throw new DataAccessError("invalid", "이미 올린 페이지입니다.");
+      }
+      const storagePath = documentObjectPath(doc.profile_id, doc.id, page.page_no);
+      await objects.put(storagePath, jpeg);
+      const row: DocumentPage = {
+        ...page,
+        id: `${doc.id}-p${page.page_no}`,
+        document_id: doc.id,
+        storage_path: storagePath,
+        masked_at: null,
+        hidden_at: null,
+        created_at: now().toISOString(),
+      };
+      pages().push(row);
+      changed();
+      return row;
+    },
+
+    async enqueueMaskCheck(documentId, pageCount) {
+      const doc = ownUploadingDocument(documentId);
+      if (!Number.isInteger(pageCount) || pageCount < 1 || pageCount > MAX_PAGES) {
+        throw new DataAccessError("invalid", "페이지 수는 1~10입니다.");
+      }
+      const docPages = pages().filter((p) => p.document_id === documentId);
+      for (let n = 1; n <= pageCount; n += 1) {
+        const p = docPages.find((x) => x.page_no === n);
+        if (!p || p.storage_path !== documentObjectPath(doc.profile_id, doc.id, n) || !(await objects.has(p.storage_path))) {
+          throw new DataAccessError("invalid", "페이지 행이나 이미지가 빠졌습니다.");
+        }
+      }
+      if (docPages.length !== pageCount) throw new DataAccessError("invalid", "페이지 수가 맞지 않습니다.");
+      if (docPages.some((p) => p.mask_regions.length === 0 && !p.no_identifier_confirmed)) {
+        throw new DataAccessError("invalid", "가린 곳이 없는 페이지는 \"번호 없음\" 확인이 필요합니다.");
+      }
+      const jobs = (store.jobs ??= []);
+      for (let n = 1; n <= pageCount; n += 1) {
+        jobs.push({
+          id: `job-${doc.id}-${n}`,
+          kind: "mask_check",
+          document_id: doc.id,
+          page_no: n,
+          status: "queued",
+          created_at: now().toISOString(),
+        });
+      }
+      doc.status = "verifying";
+      changed();
+      return doc;
+    },
+
+    async canViewPage(pageId) {
+      const page = pages().find((p) => p.id === pageId);
+      const doc = page && store.documents.find((d) => d.id === page.document_id);
+      if (!page || !doc || !access(doc.profile_id)) return null;
+      if (page.hidden_at !== null || page.masked_at === null) return null;
+      return (await objects.has(page.storage_path)) ? page.storage_path : null;
     },
   };
 }

@@ -19,3 +19,6 @@ supabase/.temp/
 .data/
 
 .vercel
+
+# pdf.js 브라우저 파일(npm run dev·build 전에 scripts/copy-pdfjs-assets.mjs가 복사)
+/public/pdfjs/

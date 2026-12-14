@@ -125,6 +125,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 촬영·선택 화면, 브라우저 정규화 이미지(HEIC 변환, PDF 페이지 렌더링, EXIF 회전), 가림 화면(SCR-04: 서식 템플릿 미리 선택, 주민등록번호 영역 해제 불가·위치 조정, 직접 가리기, "번호 없음" 확인), canvas 칠하기와 JPEG 재인코딩(EXIF 없음), `documents` 버킷 1개와 정책(insert는 `uploaded` 문서만, select는 `masked_at` 있을 때만), 업로드 순서(documents insert → 칠한 이미지 업로드·`document_pages` 영역 좌표 → `enqueue_mask_check`), 버킷 `allowed_mime_types`·`file_size_limit` 설정, 사용자 세션의 select 정책 없음. 페이지 이미지는 Route Handler `/api/pages/[id]/url`이 `can_view_page`를 확인한 뒤 서명 URL 전용 모듈(`lib/server/signed-url.ts`, 30초 고정)로 발급(PRD 8.5 Storage 정책, NFR-04 허용 경로 2개)
 - 완료 기준: AC-F01-14·18·19·21(유형과 상관없이 가림 0개면 "번호 없음" 확인 포함), S-03 결과를 `docs/verification/S1-3.md`에 기록(실패 시 PDF는 P1로 미루는 기본값 적용)
 - 규모: L
+- 이월: HEIC 실제 파일 확인(이 PC에 HEIC 인코더가 없어 S-03 HEIC 샘플 보류, `docs/verification/S1-3.md`). 실제 Supabase에서 버킷 제한·Storage 정책·30초 서명 URL 확인과 클라이언트 SDK 업로드 구현(`UploadTarget` Supabase 판)은 클라우드 연결 증분에서. 템플릿 좌표 실물 보정은 S2-4. SCR-04 동의 미충족 안내는 시연 저장소에 동의 데이터가 없어 클라우드 연결 때
 
 #### S1-4 작업 큐·워커·가림 확인
 - 읽을 PRD: 9장 "예약 작업"·"작업 큐" 행, 9.2 S-01·S-02, 8.2 jobs, AC-F01-12, NFR-11
@@ -247,7 +248,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 #### B-0 MVP 전용 시연 모드 제거 (0b 첫 작업, 필수)
 - 배경: 0a 시연 동안 로그인 화면을 건너뛰도록 시연 계정 자동 로그인과 시드 기반 시연 모드를 넣었다(사용자 결정 2026-12-11, PRD ACC-7). 실서류·실사용자가 들어오는 베타 전에는 반드시 없앤다
-- 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김. UI-1 파일: `seed/`, `scripts/seed.ts`, `lib/demo/`, `lib/data/memory.ts`, `lib/extraction/fake.ts`, `tests/demo-seed.test.ts`·`memory-repository.test.ts`, `lib/supabase/proxy.ts`·`app/home/page.tsx`의 "[MVP 전용]" 분기, `.gitignore`의 `.data/`, `MVP_DEMO_MODE`. UI-2 파일: `lib/demo/session.ts`, `app/demo-actions.ts`, `components/demo/`, `app/settings/page.tsx`의 "[MVP 전용]" 분기, 시연 전용 화면 페이지(`app/documents/new/`·`timeline/`·`card/`·`meds/`·`symptoms/`·`self-reports/`·`family/`·`notifications/` — 실제 구현으로 바꾸거나 삭제), `tests/screens.test.tsx`, `.env.local`의 `MVP_DEMO_MODE=1`), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
+- 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김. UI-1 파일: `seed/`, `scripts/seed.ts`, `lib/demo/`, `lib/data/memory.ts`, `lib/extraction/fake.ts`, `tests/demo-seed.test.ts`·`memory-repository.test.ts`, `lib/supabase/proxy.ts`·`app/home/page.tsx`의 "[MVP 전용]" 분기, `.gitignore`의 `.data/`, `MVP_DEMO_MODE`. UI-2 파일: `lib/demo/session.ts`, `app/demo-actions.ts`, `components/demo/`, `app/settings/page.tsx`의 "[MVP 전용]" 분기, 시연 전용 화면 페이지(`app/documents/new/`·`timeline/`·`card/`·`meds/`·`symptoms/`·`self-reports/`·`family/`·`notifications/` — 실제 구현으로 바꾸거나 삭제), `tests/screens.test.tsx`, `.env.local`의 `MVP_DEMO_MODE=1`. S1-3 파일: `lib/demo/{api,object-store,samples}.ts`, `lib/upload/demo-target.ts`, `app/api/demo/`, `app/dev/s03/`, `components/demo/s03-harness.tsx`, `scripts/{make-samples,verify-s03}.ts`와 `package.json`의 `samples`, `app/api/pages/[id]/url/route.ts`의 "[MVP 전용]" 분기, `lib/data/memory.ts`의 업로드 메서드), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
 - 완료 기준: 저장소에서 `MVP_DEMO`·"MVP 전용" 검색 0건, 비로그인 /home 접근 시 /login 이동 테스트 통과
 - 규모: S
 
@@ -295,7 +296,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S1-2 | M | | | | PGlite+pgTAP. consent_type enum 9종은 S1-1에 이미 있어 그대로 씀. 워커 전용 열은 열 권한으로 막음(TR-7 전까지) |
 | UI-1 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 재작업 없음. 시연 모드 스위치 `MVP_DEMO_MODE=1`, `npm run seed`(tsx). shadcn CLI가 넣은 Geist 글꼴 제거. 검증 기록 docs/verification/UI-1.md |
 | UI-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 실제 동작은 체크·취소·증상 메모·프로필 전환(쿠키), 서류 흐름은 가짜 결과로 확인 화면까지(저장 안 함). 시드에 자가 보고 추가. 확인 중 프로필 표시 "김영수(딸)"→"김영수(가족)" 수정. 검증 기록 docs/verification/UI-2.md |
-| S1-3 | L | | | | |
+| S1-3 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 저장은 내 컴퓨터 폴더(시연), 버킷·정책·함수는 마이그레이션+PGlite. S-03 PDF·회전 통과, HEIC 샘플 보류(인코더 없음). 헤드리스 Chrome(개발자 도구 프로토콜)으로 화면·AC-F01-18 확인. 새 패키지 heic-to·pdfjs-dist·sharp(dev). 검증 기록 docs/verification/S1-3.md |
 | S1-4 | L | | | | |
 | S1-5 | S | | | | 웹 푸시 스파이크(S-07, PRD 평가 반영으로 4단계에서 당김) |
 | S2-1 | L | | | | |
