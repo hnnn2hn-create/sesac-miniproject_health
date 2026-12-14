@@ -14,6 +14,7 @@ import type {
   NewSymptom,
   ProfileMember,
   RecordDetail,
+  UploadStatus,
   SelfReport,
   Symptom,
   UserAccount,
@@ -25,6 +26,10 @@ export type DataErrorCode = "forbidden" | "not_found" | "already_checked" | "inv
 export interface ObjectStore {
   put(path: string, bytes: Uint8Array): Promise<void>;
   has(path: string): Promise<boolean>;
+  /** 워커 전용(가림 확인 읽기). 없으면 null. */
+  get(path: string): Promise<Uint8Array | null>;
+  /** 워커 전용(거부·정리). 없는 경로는 무시한다. */
+  remove(path: string): Promise<void>;
 }
 
 export class DataAccessError extends Error {
@@ -76,6 +81,8 @@ export interface Repository {
   putDocumentPage(documentId: string, page: NewDocumentPage, jpeg: Uint8Array): Promise<DocumentPage>;
   /** enqueue_mask_check(8.4): 페이지가 빠짐없고 가린 곳 0개 페이지는 "번호 없음" 확인(E1). status = verifying. */
   enqueueMaskCheck(documentId: string, pageCount: number): Promise<HealthDocument>;
+  /** 업로드한 서류의 상태와 실패 사유(볼 수 있는 프로필만). 화면이 가림 확인 결과를 기다릴 때 쓴다. */
+  getUploadStatus(documentId: string): Promise<UploadStatus>;
   /** can_view_page(8.5): 볼 수 있고 숨김이 아니며 가림 확인이 끝난 페이지의 storage_path, 아니면 null. */
   canViewPage(pageId: string): Promise<string | null>;
 }

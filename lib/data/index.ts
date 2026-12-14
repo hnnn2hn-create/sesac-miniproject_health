@@ -7,7 +7,7 @@ import { loadStoreFile, persistStoreFile } from "@/lib/demo/store-file";
 import seedJson from "@/seed/demo.json";
 import type { DemoStore } from "./types";
 import { createMemoryObjectStore, createMemoryRepository } from "./memory";
-import type { Repository } from "./repository";
+import type { ObjectStore, Repository } from "./repository";
 
 export { DataAccessError, type Repository } from "./repository";
 
@@ -44,4 +44,20 @@ export function getRepository(): Repository {
     onChange: (store) => persistStoreFile(store),
     objects: createFileObjectStore(),
   });
+}
+
+/**
+ * [MVP 전용 — 0b B-0에서 삭제] 시연 워커(lib/worker/demo-backend.ts)가 쓰는 저장소 직접 접근.
+ * 워커는 사용자 권한이 아니라 서버 권한으로 동작하므로 Repository를 거치지 않는다.
+ */
+export function getDemoStoreAccess(): {
+  load(): DemoStore;
+  save(store: DemoStore): void;
+  objects: ObjectStore;
+} {
+  if (!isDemoMode()) throw new Error("시연 워커는 시연 모드(MVP_DEMO_MODE=1)에서만 씁니다.");
+  if (process.env.VERCEL) {
+    return { load: loadMemoryOnlyStore, save: () => undefined, objects: memoryOnlyObjects };
+  }
+  return { load: () => loadStoreFile(), save: (store) => persistStoreFile(store), objects: createFileObjectStore() };
 }

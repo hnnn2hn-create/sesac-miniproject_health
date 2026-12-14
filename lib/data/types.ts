@@ -39,7 +39,18 @@ export type HealthDocument = {
   /** 올린 사람. 시드 서류는 없음. */
   uploaded_by?: string | null;
   document_type_source?: "model" | "user" | null;
+  /** failed 사유(8.2). 워커만 쓴다. */
+  failure_code?: DocumentFailureCode | null;
+  /** 모든 페이지가 가림 확인을 통과했을 때만 true(TR-4). 워커만 쓴다. */
+  identifier_masked?: boolean;
+  /** 업로드한 서류만(미완료 업로드 정리 기준). */
+  created_at?: string;
 };
+
+export type DocumentFailureCode = "mask_check_failed" | "identifier_detected" | "file_check_failed" | "extract_failed";
+
+/** 화면이 조회하는 업로드 상태(F-01-R13: 화면은 documents.status만 본다). */
+export type UploadStatus = { status: HealthDocument["status"]; failure_code: DocumentFailureCode | null };
 
 /** PRD 8.2 document_pages. 기기에서 칠한 이미지 1장 = 1행. */
 export type StoredRegion = { kind: "rrn" | "name" | "manual"; x: number; y: number; w: number; h: number };
@@ -67,13 +78,17 @@ export type NewDocumentPage = Pick<
   "page_no" | "mask_regions" | "template_id" | "no_identifier_confirmed" | "sha256" | "width_px" | "height_px"
 >;
 
-/** PRD 8.2 jobs(값·본문 없음). 시연 저장소는 넣기만 하고 처리는 S1-4 워커가 한다. */
+/** PRD 8.2 jobs(값·본문 없음). 시연 저장소가 넣고 lib/worker가 처리한다. S1-3 상태 파일에는 뒤 4개 열이 없을 수 있다. */
 export type DemoJob = {
   id: string;
-  kind: "mask_check";
-  document_id: string;
-  page_no: number;
+  kind: "mask_check" | "extract" | "purge_stale_upload";
+  document_id: string | null;
+  page_no: number | null;
   status: "queued" | "running" | "done" | "failed";
+  attempts?: number;
+  run_after?: string;
+  locked_until?: string | null;
+  last_error_code?: string | null;
   created_at: string;
 };
 

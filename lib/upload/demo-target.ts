@@ -1,4 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] 시연 모드 업로드 대상: /api/demo/uploads Route Handler(내 컴퓨터 폴더에 저장).
+import type { UploadStatus } from "@/lib/data/types";
 import type { UploadTarget } from "./send";
 
 export class UploadSendError extends Error {
@@ -45,5 +46,8 @@ export const demoUploadTarget: UploadTarget = {
         body: JSON.stringify({ pageCount }),
       }),
     );
+  },
+  async getStatus(documentId) {
+    return ok<UploadStatus>(await fetch(`/api/demo/uploads/${encodeURIComponent(documentId)}`, { cache: "no-store" }));
   },
 };

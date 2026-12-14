@@ -1,6 +1,6 @@
 // [MVP 전용 — 0b B-0에서 삭제] documents 버킷 대신 내 컴퓨터 폴더(.data/storage/documents)에 칠한 이미지를 둔다.
 // 경로는 저장소가 만든 {profile_id}/{document_id}/{page}.jpg뿐이지만, 폴더 밖으로 나가는 경로는 다시 막는다.
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, isAbsolute } from "node:path";
 import type { ObjectStore } from "@/lib/data/repository";
 
@@ -23,6 +23,13 @@ export function createFileObjectStore(root = STORAGE_DIR): ObjectStore {
     },
     async has(path) {
       return existsSync(resolveObjectPath(path, root));
+    },
+    async get(path) {
+      const full = resolveObjectPath(path, root);
+      return existsSync(full) ? new Uint8Array(readFileSync(full)) : null;
+    },
+    async remove(path) {
+      rmSync(resolveObjectPath(path, root), { force: true });
     },
   };
 }

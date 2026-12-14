@@ -54,3 +54,64 @@ alter table storage.buckets enable row level security;
 alter table storage.objects enable row level security;
 grant select on table storage.buckets to anon, authenticated;
 grant select, insert, update, delete on table storage.objects to anon, authenticated;
+
+-- S1-4: 워커 역할과 pg_net·pg_cron·Vault 흉내. 실제 Supabase에서는 확장이 제공한다.
+-- 테스트가 호출 여부·일정·비밀 조회를 확인할 수 있도록 호출을 표에 남기기만 한다(실제 HTTP 없음).
+create role service_role nologin bypassrls;
+
+create schema net;
+create table net._test_calls (
+  id bigserial primary key,
+  url text not null,
+  body jsonb,
+  headers jsonb,
+  timeout_milliseconds int
+);
+create function net.http_post(
+  url text,
+  body jsonb default '{}'::jsonb,
+  params jsonb default '{}'::jsonb,
+  headers jsonb default '{"Content-Type": "application/json"}'::jsonb,
+  timeout_milliseconds int default 2000
+)
+returns bigint
+language sql
+as $$
+  insert into net._test_calls (url, body, headers, timeout_milliseconds)
+  values (url, body, headers, timeout_milliseconds)
+  returning id
+$$;
+
+create schema cron;
+create table cron.job (
+  jobid bigserial primary key,
+  jobname text unique,
+  schedule text not null,
+  command text not null
+);
+create function cron.schedule(job_name text, schedule text, command text)
+returns bigint
+language sql
+as $$
+  insert into cron.job (jobname, schedule, command) values (job_name, schedule, command)
+  on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command
+  returning jobid
+$$;
+
+create schema vault;
+create table vault.secrets (
+  id uuid primary key default gen_random_uuid(),
+  name text unique,
+  secret text not null
+);
+create view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+create function vault.create_secret(new_secret text, new_name text default null, new_description text default '')
+returns uuid
+language sql
+as $$
+  insert into vault.secrets (name, secret) values (new_name, new_secret) returning id
+$$;
+-- 실제 Supabase처럼 service_role은 public 스키마 테이블에 권한이 있다(RLS는 bypassrls로 우회).
+grant usage on schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;

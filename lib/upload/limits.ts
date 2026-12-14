@@ -63,3 +63,8 @@ export class UploadInputError extends Error {
     this.name = "UploadInputError";
   }
 }
+
+/** documents 버킷 경로 {profile_id}/{document_id}/{page}.jpg(PRD 8.5). 저장소·워커가 같이 쓴다. */
+export function documentObjectPath(profileId: string, documentId: string, pageNo: number): string {
+  return `${profileId}/${documentId}/${pageNo}.jpg`;
+}

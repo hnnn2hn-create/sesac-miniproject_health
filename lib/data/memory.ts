@@ -1,5 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
-import { MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
+import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
 import type {
   AccessibleProfile,
@@ -13,10 +13,7 @@ import type {
   Symptom,
 } from "./types";
 
-/** documents 버킷 경로 {profile_id}/{document_id}/{page}.jpg(8.5). */
-export function documentObjectPath(profileId: string, documentId: string, pageNo: number): string {
-  return `${profileId}/${documentId}/${pageNo}.jpg`;
-}
+export { documentObjectPath };
 
 /** 메모리에만 두는 객체 저장소(테스트·배포 서버용). */
 export function createMemoryObjectStore(): ObjectStore & { objects: Map<string, Uint8Array> } {
@@ -28,6 +25,12 @@ export function createMemoryObjectStore(): ObjectStore & { objects: Map<string, 
     },
     async has(path) {
       return objects.has(path);
+    },
+    async get(path) {
+      return objects.get(path) ?? null;
+    },
+    async remove(path) {
+      objects.delete(path);
     },
   };
 }
@@ -256,6 +259,7 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
         issued_at: null,
         institution_name: null,
         uploaded_by: actor,
+        created_at: now().toISOString(),
       };
       store.documents.push(doc);
       changed();
@@ -313,12 +317,22 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
           document_id: doc.id,
           page_no: n,
           status: "queued",
+          attempts: 0,
+          run_after: now().toISOString(),
+          locked_until: null,
+          last_error_code: null,
           created_at: now().toISOString(),
         });
       }
       doc.status = "verifying";
       changed();
       return doc;
+    },
+
+    async getUploadStatus(documentId) {
+      const doc = store.documents.find((d) => d.id === documentId);
+      if (!doc || !access(doc.profile_id)) throw new DataAccessError("not_found", "서류를 찾을 수 없습니다.");
+      return { status: doc.status, failure_code: doc.failure_code ?? null };
     },
 
     async canViewPage(pageId) {

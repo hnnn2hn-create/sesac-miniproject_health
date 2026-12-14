@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
-import type { DocumentType } from "@/lib/data/types";
+import type { DocumentType, UploadStatus } from "@/lib/data/types";
 import { UploadInputError, type UploadErrorCode } from "@/lib/upload/limits";
 import { normalizeFiles, releasePages, type NormalizedPage } from "@/lib/upload/normalize";
 import {
@@ -27,10 +27,23 @@ type Step =
   | { kind: "working" }
   | { kind: "mask" }
   | { kind: "sending"; done: number; total: number }
-  | { kind: "sent" }
+  | { kind: "sent"; documentId: string; check: CheckState }
   | { kind: "error"; message: string };
 
 const DOCUMENT_TYPES = Object.keys(ko.demo.upload.types) as DocumentType[];
+
+/** 가림 확인 결과(F-01-R2c ①). 화면은 documents.status만 본다(F-01-R13). */
+export type CheckState = "checking" | "passed" | "failed" | "slow";
+
+export function checkStateOf(status: UploadStatus["status"]): CheckState {
+  if (status === "failed") return "failed";
+  if (status === "uploaded" || status === "verifying") return "checking";
+  return "passed";
+}
+
+/** 상태 조회 간격과 기다리는 최대 시간. 넘으면 "늦어지고 있어요"를 보인다. */
+export const CHECK_POLL_MS = 1000;
+export const CHECK_WAIT_MS = 60_000;
 
 /** 정규화한 페이지마다 템플릿을 고르고 영역을 미리 선택한다(F-01-R2a ①). */
 export function initialPages(pages: readonly NormalizedPage[], documentType: DocumentType): PageToSend[] {
@@ -79,6 +92,39 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
     pagesRef.current = pages;
   }, [pages]);
 
+  // 보낸 뒤 가림 확인 결과를 기다린다. 통과하면 기기에 남은 원본 canvas를 비운다.
+  const sentId = step.kind === "sent" && step.check === "checking" ? step.documentId : null;
+  useEffect(() => {
+    if (!sentId || !target.getStatus) return;
+    const getStatus = target.getStatus;
+    let stopped = false;
+    const started = Date.now();
+    const tick = async () => {
+      if (stopped) return;
+      const status = await getStatus(sentId).catch(() => null);
+      if (stopped) return;
+      const check = status ? checkStateOf(status.status) : "checking";
+      if (check !== "checking") {
+        if (check === "passed") {
+          releasePages(pagesRef.current.map((p) => p.page));
+          setPages([]);
+        }
+        setStep({ kind: "sent", documentId: sentId, check });
+        return;
+      }
+      if (Date.now() - started >= CHECK_WAIT_MS) {
+        setStep({ kind: "sent", documentId: sentId, check: "slow" });
+        return;
+      }
+      timer = setTimeout(tick, CHECK_POLL_MS);
+    };
+    let timer = setTimeout(tick, CHECK_POLL_MS);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [sentId, target]);
+
   // 화면을 떠나면 정규화 canvas(원본 픽셀)를 비운다.
   useEffect(() => () => releasePages(pagesRef.current.map((p) => p.page)), []);
 
@@ -117,30 +163,47 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
     if (!canSend(pages.map((p) => p.mask))) return;
     setStep({ kind: "sending", done: 0, total: pages.length });
     try {
-      await sendDocument(target, { profileId, documentType, pages }, (done, total) =>
+      const documentId = await sendDocument(target, { profileId, documentType, pages }, (done, total) =>
         setStep({ kind: "sending", done, total }),
       );
-      releasePages(pages.map((p) => p.page));
-      setPages([]);
-      setStep({ kind: "sent" });
+      // 원본 canvas는 확인 결과가 나올 때까지 둔다: 거부되면 같은 화면에서 다시 칠한다(E1).
+      setStep({ kind: "sent", documentId, check: "checking" });
     } catch (err) {
       setStep({ kind: "error", message: ko.demo.upload.sendFailed(err instanceof Error ? err.message : "") });
     }
   };
 
   if (step.kind === "sent") {
+    const copy = ko.demo.mask.check[step.check];
+    const failed = step.check === "failed";
     return (
-      <section aria-labelledby="sent" className="flex flex-col gap-3" data-testid="upload-sent">
+      <section aria-labelledby="sent" className="flex flex-col gap-3" data-testid="upload-sent" data-check={step.check}>
         <h2 id="sent" className="text-xl font-bold">
-          {ko.demo.mask.sentTitle}
+          {copy.title}
         </h2>
-        <p>{ko.demo.mask.sentBody}</p>
-        <Button asChild size="lg">
-          <Link href="/home">{ko.demo.mask.toHome}</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/documents/new/review">{ko.demo.mask.sampleReview}</Link>
-        </Button>
+        <p role={failed ? "alert" : "status"} className={failed ? "font-semibold text-destructive" : undefined}>
+          {copy.body}
+        </p>
+        {failed && pages.length > 0 && (
+          <Button type="button" size="lg" onClick={() => setStep({ kind: "mask" })}>
+            {ko.demo.mask.check.remask}
+          </Button>
+        )}
+        {failed && (
+          <Button type="button" variant="outline" onClick={reset}>
+            {ko.demo.mask.check.repick}
+          </Button>
+        )}
+        {!failed && (
+          <Button asChild size="lg">
+            <Link href="/home">{ko.demo.mask.toHome}</Link>
+          </Button>
+        )}
+        {step.check === "passed" && (
+          <Button asChild variant="outline">
+            <Link href="/documents/new/review">{ko.demo.mask.sampleReview}</Link>
+          </Button>
+        )}
       </section>
     );
   }

@@ -1,10 +1,11 @@
 // 칠하기와 보내기(PRD F-01-R2b·R13). 브라우저에서만 부른다.
 // 순서: 서류 행 만들기 → 페이지마다 canvas에 검정으로 칠해 JPEG를 새로 만들고(EXIF 없음) 좌표와 함께 올리기 → 가림 확인 요청.
-import type { DocumentType } from "@/lib/data/types";
+import type { DocumentType, UploadStatus } from "@/lib/data/types";
 import { JPEG_QUALITY, UploadInputError } from "./limits";
 import type { NormalizedPage } from "./normalize";
 import type { PageMeta } from "./page-meta";
 import { toStoredRegions, type MaskRegion, type PageMaskState } from "./regions";
+import { declaredTemplateId } from "./templates";
 
 /** 칠하는 색(F-01-R2b: 불투명 단색 검정). */
 export const MASK_FILL = "#000000";
@@ -34,6 +35,8 @@ export interface UploadTarget {
   createDocument(profileId: string, documentType: DocumentType): Promise<string>;
   putPage(documentId: string, pageNo: number, jpeg: Blob, meta: PageMeta): Promise<void>;
   enqueueMaskCheck(documentId: string, pageCount: number): Promise<void>;
+  /** 가림 확인 결과를 기다릴 때 서류 상태 조회. 없으면 "보냈어요"에서 멈춘다. */
+  getStatus?(documentId: string): Promise<UploadStatus>;
 }
 
 export type PageToSend = { page: NormalizedPage; mask: PageMaskState; templateId: string | null };
@@ -41,7 +44,7 @@ export type PageToSend = { page: NormalizedPage; mask: PageMaskState; templateId
 export function pageMeta(p: PageToSend): PageMeta {
   return {
     regions: toStoredRegions(p.mask.regions),
-    templateId: p.templateId,
+    templateId: declaredTemplateId(p.templateId, p.mask.regions, p.page.width, p.page.height),
     noIdentifierConfirmed: p.mask.regions.length === 0 && p.mask.noIdentifierConfirmed,
     width: p.page.width,
     height: p.page.height,

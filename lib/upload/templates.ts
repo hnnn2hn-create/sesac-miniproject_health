@@ -50,3 +50,19 @@ export function templateRegions(template: MaskTemplate, width: number, height: n
     h: Math.round(a.h * height),
   }));
 }
+
+export function templateById(id: string): MaskTemplate | null {
+  return MASK_TEMPLATES.find((t) => t.id === id) ?? null;
+}
+
+/**
+ * 보낼 때 선언할 템플릿 id. 주민등록번호 칸을 템플릿 위치 그대로 두었을 때만 선언한다.
+ * 사용자가 칸을 옮기거나 크기를 바꿨다면(E1: 서식이 어긋남) 템플릿을 선언하지 않고, 서버는 선언된 영역만 확인한다.
+ */
+export function declaredTemplateId(templateId: string | null, regions: readonly MaskRegion[], width: number, height: number): string | null {
+  const template = templateId ? templateById(templateId) : null;
+  if (!template) return null;
+  const expected = templateRegions(template, width, height).filter((r) => r.kind === "rrn");
+  const same = (a: MaskRegion, b: MaskRegion) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+  return expected.every((e) => regions.some((r) => r.kind === "rrn" && same(r, e))) ? template.id : null;
+}
