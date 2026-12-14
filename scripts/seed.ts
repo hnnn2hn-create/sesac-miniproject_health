@@ -26,5 +26,5 @@ const s = result.store;
 const me = s.users.find((u) => u.id === s.current_user_id)?.display_name;
 console.log(
   `seed 완료(기준일 ${today} KST): 현재 사용자 ${me}, 사람 ${s.users.length}명, 가족 권한 ${s.profile_access.length - s.profiles.length}개, ` +
-    `서류 ${s.documents.length}건, 약 ${s.medications.length}개, 체크 ${s.medication_logs.length}건, 증상 ${s.symptoms.length}건`,
+    `서류 ${s.documents.length}건, 약 ${s.medications.length}개, 체크 ${s.medication_logs.length}건, 증상 ${s.symptoms.length}건, 자가 보고 ${s.self_reports.length}건`,
 );

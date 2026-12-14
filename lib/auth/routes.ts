@@ -4,7 +4,19 @@ export const SETTINGS_PATH = "/settings";
 export const CONSENT_PATH = "/consent";
 
 // 로그인해야 들어갈 수 있는 경로. 새 보호 화면은 여기에 접두사를 더한다.
-const PROTECTED_PREFIXES = [HOME_PATH, SETTINGS_PATH, CONSENT_PATH] as const;
+const PROTECTED_PREFIXES = [
+  HOME_PATH,
+  SETTINGS_PATH,
+  CONSENT_PATH,
+  "/documents",
+  "/timeline",
+  "/card",
+  "/meds",
+  "/symptoms",
+  "/self-reports",
+  "/family",
+  "/notifications",
+] as const;
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);

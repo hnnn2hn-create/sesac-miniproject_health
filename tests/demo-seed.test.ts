@@ -79,6 +79,17 @@ describe("UI-1 시드 파일 검증", () => {
     expect(errorsOf((s) => Object.assign(s, { extra: 1 })).some((e) => e.includes("extra"))).toBe(true);
   });
 
+  it("자가 보고: 분류가 틀리거나 편집 권한 없는 사람이 적으면 거부한다(UI-2)", () => {
+    expect(
+      errorsOf((s) => ((s.self_reports[0] as { category: string }).category = "food")).some((e) =>
+        e.startsWith("self_reports[0].category:"),
+      ),
+    ).toBe(true);
+    expect(errorsOf((s) => (s.self_reports[0].reported_by = "jihun") && (s.family[1].preset = "view"))).toContain(
+      'self_reports[0].reported_by: "jihun"는 "youngsoo" 프로필의 편집 권한이 없음',
+    );
+  });
+
   it("현재 사용자가 people에 없으면 거부한다", () => {
     expect(errorsOf((s) => (s.current_user = "ghost"))).toContain('current_user: people에 없는 사람 "ghost"');
   });

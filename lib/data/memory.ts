@@ -1,6 +1,6 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
 import { DataAccessError, type Repository } from "./repository";
-import type { AccessibleProfile, DemoStore, MedicationLog, NewSymptom, Symptom } from "./types";
+import type { AccessibleProfile, DemoStore, MedicationLog, NewSymptom, ProfileMember, Symptom } from "./types";
 
 export type MemoryRepositoryOptions = {
   /** 현재 시각(테스트용). */
@@ -60,6 +60,13 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       return viewable(profileId);
     },
 
+    async listDocuments(profileId) {
+      viewable(profileId);
+      return store.documents
+        .filter((d) => d.profile_id === profileId)
+        .sort((a, b) => b.issued_at.localeCompare(a.issued_at));
+    },
+
     async listRecords(profileId) {
       viewable(profileId);
       return store.records
@@ -67,9 +74,32 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
         .sort((a, b) => b.occurred_on.localeCompare(a.occurred_on));
     },
 
+    async getRecord(recordId) {
+      const record = store.records.find((r) => r.id === recordId && r.user_confirmed);
+      if (!record || !access(record.profile_id)) throw new DataAccessError("not_found", "기록을 찾을 수 없습니다.");
+      return {
+        record,
+        document: store.documents.find((d) => d.id === record.source_document_id) ?? null,
+        medications: store.medications.filter((med) => med.source_record_ids.includes(record.id)),
+      };
+    },
+
     async listMedications(profileId) {
       viewable(profileId);
       return store.medications.filter((m) => m.profile_id === profileId);
+    },
+
+    async getMedication(medicationId) {
+      const medication = store.medications.find((med) => med.id === medicationId);
+      const a = medication && access(medication.profile_id);
+      if (!medication || !a) throw new DataAccessError("not_found", "약을 찾을 수 없습니다.");
+      return {
+        medication,
+        schedules: store.medication_schedules
+          .filter((s) => s.medication_id === medicationId)
+          .sort((x, y) => x.time_of_day.localeCompare(y.time_of_day)),
+        can_edit: a.can_edit,
+      };
     },
 
     async listDosesOn(profileId, date) {
@@ -93,6 +123,38 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       return store.symptoms
         .filter((s) => s.profile_id === profileId)
         .sort((a, b) => b.started_on.localeCompare(a.started_on));
+    },
+
+    async listSelfReports(profileId) {
+      viewable(profileId);
+      return (store.self_reports ?? [])
+        .filter((r) => r.profile_id === profileId)
+        .sort((a, b) => b.reported_at.localeCompare(a.reported_at));
+    },
+
+    async listProfileMembers(profileId) {
+      const { profile } = viewable(profileId);
+      const members: ProfileMember[] = [];
+      if (profile.account_user_id) {
+        members.push({
+          user_id: profile.account_user_id,
+          display_name: userName(profile.account_user_id),
+          is_subject: true,
+          can_edit: true,
+          relation_label: null,
+        });
+      }
+      for (const a of store.profile_access) {
+        if (a.profile_id !== profileId || !a.can_view || a.user_id === profile.account_user_id) continue;
+        members.push({
+          user_id: a.user_id,
+          display_name: userName(a.user_id),
+          is_subject: false,
+          can_edit: a.can_edit,
+          relation_label: a.relation_label,
+        });
+      }
+      return members;
     },
 
     async checkDose(doseId) {

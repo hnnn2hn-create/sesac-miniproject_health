@@ -31,7 +31,8 @@ export type HealthDocument = {
   id: string;
   profile_id: string;
   document_type: DocumentType;
-  status: "confirmed";
+  /** PRD 8.2 documents.status 중 화면에 쓰는 값. 시드는 confirmed만 만든다. */
+  status: "uploaded" | "verifying" | "extracting" | "needs_review" | "confirmed" | "failed" | "manual";
   issued_at: string;
   institution_name: string;
 };
@@ -105,6 +106,18 @@ export type Symptom = {
   include_in_card: boolean;
 };
 
+export type SelfReportCategory = "allergy" | "past_history" | "surgery_history" | "other";
+
+export type SelfReport = {
+  id: string;
+  profile_id: string;
+  category: SelfReportCategory;
+  content: string;
+  reported_by: string;
+  reported_at: string;
+  include_in_card: boolean;
+};
+
 /** 메모리 저장소의 전체 상태. `npm run seed`가 seed/demo.json에서 만든다. */
 export type DemoStore = {
   format: 1;
@@ -120,6 +133,7 @@ export type DemoStore = {
   medication_doses: MedicationDose[];
   medication_logs: MedicationLog[];
   symptoms: Symptom[];
+  self_reports: SelfReport[];
 };
 
 /** 현재 사용자가 볼 수 있는 프로필과 그 권한. */
@@ -134,6 +148,27 @@ export type DoseWithLog = {
   dose: MedicationDose;
   medication: Medication;
   log: (MedicationLog & { checked_by_name: string }) | null;
+};
+
+/** 한 프로필에 권한을 가진 사람(가족·권한 화면). */
+export type ProfileMember = {
+  user_id: string;
+  display_name: string;
+  is_subject: boolean;
+  can_edit: boolean;
+  relation_label: string | null;
+};
+
+export type RecordDetail = {
+  record: HealthRecord;
+  document: HealthDocument | null;
+  medications: Medication[];
+};
+
+export type MedicationDetail = {
+  medication: Medication;
+  schedules: MedicationSchedule[];
+  can_edit: boolean;
 };
 
 export type NewSymptom = Pick<Symptom, "body_part" | "severity" | "started_on" | "note" | "include_in_card">;

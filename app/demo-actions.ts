@@ -1,0 +1,88 @@
+"use server";
+// [MVP 전용 — 0b B-0에서 삭제] 시연 모드 화면의 동작: 프로필 전환, 복약 체크·취소, 증상 메모 저장.
+// 권한 검사는 저장소가 다시 한다(보기 전용이면 forbidden). 결과는 ?notice=로 화면에 알린다.
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { DataAccessError } from "@/lib/data";
+import { kstDate } from "@/lib/date/kst";
+import { PROFILE_COOKIE, loadDemo, requireDemo } from "@/lib/demo/session";
+import type { NoticeCode } from "@/lib/copy/ko";
+
+function backPath(formData: FormData, fallback: string): string {
+  const back = formData.get("back");
+  // 같은 사이트 안의 경로만 허용한다(//다른사이트 같은 열린 리다이렉트 방지).
+  return typeof back === "string" && back.startsWith("/") && !back.startsWith("//") ? back : fallback;
+}
+
+function withNotice(path: string, notice: NoticeCode): string {
+  const url = new URL(path, "http://local");
+  url.searchParams.set("notice", notice);
+  return `${url.pathname}${url.search}`;
+}
+
+function noticeFor(e: unknown): NoticeCode {
+  if (e instanceof DataAccessError) return e.code;
+  throw e;
+}
+
+async function context() {
+  const ctx = await loadDemo();
+  if (!ctx) redirect("/home");
+  return ctx;
+}
+
+export async function switchProfileAction(formData: FormData): Promise<void> {
+  requireDemo();
+  const ctx = await context();
+  const id = formData.get("profileId");
+  const target = ctx.profiles.find((p) => p.profile.id === id);
+  if (target) {
+    (await cookies()).set(PROFILE_COOKIE, target.profile.id, { path: "/", httpOnly: true, sameSite: "lax" });
+  }
+  revalidatePath("/", "layout");
+  redirect(backPath(formData, "/home"));
+}
+
+export async function checkDoseAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  let notice: NoticeCode = "checked";
+  try {
+    await ctx.repo.checkDose(String(formData.get("doseId") ?? ""));
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice(backPath(formData, "/meds"), notice));
+}
+
+export async function cancelDoseAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  let notice: NoticeCode = "canceled";
+  try {
+    await ctx.repo.cancelDoseLog(String(formData.get("logId") ?? ""));
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice(backPath(formData, "/meds"), notice));
+}
+
+export async function addSymptomAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  let notice: NoticeCode = "symptom_saved";
+  try {
+    const startedOn = String(formData.get("started_on") ?? "");
+    await ctx.repo.addSymptom(ctx.selected.profile.id, {
+      body_part: String(formData.get("body_part") ?? "").trim().slice(0, 40),
+      severity: Number(formData.get("severity")),
+      started_on: /^\d{4}-\d{2}-\d{2}$/.test(startedOn) ? startedOn : kstDate(new Date()),
+      note: String(formData.get("note") ?? "").slice(0, 500),
+      include_in_card: formData.get("include_in_card") === "on",
+    });
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice("/symptoms", notice));
+}

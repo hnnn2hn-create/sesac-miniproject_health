@@ -27,6 +27,7 @@ describe("UI-1 메모리 저장소 권한", () => {
     const store = storeWith((s) => {
       s.family[0].preset = "view"; // 김지은 → 아버지 프로필 보기만
       s.dose_checks = s.dose_checks.filter((c) => c.checked_by !== "jieun");
+      s.self_reports = s.self_reports.filter((r) => r.reported_by !== "jieun");
     });
     const repo = createMemoryRepository(store, { now: NOW });
     const profile = await repo.getProfile("p-youngsoo");

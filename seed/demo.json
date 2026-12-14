@@ -100,6 +100,24 @@
     { "medication": "atorvastatin", "date": "today-1", "time": "19:00", "checked_by": "jieun" },
     { "medication": "amlodipine", "date": "today", "time": "08:00", "checked_by": "jihun" }
   ],
+  "self_reports": [
+    {
+      "profile": "youngsoo",
+      "category": "allergy",
+      "content": "페니실린 계열 항생제에 두드러기",
+      "reported_by": "jieun",
+      "reported_on": "today-10",
+      "include_in_card": true
+    },
+    {
+      "profile": "youngsoo",
+      "category": "past_history",
+      "content": "2019년 고혈압 진단",
+      "reported_by": "youngsoo",
+      "reported_on": "today-10",
+      "include_in_card": true
+    }
+  ],
   "symptoms": [
     {
       "profile": "youngsoo",

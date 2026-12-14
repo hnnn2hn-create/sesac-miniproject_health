@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { switchProfileAction } from "@/app/demo-actions";
 import { FormMessage } from "@/app/form-message";
+import { AppShell } from "@/components/demo/app-shell";
+import { SettingsScreen } from "@/components/demo/screens/people";
+import { MissingStore } from "@/components/demo/ui";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
 import { errorMessage, ko } from "@/lib/copy/ko";
+import { isDemoMode } from "@/lib/demo/mode";
+import { loadDemo } from "@/lib/demo/session";
 import { getCurrentClaims } from "@/lib/supabase/server";
 import { changePassword, signOut } from "./actions";
 
@@ -14,6 +20,9 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ error?: string; changed?: string }>;
 }) {
+  // [MVP 전용 — 0b B-0에서 삭제] 시연 모드: SCR-19 설정 뼈대(비밀번호 변경·로그아웃 없음).
+  if (isDemoMode()) return <DemoSettingsPage />;
+
   const { claims } = await getCurrentClaims();
   if (!claims) redirect(LOGIN_PATH);
 
@@ -60,5 +69,16 @@ export default async function SettingsPage({
         {t.back}
       </Link>
     </main>
+  );
+}
+
+// [MVP 전용 — 0b B-0에서 삭제]
+async function DemoSettingsPage() {
+  const ctx = await loadDemo();
+  if (!ctx) return <MissingStore />;
+  return (
+    <AppShell {...ctx} active={null} path="/settings" switchProfile={switchProfileAction}>
+      <SettingsScreen />
+    </AppShell>
   );
 }

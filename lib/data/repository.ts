@@ -3,10 +3,15 @@
 import type {
   AccessibleProfile,
   DoseWithLog,
+  HealthDocument,
   HealthRecord,
   Medication,
+  MedicationDetail,
   MedicationLog,
   NewSymptom,
+  ProfileMember,
+  RecordDetail,
+  SelfReport,
   Symptom,
   UserAccount,
 } from "./types";
@@ -29,12 +34,22 @@ export interface Repository {
   /** 본인 프로필이 먼저, 그다음 가족 프로필. */
   listProfiles(): Promise<AccessibleProfile[]>;
   getProfile(profileId: string): Promise<AccessibleProfile>;
+  /** 서류 목록(상태 포함), 최근 발행일 먼저. 홈의 "확인 필요 서류" 수에 쓴다. */
+  listDocuments(profileId: string): Promise<HealthDocument[]>;
   /** 확정 기록만, 최근 날짜 먼저. */
   listRecords(profileId: string): Promise<HealthRecord[]>;
+  /** 기록 1건과 출처 서류, 그 기록에서 나온 약. 볼 수 없으면 not_found. */
+  getRecord(recordId: string): Promise<RecordDetail>;
   listMedications(profileId: string): Promise<Medication[]>;
+  /** 약 1개와 복약 시각 규칙. 볼 수 없으면 not_found. */
+  getMedication(medicationId: string): Promise<MedicationDetail>;
   /** KST 날짜(YYYY-MM-DD)의 예정 복약과 체크 상태, 시각 순. */
   listDosesOn(profileId: string, date: string): Promise<DoseWithLog[]>;
   listSymptoms(profileId: string): Promise<Symptom[]>;
+  /** 알레르기·과거력 등 자가 보고, 최근 것 먼저. */
+  listSelfReports(profileId: string): Promise<SelfReport[]>;
+  /** 이 프로필에 권한을 가진 사람: 정보주체 본인이 먼저, 그다음 가족(권한 철회된 사람 제외). */
+  listProfileMembers(profileId: string): Promise<ProfileMember[]>;
   /** can_edit 필요. 이미 체크된 예정 시각이면 already_checked(F-05 더블체크). */
   checkDose(doseId: string): Promise<MedicationLog>;
   /** can_edit 필요. canceled_at만 설정한다(F-05-R3a). */

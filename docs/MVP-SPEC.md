@@ -247,7 +247,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 #### B-0 MVP 전용 시연 모드 제거 (0b 첫 작업, 필수)
 - 배경: 0a 시연 동안 로그인 화면을 건너뛰도록 시연 계정 자동 로그인과 시드 기반 시연 모드를 넣었다(사용자 결정 2026-12-11, PRD ACC-7). 실서류·실사용자가 들어오는 베타 전에는 반드시 없앤다
-- 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김. UI-1 파일: `seed/`, `scripts/seed.ts`, `lib/demo/`, `lib/data/memory.ts`, `lib/extraction/fake.ts`, `app/home/demo-home.tsx`, `tests/demo-seed.test.ts`·`memory-repository.test.ts`, `lib/supabase/proxy.ts`·`app/home/page.tsx`의 "[MVP 전용]" 분기, `.gitignore`의 `.data/`, `MVP_DEMO_MODE`), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
+- 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김. UI-1 파일: `seed/`, `scripts/seed.ts`, `lib/demo/`, `lib/data/memory.ts`, `lib/extraction/fake.ts`, `tests/demo-seed.test.ts`·`memory-repository.test.ts`, `lib/supabase/proxy.ts`·`app/home/page.tsx`의 "[MVP 전용]" 분기, `.gitignore`의 `.data/`, `MVP_DEMO_MODE`. UI-2 파일: `lib/demo/session.ts`, `app/demo-actions.ts`, `components/demo/`, `app/settings/page.tsx`의 "[MVP 전용]" 분기, 시연 전용 화면 페이지(`app/documents/new/`·`timeline/`·`card/`·`meds/`·`symptoms/`·`self-reports/`·`family/`·`notifications/` — 실제 구현으로 바꾸거나 삭제), `tests/screens.test.tsx`, `.env.local`의 `MVP_DEMO_MODE=1`), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
 - 완료 기준: 저장소에서 `MVP_DEMO`·"MVP 전용" 검색 0건, 비로그인 /home 접근 시 /login 이동 테스트 통과
 - 규모: S
 
@@ -294,7 +294,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S1-1 | M | | | | PGlite+pgTAP, Docker 없음 |
 | S1-2 | M | | | | PGlite+pgTAP. consent_type enum 9종은 S1-1에 이미 있어 그대로 씀. 워커 전용 열은 열 권한으로 막음(TR-7 전까지) |
 | UI-1 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 재작업 없음. 시연 모드 스위치 `MVP_DEMO_MODE=1`, `npm run seed`(tsx). shadcn CLI가 넣은 Geist 글꼴 제거. 검증 기록 docs/verification/UI-1.md |
-| UI-2 | M | | | | v1.20 신규: 전 화면 뼈대(가짜 데이터) |
+| UI-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 실제 동작은 체크·취소·증상 메모·프로필 전환(쿠키), 서류 흐름은 가짜 결과로 확인 화면까지(저장 안 함). 시드에 자가 보고 추가. 확인 중 프로필 표시 "김영수(딸)"→"김영수(가족)" 수정. 검증 기록 docs/verification/UI-2.md |
 | S1-3 | L | | | | |
 | S1-4 | L | | | | |
 | S1-5 | S | | | | 웹 푸시 스파이크(S-07, PRD 평가 반영으로 4단계에서 당김) |

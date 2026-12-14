@@ -1,0 +1,45 @@
+// [MVP 전용 — 0b B-0에서 삭제] 시연 모드 화면 공통: 현재 사용자, 볼 수 있는 프로필, 선택한 프로필(쿠키로 유지).
+import "server-only";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { HOME_PATH } from "@/lib/auth/routes";
+import { getRepository, type Repository } from "@/lib/data";
+import type { AccessibleProfile, UserAccount } from "@/lib/data/types";
+import { isDemoMode } from "./mode";
+import { DemoStoreMissingError } from "./store-file";
+
+/** 선택한 프로필을 기억하는 쿠키(탭을 옮겨도 유지). 값은 프로필 ID뿐이다. */
+export const PROFILE_COOKIE = "mvp_demo_profile";
+
+export type DemoContext = {
+  repo: Repository;
+  me: UserAccount;
+  profiles: AccessibleProfile[];
+  selected: AccessibleProfile;
+};
+
+/** 시연 모드가 아니면 /home으로 보낸다(새 화면은 지금 시연 모드에서만 동작). */
+export function requireDemo(): void {
+  if (!isDemoMode()) redirect(HOME_PATH);
+}
+
+/**
+ * 화면에 필요한 공통 값. 시연 데이터가 없으면 null(화면은 "npm run seed" 안내를 보인다).
+ * 쿠키의 프로필을 지금 사용자가 볼 수 없으면(seed를 바꾼 경우) 본인 프로필로 돌아간다.
+ */
+export const loadDemo = cache(async (): Promise<DemoContext | null> => {
+  requireDemo();
+  let repo: Repository;
+  try {
+    repo = getRepository();
+    const me = await repo.getCurrentUser();
+    const profiles = await repo.listProfiles();
+    const wanted = (await cookies()).get(PROFILE_COOKIE)?.value;
+    const selected = profiles.find((p) => p.profile.id === wanted) ?? profiles[0];
+    return { repo, me, profiles, selected };
+  } catch (e) {
+    if (e instanceof DemoStoreMissingError) return null;
+    throw e;
+  }
+});

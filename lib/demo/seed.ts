@@ -61,6 +61,20 @@ export const seedSchema = z
         checked_by: key,
       }),
     ),
+    self_reports: z
+      .array(
+        z.object({
+          profile: key,
+          category: z.enum(["allergy", "past_history", "surgery_history", "other"], {
+            error: "category는 allergy·past_history·surgery_history·other",
+          }),
+          content: z.string().trim().min(1, "내용이 비어 있음").max(200),
+          reported_by: key,
+          reported_on: dateInput,
+          include_in_card: z.boolean(),
+        }),
+      )
+      .default([]),
     symptoms: z.array(
       z.object({
         profile: key,
@@ -151,6 +165,15 @@ export function buildStore(raw: unknown, today: string): SeedResult {
   seed.symptoms.forEach((s, i) => {
     if (!people.has(s.profile)) err(`symptoms[${i}].profile`, `people에 없는 사람 "${s.profile}"`);
     if (resolveDate(s.started_on, today) > today) err(`symptoms[${i}].started_on`, "미래 날짜");
+  });
+
+  seed.self_reports.forEach((r, i) => {
+    if (!people.has(r.profile)) err(`self_reports[${i}].profile`, `people에 없는 사람 "${r.profile}"`);
+    if (!people.has(r.reported_by)) err(`self_reports[${i}].reported_by`, `people에 없는 사람 "${r.reported_by}"`);
+    else if (!editors.get(r.profile)?.has(r.reported_by)) {
+      err(`self_reports[${i}].reported_by`, `"${r.reported_by}"는 "${r.profile}" 프로필의 편집 권한이 없음`);
+    }
+    if (resolveDate(r.reported_on, today) > today) err(`self_reports[${i}].reported_on`, "미래 날짜");
   });
 
   // 체크 기록: 약의 복용 기간 안 예정 시각이어야 하고, 체크한 사람은 그 프로필 편집 권한이 있어야 한다(F-05, F-07-R2).
@@ -246,6 +269,15 @@ function toStore(seed: SeedInput, today: string): DemoStore {
       started_on: resolveDate(s.started_on, today),
       note: s.note,
       include_in_card: s.include_in_card,
+    })),
+    self_reports: seed.self_reports.map((r, i) => ({
+      id: `sr-${i + 1}`,
+      profile_id: profileId(r.profile),
+      category: r.category,
+      content: r.content,
+      reported_by: userId(r.reported_by),
+      reported_at: kstTimestamp(resolveDate(r.reported_on, today), "09:00"),
+      include_in_card: r.include_in_card,
     })),
   };
 
