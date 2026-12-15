@@ -19,7 +19,7 @@ create table public.self_reports (
   content text not null check (btrim(content) <> '' and char_length(content) <= 500),
   source_kind public.source_kind not null default 'self_report' check (source_kind <> 'document'),
   reported_by uuid default auth.uid() references auth.users (id) on delete set null,
-  reported_at timestamptz not null default now(),
+  reported_at timestamptz not null default now() check (reported_at <= now() + interval '5 minutes'),
   -- 사용자가 켠 항목만 카드에 포함(F-02-R2와 같은 기준, 기본 꺼짐)
   include_in_card boolean not null default false
 );
@@ -172,7 +172,7 @@ as $$
     left join lateral (
       select r.id, r.occurred_on, r.institution_name
       from public.records r
-      where c.source_kind = 'document' and r.id = any (c.source_record_ids) and r.user_confirmed
+      where c.source_kind = 'document' and r.profile_id = p_profile_id and r.id = any (c.source_record_ids) and r.user_confirmed
       order by r.occurred_on desc, r.id desc
       limit 1
     ) src on true
