@@ -43,6 +43,11 @@ const CRITICAL_LEAVES = new Set([
   "visit_start",
 ]);
 
+/** 8.3 critical 필드인지(경로의 마지막 이름 기준). */
+export function isCriticalPath(path: string): boolean {
+  return CRITICAL_LEAVES.has(leafOf(path));
+}
+
 const DATE_LEAVES = new Set([
   "issued_at",
   "prescribed_on",

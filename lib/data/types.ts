@@ -137,10 +137,16 @@ export type HealthRecord = {
   occurred_on: string;
   institution_name: string;
   title: string;
+  /** 진료과 기준표 코드(D-09, null = 미분류). S2-2에서 추가, 시드 기록에는 없을 수 있다. */
+  department_code?: string | null;
   department_raw: string | null;
-  department_source: "document" | null;
+  department_source: "document" | "same_day_visit" | "institution_name" | "user" | null;
+  code_system?: "KCD" | null;
+  code?: string | null;
   user_confirmed: boolean;
   source_document_id: string;
+  /** 근거 extraction_fields id. */
+  source_field_ids?: string[];
 };
 
 export type MedicationStatus = "active" | "ended" | "stopped_by_user" | "unknown";
@@ -149,16 +155,19 @@ export type Medication = {
   id: string;
   profile_id: string;
   source_record_ids: string[];
-  source_kind: "document";
+  source_kind: "document" | "self_report";
   drug_name_raw: string;
-  dose_per_time: number;
-  dose_unit: string;
-  times_per_day: number;
-  total_days: number;
-  instructions_raw: string;
+  drug_code?: string | null;
+  /** 약봉투(조제 영수증)에는 1회량·횟수가 없어 null일 수 있다(8.6). */
+  dose_per_time: number | null;
+  dose_unit: string | null;
+  times_per_day: number | null;
+  total_days: number | null;
+  instructions_raw: string | null;
   is_prn: boolean;
   course_start: string;
-  expected_end_date: string;
+  /** 총 일수를 모르면 null. */
+  expected_end_date: string | null;
   status: MedicationStatus;
 };
 
@@ -233,6 +242,25 @@ export type DemoStore = {
   extraction_fields?: DemoExtractionField[];
   /** 운영자 경보(값 없음). */
   ops_alerts?: { id: string; kind: string; document_id: string | null; created_at: string }[];
+  /** S2-2에서 추가: 감사 기록(행위·대상만, 값 없음). 시연 저장소는 가명 대신 사용자 ID를 둔다. */
+  audit_logs?: { actor_user_id: string; profile_id: string; action: string; target: string | null; created_at: string }[];
+};
+
+/** 확인 화면(SCR-05)이 읽는 서류 1건의 추출 결과와 판정 재료. */
+export type ReviewData = {
+  document: HealthDocument;
+  can_edit: boolean;
+  /** 가장 최근 done 추출(수동 입력 포함). 없으면 null. */
+  extraction: DemoExtraction | null;
+  fields: DemoExtractionField[];
+  /** 볼 수 있는(가림 확인 통과, 숨기지 않은) 페이지. */
+  pages: { id: string; page_no: number }[];
+  /** 같은 프로필의 약(병합 판정 MG-1~5). */
+  medications: Medication[];
+  /** 약 id → 출처 기록 중 처방전 서류가 있는지(MG-2). */
+  prescription_backed: Record<string, boolean>;
+  /** 같은 프로필의 확정 기록(M-07 ② 같은 날 visit). */
+  records: HealthRecord[];
 };
 
 /** 현재 사용자가 볼 수 있는 프로필과 그 권한. */

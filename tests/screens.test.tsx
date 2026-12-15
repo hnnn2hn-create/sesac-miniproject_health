@@ -69,7 +69,7 @@ describe("UI-2 화면 틀(하단 탭·보는 사람 바꾸기)", () => {
     const ctx = await setup((s) => (s.current_user = "jihun"), "p-jihun");
     const shell = html(
       <AppShell profiles={ctx.profiles} selected={ctx.selected} active="home" path="/home" switchProfile={noop}>
-        <HomeScreen me={ctx.me} selected={ctx.selected} doses={[]} unconfirmedDocs={0} />
+        <HomeScreen me={ctx.me} selected={ctx.selected} doses={[]} pendingDocs={[]} />
       </AppShell>,
     );
     expect(shell).toContain("김지훈님");
@@ -83,7 +83,7 @@ describe("UI-2 화면별 렌더링", () => {
   it("SCR-02 홈: 오늘 복약 요약·체크한 사람, 서류 찍기·요약 카드로 가는 길", async () => {
     const ctx = await setup();
     const doses = await ctx.repo.listDosesOn("p-youngsoo", TODAY);
-    const out = html(<HomeScreen me={ctx.me} selected={ctx.selected} doses={doses} unconfirmedDocs={0} />);
+    const out = html(<HomeScreen me={ctx.me} selected={ctx.selected} doses={doses} pendingDocs={[]} />);
     expect(out).toContain("김지은님");
     expect(out).toContain(ko.demo.home.doseSummary(1, 4));
     expect(out).toContain("✔ 체크함(김지훈, 08:00)");
@@ -92,7 +92,7 @@ describe("UI-2 화면별 렌더링", () => {
 
   it("SCR-02 홈: 보기 전용이면 서류 찍기 버튼이 비활성", async () => {
     const ctx = await setup(jieunViewOnly);
-    const out = html(<HomeScreen me={ctx.me} selected={ctx.selected} doses={[]} unconfirmedDocs={0} />);
+    const out = html(<HomeScreen me={ctx.me} selected={ctx.selected} doses={[]} pendingDocs={[]} />);
     expect(out).not.toContain('href="/documents/new"');
     expect(isDisabled(attrsOf(out, "button", ko.demo.home.takePhoto))).toBe(true);
   });
@@ -115,7 +115,7 @@ describe("UI-2 화면별 렌더링", () => {
   });
 
   it("SCR-05 추출 확인: 첫 약을 보여 주고, 확인 필요 필드가 있는 약은 확인 버튼이 꺼져 있다", () => {
-    const out = html(<ReviewScreen extraction={fakeExtract("prescription")} rows={buildFieldRows(fakeExtract("prescription")).rows} />);
+    const out = html(<ReviewScreen documentType="prescription" rows={buildFieldRows(fakeExtract("prescription")).rows} />);
     expect(out).toContain(ko.demo.review.itemOf(1, 3));
     expect(out).toContain("암로디핀베실산염정 5mg");
     // 첫 약은 확인 필요 필드가 없어 "이 약 확인"이 켜져 있다

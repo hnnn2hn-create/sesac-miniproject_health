@@ -3,6 +3,7 @@ import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
 import type {
   AccessibleProfile,
+  DemoExtraction,
   DemoStore,
   DocumentPage,
   HealthDocument,
@@ -341,6 +342,182 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (!page || !doc || !access(doc.profile_id)) return null;
       if (page.hidden_at !== null || page.masked_at === null) return null;
       return (await objects.has(page.storage_path)) ? page.storage_path : null;
+    },
+
+    async getReview(documentId) {
+      const doc = store.documents.find((d) => d.id === documentId);
+      const a = doc && access(doc.profile_id);
+      if (!doc || !a) throw new DataAccessError("not_found", "서류를 찾을 수 없습니다.");
+      // 가장 최근 done 추출(같은 시각이면 나중에 넣은 행).
+      const extraction =
+        (store.extractions ?? [])
+          .filter((e) => e.document_id === documentId && e.status === "done")
+          .reduce<DemoExtraction | null>((best, e) => (!best || e.created_at >= best.created_at ? e : best), null);
+      const fields = extraction ? (store.extraction_fields ?? []).filter((f) => f.extraction_id === extraction.id) : [];
+      const records = store.records.filter((r) => r.profile_id === doc.profile_id && r.user_confirmed);
+      const rxRecordIds = new Set(
+        records
+          .filter((r) => store.documents.find((d2) => d2.id === r.source_document_id)?.document_type === "prescription")
+          .map((r) => r.id),
+      );
+      const medications = store.medications.filter((m) => m.profile_id === doc.profile_id);
+      return {
+        document: doc,
+        can_edit: a.can_edit,
+        extraction,
+        fields,
+        pages: pages()
+          .filter((p) => p.document_id === documentId && p.hidden_at === null && p.masked_at !== null)
+          .sort((x, y) => x.page_no - y.page_no)
+          .map((p) => ({ id: p.id, page_no: p.page_no })),
+        medications,
+        prescription_backed: Object.fromEntries(medications.map((m) => [m.id, m.source_record_ids.some((id) => rxRecordIds.has(id))])),
+        records,
+      };
+    },
+
+    async saveManualExtraction(documentId, rows, schemaVersion) {
+      const doc = store.documents.find((d) => d.id === documentId);
+      if (!doc || !access(doc.profile_id)) throw new DataAccessError("not_found", "서류를 찾을 수 없습니다.");
+      editable(doc.profile_id);
+      const allowed =
+        doc.status === "manual" || doc.status === "needs_review" || (doc.status === "failed" && doc.failure_code === "extract_failed");
+      if (!allowed) throw new DataAccessError("invalid", "수동 입력할 수 없는 상태입니다.");
+      if (rows.length === 0) throw new DataAccessError("invalid", "필드가 없습니다.");
+      const visible = new Set(pages().filter((p) => p.document_id === documentId && p.hidden_at === null).map((p) => p.page_no));
+      if (rows.some((r) => !visible.has(r.source_page))) throw new DataAccessError("invalid", "출처 페이지가 맞지 않습니다.");
+      const id = `ext-manual-${now().getTime()}-${(store.extractions ?? []).length + 1}`;
+      (store.extractions ??= []).push({
+        id,
+        document_id: documentId,
+        job_id: null,
+        status: "done",
+        provider: "manual",
+        model_id: "manual",
+        prompt_version: "manual",
+        schema_version: schemaVersion,
+        raw_json: null,
+        validation_report: null,
+        error_code: null,
+        latency_ms: null,
+        input_tokens: null,
+        output_tokens: null,
+        cost_usd: null,
+        created_at: now().toISOString(),
+      });
+      const fields = (store.extraction_fields ??= []);
+      rows.forEach((r, i) =>
+        fields.push({
+          id: `${id}-f${i}`,
+          extraction_id: id,
+          field_path: r.field_path,
+          value_json: r.value_json,
+          confirmed_value_json: null,
+          absent_reason: r.absent_reason,
+          confidence: 1,
+          risk_tier: r.risk_tier,
+          validation_status: r.validation_status,
+          needs_attention: r.needs_attention,
+          source_page: r.source_page,
+          bbox: null,
+        }),
+      );
+      changed();
+      return id;
+    },
+
+    async confirmDocument({ document_id, extraction_id, values, plan }) {
+      const doc = store.documents.find((d) => d.id === document_id);
+      if (!doc || !access(doc.profile_id)) throw new DataAccessError("not_found", "서류를 찾을 수 없습니다.");
+      editable(doc.profile_id);
+      const allowed =
+        doc.status === "manual" || doc.status === "needs_review" || (doc.status === "failed" && doc.failure_code === "extract_failed");
+      if (!allowed) throw new DataAccessError("invalid", "확인할 수 없는 상태입니다.");
+      const extraction = (store.extractions ?? []).find((e) => e.id === extraction_id);
+      if (!extraction || extraction.document_id !== document_id || extraction.status !== "done") {
+        throw new DataAccessError("invalid", "이 서류의 추출 결과가 아닙니다.");
+      }
+      if (plan.conflicts.length > 0 || plan.errors.length > 0) throw new DataAccessError("invalid", "확인이 끝나지 않았습니다.");
+      const targets = new Map(store.medications.map((m) => [m.id, m]));
+      for (const op of plan.medications) {
+        if (op.op === "merge" && !["auto", "use_existing", "use_new"].includes(op.decision)) {
+          throw new DataAccessError("invalid", "알 수 없는 약 처리입니다.");
+        }
+        const target = op.op === "merge" ? targets.get(op.medication_id) : op.separate_from ? targets.get(op.separate_from) : null;
+        if ((op.op === "merge" || op.separate_from) && (!target || target.profile_id !== doc.profile_id || target.source_kind !== "document")) {
+          throw new DataAccessError("invalid", "합칠 약이 이 프로필의 서류 약이 아닙니다.");
+        }
+      }
+
+      const fields = (store.extraction_fields ?? []).filter((f) => f.extraction_id === extraction_id);
+      for (const f of fields) f.confirmed_value_json = f.field_path in values ? values[f.field_path] : f.value_json;
+      const fieldId = new Map(fields.map((f) => [f.field_path, f.id]));
+      const stamp = now().getTime();
+      const recordIds = new Map<number, string>();
+      for (const r of plan.records) {
+        const id = `rec-${stamp}-${store.records.length + 1}`;
+        recordIds.set(r.key, id);
+        store.records.push({
+          id,
+          profile_id: doc.profile_id,
+          record_type: r.record_type,
+          occurred_on: r.occurred_on,
+          institution_name: r.institution_name ?? "",
+          title: r.title,
+          department_code: r.department_code,
+          department_raw: r.department_raw,
+          department_source: r.department_source,
+          code_system: r.code_system,
+          code: r.code,
+          user_confirmed: true,
+          source_document_id: doc.id,
+          source_field_ids: r.source_field_paths.map((p) => fieldId.get(p)).filter((x): x is string => Boolean(x)),
+        });
+      }
+      const audit = (action: string, target: string) =>
+        (store.audit_logs ??= []).push({ actor_user_id: actor, profile_id: doc.profile_id, action, target, created_at: now().toISOString() });
+      for (const op of plan.medications) {
+        const recordId = recordIds.get(op.line.record_key);
+        if (!recordId) throw new DataAccessError("invalid", "약의 출처 기록이 없습니다.");
+        if (op.op === "merge") {
+          const m = targets.get(op.medication_id)!;
+          const stopped = m.status === "stopped_by_user";
+          Object.assign(m, op.set);
+          // 사용자가 그만둔 약은 병합으로 되살리지 않는다
+          if (stopped) m.status = "stopped_by_user";
+          if (!m.source_record_ids.includes(recordId)) m.source_record_ids.push(recordId);
+          audit(op.decision === "auto" ? "medication_merged" : `medication_merged_${op.decision}`, `medication:${m.id}`);
+        } else {
+          const l = op.line;
+          const id = `med-${stamp}-${store.medications.length + 1}`;
+          store.medications.push({
+            id,
+            profile_id: doc.profile_id,
+            source_record_ids: [recordId],
+            source_kind: "document",
+            drug_name_raw: l.drug_name_raw,
+            drug_code: l.drug_code,
+            dose_per_time: l.dose_per_time,
+            dose_unit: l.dose_unit,
+            times_per_day: l.times_per_day,
+            total_days: l.total_days,
+            instructions_raw: l.instructions_raw,
+            is_prn: false,
+            course_start: l.course_start,
+            expected_end_date: l.expected_end_date,
+            status: l.status,
+          });
+          if (op.separate_from) audit("medication_kept_separate", `medication:${id}`);
+        }
+      }
+      doc.status = "confirmed";
+      doc.failure_code = null;
+      const issued = values.issued_at ?? fields.find((f) => f.field_path === "issued_at")?.value_json;
+      const inst = values.institution ?? fields.find((f) => f.field_path === "institution")?.value_json;
+      if (typeof issued === "string") doc.issued_at = issued;
+      if (typeof inst === "string") doc.institution_name = inst;
+      audit("document_confirmed", `document:${doc.id}`);
+      changed();
     },
   };
 }

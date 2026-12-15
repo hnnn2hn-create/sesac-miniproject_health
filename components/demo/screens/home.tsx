@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
-import type { AccessibleProfile, DoseWithLog, UserAccount } from "@/lib/data/types";
+import type { AccessibleProfile, DoseWithLog, HealthDocument, UserAccount } from "@/lib/data/types";
 import { kstTime } from "@/lib/date/kst";
 import { Card, Empty, Section } from "../ui";
 
@@ -10,10 +10,12 @@ type Props = {
   me: UserAccount;
   selected: AccessibleProfile;
   doses: DoseWithLog[];
-  unconfirmedDocs: number;
+  /** 확인·직접 입력이 필요한 서류(needs_review, manual, 추출 실패)와 정리 중인 서류. */
+  pendingDocs: HealthDocument[];
 };
 
-export function HomeScreen({ me, selected, doses, unconfirmedDocs }: Props) {
+export function HomeScreen({ me, selected, doses, pendingDocs }: Props) {
+  const unconfirmedDocs = pendingDocs.filter((d) => d.status !== "extracting" && d.status !== "verifying").length;
   const done = doses.filter((d) => d.log).length;
   return (
     <>
@@ -24,6 +26,20 @@ export function HomeScreen({ me, selected, doses, unconfirmedDocs }: Props) {
 
       <Card>
         <p className="font-semibold">{unconfirmedDocs > 0 ? ko.demo.home.unconfirmedDocs(unconfirmedDocs) : ko.demo.home.noUnconfirmed}</p>
+        {pendingDocs.length > 0 && (
+          <ul className="mt-2 flex flex-col gap-2" data-testid="pending-docs">
+            {pendingDocs.map((d) => (
+              <li key={d.id} className="flex items-center justify-between gap-2">
+                <span>
+                  {ko.demo.upload.types[d.document_type]} · {ko.demo.home.pendingStatus[d.status] ?? d.status}
+                </span>
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/documents/${encodeURIComponent(d.id)}/review`}>{ko.demo.home.openDoc}</Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
 
       <Section id="home-doses" title={`${ko.demo.home.todayDoses} · ${ko.demo.home.doseSummary(done, doses.length)}`}>

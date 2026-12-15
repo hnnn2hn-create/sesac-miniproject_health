@@ -47,7 +47,13 @@ async function DemoHomePage() {
         me={ctx.me}
         selected={ctx.selected}
         doses={doses}
-        unconfirmedDocs={documents.filter((d) => d.status === "needs_review").length}
+        pendingDocs={documents.filter(
+          (d) =>
+            d.status === "needs_review" ||
+            d.status === "manual" ||
+            d.status === "extracting" ||
+            (d.status === "failed" && d.failure_code === "extract_failed"),
+        )}
       />
     </AppShell>
   );

@@ -155,6 +155,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 필드 행 단위 확인·수정 화면, 원본(마스킹본) 페이지 이동, 수동 입력(`provider = manual`, `job_id` null), records 매핑(8.6, `other`는 보관만), 진료과 기준표 코드 상수(D-09)와 진료과 결정(M-07, "추정" 표시), 복약 중복 병합
 - 완료 기준: AC-F01-10·11·AC-F03-5 통과, 8.6·8.7·DEP-3 규칙 단위 테스트
 - 규모: M
+- 이월: 서류 유형 바꾸기(F-01-R4, AC-F01-21)는 칸 구성이 바뀌어 담당 증분에서. 진단서 수술명 → surgery 기록은 부록 A 1.3.0에 수술명 필드가 없어 스키마 갱신 때. 진료과 기준표·별칭은 Q-26 검토 뒤 확정. save_manual_extraction의 DB 안 M-04 재계산은 실제 Supabase 연결 증분(지금은 앱 서버가 계산)
 
 #### S2-3 진료과별 타임라인
 - 읽을 PRD: F-03 절 전체, 5.3.3 DEP-5, AC-F03-1~4
@@ -302,7 +303,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S1-4 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 워커는 내 컴퓨터(시연: 보내기 응답 뒤 바로 실행), pg_net·pg_cron·Vault는 마이그레이션+PGlite 흉내로 확인하고 실제 S-01은 클라우드 연결 증분으로 이월. 픽셀 기준 평균 ≤ 24·표준편차 ≤ 12. sharp stats()가 extract를 반영하지 않아 픽셀 직접 계산. sharp를 dependencies로 옮김. 검증 기록 docs/verification/S1-4.md |
 | S1-5 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 데스크톱 Chrome·Android Chrome·iOS 홈 화면 PWA 각 5/5, 1분 이내(앱 켠 채 수신, 사용자 결정으로 통과. 백그라운드·실기기 410은 S4-5). Vercel 배포 + 숨은 화면 /dev/push(시험 비밀번호), 10초 뒤부터 10초 간격 5회(Vercel 60초 제한 안), 지연은 서비스 워커가 Cache에 기록. 새 패키지 web-push 4.0.0·@types/web-push(dev). 검증 기록 docs/verification/S1-5.md |
 | S2-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(실제 호출 1회·원가 측정은 사용자 키 준비 뒤 `npm run verify:s21`로 기록). 벤더 Anthropic·모델 claude-sonnet-5-5(최종 확정은 S2-4 평가). 새 패키지 @anthropic-ai/sdk 1.21.0. 키 없으면 시연은 가짜 추출, 실제는 작업 실패 후 수동 입력. 서버 쪽 대체 모델(fallbacks) 안 켬(NFR-17). 코드 검토 1회 반영. 검증 기록 docs/verification/S2-1.md |
-| S2-2 | M | | | | |
+| S2-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. records·medications 표·RLS·TR-5(medications)와 confirm_document(계획 적용·소속 재검사·감사). 매핑(8.6)·M-07·병합(8.7)은 순수 함수로 서버가 재계산. 진료과 기준표는 검토 전 초안(Q-26). 원본 보기는 오버레이+pinch-zoom(라이브러리 없음). 새 패키지 없음. 유형 바꾸기(AC-F01-21)·진단서 수술명은 이월. 검증 기록 docs/verification/S2-2.md |
 | S2-3 | S | | | | |
 | S2-4 | S | | | | |
 | S3-0 | S | | | | |

@@ -195,7 +195,7 @@ describe("확인 화면 규칙(F-01-R6)", () => {
 
   it("AC-F01-3 모든 필드에 원본 페이지가 있고, 화면은 필드마다 원본 페이지 링크와 강조를 보여 준다", () => {
     expect(rows.every((r) => Number.isInteger(r.source_page) && r.source_page >= 1)).toBe(true);
-    const out = renderToStaticMarkup(<ReviewScreen extraction={fakeExtract("prescription")} rows={rows} />);
+    const out = renderToStaticMarkup(<ReviewScreen documentType="prescription" rows={rows} />);
     // 첫 약의 6개 필드 모두 원본 링크
     expect(out.match(/data-source-page="1"/g)).toHaveLength(6);
     expect(out).toContain(ko.demo.review.sourcePage(1));
@@ -210,7 +210,7 @@ describe("확인 화면 규칙(F-01-R6)", () => {
     // 첫 약에 실패 필드를 넣어 화면을 그리면 버튼이 꺼져 있다
     const rx = fakeExtract("prescription");
     rx.fields.items[0].times_per_day.value = 9;
-    const out = renderToStaticMarkup(<ReviewScreen extraction={rx} rows={buildFieldRows(rx, NOW).rows} />);
+    const out = renderToStaticMarkup(<ReviewScreen documentType="prescription" rows={buildFieldRows(rx, NOW).rows} />);
     const button = out.match(new RegExp(`<button[^>]*>${ko.demo.review.confirmItem}</button>`))?.[0] ?? "";
     expect(button).toContain("disabled");
     expect(out).toContain(ko.demo.review.confirmItemDisabled);
@@ -227,7 +227,7 @@ describe("확인 화면 규칙(F-01-R6)", () => {
     expect(findDuplicateDocument(docs, { ...key, institution_name: "다른의원" })).toBeNull();
     expect(findDuplicateDocument(docs, { ...key, document_type: "pharmacy_receipt" })).toBeNull();
     // 경고 문구는 저장(확인) 전에만 뜬다: 처음 그릴 때는 보이지 않는다
-    const out = renderToStaticMarkup(<ReviewScreen extraction={fakeExtract("prescription")} rows={rows} duplicate />);
+    const out = renderToStaticMarkup(<ReviewScreen documentType="prescription" rows={rows} duplicate />);
     expect(out).not.toContain(ko.demo.review.duplicate.title);
   });
 });

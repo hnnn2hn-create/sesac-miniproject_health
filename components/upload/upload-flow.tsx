@@ -201,7 +201,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
         )}
         {step.check === "passed" && (
           <Button asChild variant="outline">
-            <Link href="/documents/new/review">{ko.demo.mask.sampleReview}</Link>
+            <Link href={`/documents/${encodeURIComponent(step.documentId)}/review`}>{ko.demo.mask.openReview}</Link>
           </Button>
         )}
       </section>

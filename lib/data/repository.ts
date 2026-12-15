@@ -1,5 +1,7 @@
 // 저장소 인터페이스. 화면은 이 인터페이스로만 데이터를 읽고 쓴다(PRD 12장 "화면 먼저 개발과 시연 모드").
 // 0a는 메모리 구현(lib/data/memory.ts), 이후 같은 인터페이스의 Supabase 구현으로 바꾼다.
+import type { FieldRow } from "@/lib/extraction/validate";
+import type { ConfirmationPlan } from "@/lib/records/confirm";
 import type {
   AccessibleProfile,
   DocumentPage,
@@ -13,6 +15,7 @@ import type {
   NewDocumentPage,
   NewSymptom,
   ProfileMember,
+  ReviewData,
   RecordDetail,
   UploadStatus,
   SelfReport,
@@ -85,4 +88,26 @@ export interface Repository {
   getUploadStatus(documentId: string): Promise<UploadStatus>;
   /** can_view_page(8.5): 볼 수 있고 숨김이 아니며 가림 확인이 끝난 페이지의 storage_path, 아니면 null. */
   canViewPage(pageId: string): Promise<string | null>;
+
+  // ── 확인과 수동 입력(S2-2, F-01-R6·R7, 8.6·8.7) ──
+  /** 확인 화면 재료. 볼 수 없으면 not_found. */
+  getReview(documentId: string): Promise<ReviewData>;
+  /**
+   * save_manual_extraction(F-01-R7): 수동 입력 필드 행(서버가 M-04로 계산한 것)을 provider = manual 행으로 저장한다.
+   * 편집 권한, 서류 상태(manual·needs_review·failed(extract_failed)), 출처 페이지(이 서류의 숨기지 않은 쪽)를 검사한다.
+   */
+  saveManualExtraction(documentId: string, rows: FieldRow[], schemaVersion: string): Promise<string>;
+  /**
+   * confirm_document: 서버가 만든 확인 계획(planConfirmation)을 한 번에 저장한다. 확정 기록(user_confirmed)·약(병합 포함)·
+   * 필드 확인 값·서류 confirmed. 충돌·오류가 남은 계획, 다른 프로필 약 병합은 invalid.
+   */
+  confirmDocument(input: ConfirmInput): Promise<void>;
 }
+
+export type ConfirmInput = {
+  document_id: string;
+  extraction_id: string;
+  /** 확인된 값(field_path → 값). 이 추출의 필드만 반영한다. */
+  values: Record<string, unknown>;
+  plan: ConfirmationPlan;
+};
