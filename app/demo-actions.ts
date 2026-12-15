@@ -86,3 +86,16 @@ export async function addSymptomAction(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
   redirect(withNotice("/symptoms", notice));
 }
+
+/** 미분류 기록의 진료과 지정(DEP-5, F-03). 권한·기준표 코드·미분류 여부는 저장소(DB: set_record_department)가 다시 검사한다. */
+export async function setRecordDepartmentAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  let notice: NoticeCode = "department_set";
+  try {
+    await ctx.repo.setRecordDepartment(String(formData.get("recordId") ?? ""), String(formData.get("department") ?? ""));
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice(backPath(formData, "/timeline"), notice));
+}

@@ -15,6 +15,7 @@ import { createMemoryRepository } from "@/lib/data/memory";
 import { buildStore, type SeedInput } from "@/lib/demo/seed";
 import { fakeExtract } from "@/lib/extraction/fake";
 import { buildFieldRows } from "@/lib/extraction/validate";
+import { buildTimeline, EMPTY_FILTER, type TimelineFilter } from "@/lib/records/timeline";
 
 const TODAY = "2026-12-11";
 const noop = async () => {};
@@ -126,12 +127,20 @@ describe("UI-2 화면별 렌더링", () => {
 
   it("SCR-06·07 타임라인·기록 상세: 진료과 필터와 출처 서류", async () => {
     const ctx = await setup();
-    const records = await ctx.repo.listRecords("p-youngsoo");
-    const all = html(<TimelineScreen selected={ctx.selected} records={records} dept={null} />);
+    const data = await ctx.repo.listTimeline("p-youngsoo");
+    const screen = (filter: TimelineFilter) => {
+      const v = buildTimeline(data, filter);
+      return html(
+        <TimelineScreen selected={ctx.selected} filter={filter} groups={v.groups} departments={v.departments} institutions={v.institutions} total={v.total} />,
+      );
+    };
+    const all = screen(EMPTY_FILTER);
     expect(all).toContain("내과 처방");
     expect(all).toContain("정형외과 처방");
-    const filtered = html(<TimelineScreen selected={ctx.selected} records={records} dept="정형외과" />);
-    expect(filtered).not.toContain("내과 처방</span>");
+    const filtered = screen({ ...EMPTY_FILTER, dept: "OS" });
+    expect(filtered).toContain("정형외과 처방");
+    expect(filtered).toContain('data-record-id="rec-rx-ortho"');
+    expect(filtered).not.toContain('data-record-id="rec-rx-internal"');
     const detail = await ctx.repo.getRecord("rec-rx-internal");
     const out = html(<RecordDetailScreen detail={detail} />);
     expect(out).toContain("서류 근거");

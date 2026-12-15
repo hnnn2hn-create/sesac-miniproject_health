@@ -34,6 +34,31 @@
       "issued_on": "today-1",
       "institution": "가상이비인후과의원",
       "department": "이비인후과"
+    },
+    {
+      "key": "rx-cardio",
+      "profile": "youngsoo",
+      "type": "prescription",
+      "issued_on": "today-45",
+      "institution": "가상서울병원",
+      "department": "심장내과"
+    },
+    {
+      "key": "rx-unclassified",
+      "profile": "youngsoo",
+      "type": "prescription",
+      "issued_on": "today-60",
+      "institution": "가상연세의원",
+      "department": null
+    },
+    {
+      "key": "rx-unconfirmed",
+      "profile": "youngsoo",
+      "type": "prescription",
+      "issued_on": "today-7",
+      "institution": "가상서울병원",
+      "department": "순환기내과",
+      "confirmed": false
     }
   ],
   "medications": [

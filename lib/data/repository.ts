@@ -17,6 +17,7 @@ import type {
   ProfileMember,
   ReviewData,
   RecordDetail,
+  TimelineData,
   UploadStatus,
   SelfReport,
   Symptom,
@@ -55,8 +56,18 @@ export interface Repository {
   listDocuments(profileId: string): Promise<HealthDocument[]>;
   /** 확정 기록만, 최근 날짜 먼저. */
   listRecords(profileId: string): Promise<HealthRecord[]>;
-  /** 기록 1건과 출처 서류, 그 기록에서 나온 약. 볼 수 없으면 not_found. */
+  /** 기록 1건(미확인 포함)과 출처 서류, 그 기록에서 나온 약, 볼 수 있는 원본 페이지. 볼 수 없으면 not_found. */
   getRecord(recordId: string): Promise<RecordDetail>;
+  /**
+   * 타임라인(F-03): 기록 전부(user_confirmed = false 포함, 최근 날짜 먼저)와 확인 대기 서류
+   * (needs_review·manual·failed(extract_failed)). 볼 수 없으면 not_found.
+   */
+  listTimeline(profileId: string): Promise<TimelineData>;
+  /**
+   * set_record_department(DEP-5): 미분류 기록에 기준표 코드를 정한다(department_source = user, 감사 1건).
+   * can_edit 필요. 이미 진료과가 있으면 invalid, 기준표에 없는 코드면 invalid.
+   */
+  setRecordDepartment(recordId: string, departmentCode: string): Promise<HealthRecord>;
   listMedications(profileId: string): Promise<Medication[]>;
   /** 약 1개와 복약 시각 규칙. 볼 수 없으면 not_found. */
   getMedication(medicationId: string): Promise<MedicationDetail>;

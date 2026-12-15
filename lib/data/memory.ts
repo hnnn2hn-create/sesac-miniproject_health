@@ -1,4 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
+import { isAssignableDepartment } from "@/lib/records/timeline";
 import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
 import type {
@@ -123,13 +124,51 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
     },
 
     async getRecord(recordId) {
-      const record = store.records.find((r) => r.id === recordId && r.user_confirmed);
+      const record = store.records.find((r) => r.id === recordId);
       if (!record || !access(record.profile_id)) throw new DataAccessError("not_found", "기록을 찾을 수 없습니다.");
       return {
         record,
         document: store.documents.find((d) => d.id === record.source_document_id) ?? null,
         medications: store.medications.filter((med) => med.source_record_ids.includes(record.id)),
+        // can_view_page와 같은 조건: 숨김 아님, 가림 확인 끝.
+        pages: pages()
+          .filter((p) => p.document_id === record.source_document_id && p.hidden_at === null && p.masked_at !== null)
+          .sort((a, b) => a.page_no - b.page_no)
+          .map((p) => ({ id: p.id, page_no: p.page_no })),
       };
+    },
+
+    async listTimeline(profileId) {
+      viewable(profileId);
+      return {
+        records: store.records
+          .filter((r) => r.profile_id === profileId)
+          .sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)),
+        pending: store.documents.filter(
+          (d) =>
+            d.profile_id === profileId &&
+            (d.status === "needs_review" || d.status === "manual" || (d.status === "failed" && d.failure_code === "extract_failed")),
+        ),
+      };
+    },
+
+    async setRecordDepartment(recordId, departmentCode) {
+      const record = store.records.find((r) => r.id === recordId);
+      if (!record || !access(record.profile_id)) throw new DataAccessError("not_found", "기록을 찾을 수 없습니다.");
+      editable(record.profile_id);
+      if (!isAssignableDepartment(departmentCode)) throw new DataAccessError("invalid", "기준표에 없는 진료과입니다.");
+      if (record.department_code) throw new DataAccessError("invalid", "이미 진료과가 정해진 기록입니다.");
+      record.department_code = departmentCode;
+      record.department_source = "user";
+      (store.audit_logs ??= []).push({
+        actor_user_id: actor,
+        profile_id: record.profile_id,
+        action: "record_department_set",
+        target: `record:${record.id}`,
+        created_at: now().toISOString(),
+      });
+      changed();
+      return record;
     },
 
     async listMedications(profileId) {

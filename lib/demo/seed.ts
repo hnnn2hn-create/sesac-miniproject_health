@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { addDays, daysBetween, isValidDate, kstTimestamp } from "@/lib/date/kst";
 import type { DemoStore, MedicationDose, MedicationLog } from "@/lib/data/types";
+import { matchDepartment } from "@/lib/records/departments";
 
 const RELATIVE_DATE = /^today(?:([+-])(\d{1,4}))?$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -38,6 +39,8 @@ export const seedSchema = z
         issued_on: dateInput,
         institution: name,
         department: name.nullable().optional(),
+        /** false면 미확인 기록(타임라인 미확인 배지 시연, F-03-R4). */
+        confirmed: z.boolean().default(true),
       }),
     ),
     medications: z.array(
@@ -252,9 +255,11 @@ function toStore(seed: SeedInput, today: string): DemoStore {
       occurred_on: resolveDate(d.issued_on, today),
       institution_name: d.institution,
       title: d.department ? `${d.department} 처방` : "처방",
+      // 진료과는 M-07 ①(인쇄된 문자열 → 기준표 별칭 완전 일치)과 같게 정한다. 매칭이 안 되면 미분류.
+      department_code: matchDepartment(d.department),
       department_raw: d.department ?? null,
-      department_source: d.department ? "document" : null,
-      user_confirmed: true,
+      department_source: matchDepartment(d.department) ? "document" : null,
+      user_confirmed: d.confirmed,
       source_document_id: `doc-${d.key}`,
     })),
     medications: [],

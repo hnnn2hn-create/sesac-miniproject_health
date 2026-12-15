@@ -6,6 +6,7 @@
 // - 모두 확인하면 용법 충돌(MG-3)을 고르고 저장한다. 서버가 같은 함수로 계획을 다시 만들어 저장한다.
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { PageOverlay } from "@/components/demo/page-overlay";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 import { fieldKind, fieldLeaf, itemCount, TYPE_TEMPLATES, unitOf } from "@/lib/extraction/fields";
@@ -69,7 +70,7 @@ export function ReviewScreen({
   const [deptChoice, setDeptChoice] = useState<string | null | undefined>(undefined);
   const [decisions, setDecisions] = useState<Record<number, MergeDecision>>({});
   const [dupState, setDupState] = useState<"none" | "showing" | "accepted">("none");
-  const [overlay, setOverlay] = useState<{ page: number; zoom: number } | null>(null);
+  const [overlay, setOverlay] = useState<{ page: number } | null>(null);
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" } | { kind: "error"; code: string }>({ kind: "idle" });
   const opener = useRef<HTMLElement | null>(null);
 
@@ -129,7 +130,7 @@ export function ReviewScreen({
 
   const openPage = (page: number, el: HTMLElement) => {
     opener.current = el;
-    setOverlay({ page, zoom: 1 });
+    setOverlay({ page });
   };
   const closeOverlay = () => {
     setOverlay(null);
@@ -419,45 +420,7 @@ export function ReviewScreen({
       )}
       <p className="text-muted-foreground">{ko.demo.review.unconfirmedNote}</p>
 
-      {overlay && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={ko.demo.review.overlay.title(overlay.page)}
-          className="fixed inset-0 z-50 flex flex-col bg-black/90 text-white"
-          data-testid="original-overlay"
-          onKeyDown={(e) => e.key === "Escape" && closeOverlay()}
-        >
-          <div className="flex items-center justify-between gap-2 p-3">
-            <p className="font-semibold">{ko.demo.review.overlay.title(overlay.page)}</p>
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setOverlay({ ...overlay, zoom: Math.max(1, overlay.zoom - 0.5) })}>
-                {ko.demo.review.overlay.zoomOut}
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => setOverlay({ ...overlay, zoom: Math.min(4, overlay.zoom + 0.5) })}>
-                {ko.demo.review.overlay.zoomIn}
-              </Button>
-              <Button size="sm" autoFocus onClick={closeOverlay}>
-                {ko.demo.review.overlay.close}
-              </Button>
-            </div>
-          </div>
-          <p className="px-3 text-sm">{ko.demo.review.overlay.hint}</p>
-          {/* touch-action: pinch-zoom으로 휴대폰에서 두 손가락 확대를 허용한다(라이브러리 없음). */}
-          <div className="flex-1 overflow-auto p-3" style={{ touchAction: "pinch-zoom pan-x pan-y" }}>
-            {overlayPage ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 서명 URL 대신 쓰는 시연 경로라 next/image 최적화를 거치지 않는다
-              <img
-                src={`/api/demo/pages/${encodeURIComponent(overlayPage.id)}/image`}
-                alt={ko.demo.review.overlay.title(overlay.page)}
-                style={{ width: `${overlay.zoom * 100}%`, maxWidth: "none" }}
-              />
-            ) : (
-              <p>{ko.demo.review.overlay.none}</p>
-            )}
-          </div>
-        </div>
-      )}
+      {overlay && <PageOverlay page={overlayPage} pageNo={overlay.page} onClose={closeOverlay} />}
     </>
   );
 }

@@ -1,52 +1,196 @@
 // [MVP 전용 — 0b B-0에서 삭제] SCR-06 타임라인, SCR-07 기록 상세, SCR-08 요약 카드(WF-3), SCR-09 공유 관리(WF-4).
 import Link from "next/link";
+import { OriginalPageLinks } from "@/components/demo/page-overlay";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
-import type { AccessibleProfile, HealthRecord, Medication, RecordDetail, SelfReport, Symptom } from "@/lib/data/types";
-import { Card, Empty, PageTitle, Section, SoonButton, ViewOnlyHint } from "../ui";
+import type { AccessibleProfile, HealthDocument, HealthRecord, Medication, RecordDetail, SelfReport, Symptom } from "@/lib/data/types";
+import { DEPARTMENT_TABLE_STATUS } from "@/lib/records/departments";
+import {
+  type DepartmentOption,
+  departmentLabel,
+  EMPTY_FILTER,
+  isAssignableDepartment,
+  type TimelineFilter,
+  type TimelineGroup,
+  timelineQuery,
+  UNCLASSIFIED,
+} from "@/lib/records/timeline";
+import { Card, Empty, Notice, PageTitle, Section, SoonButton, ViewOnlyHint } from "../ui";
 
 function deptOf(r: HealthRecord): string {
-  return r.department_raw ?? ko.demo.timeline.unknownDept;
+  return departmentLabel(r.department_code) ?? r.department_raw ?? ko.demo.timeline.unknownDept;
+}
+
+type AssignAction = (formData: FormData) => Promise<void>;
+
+const indent = (o: DepartmentOption) => (o.level === 2 ? `　└ ${o.name}` : o.name);
+
+/** 미분류 기록의 진료과 정하기(DEP-5, can_edit). 자바스크립트 없이 동작하는 폼. */
+function AssignDepartment({ record, options, action, back }: { record: HealthRecord; options: DepartmentOption[]; action: AssignAction; back: string }) {
+  const t = ko.demo.timeline;
+  return (
+    <form action={action} className="mt-2 flex flex-wrap items-center gap-2" data-testid="assign-department">
+      <input type="hidden" name="recordId" value={record.id} />
+      <input type="hidden" name="back" value={back} />
+      <label className="sr-only" htmlFor={`assign-${record.id}`}>
+        {t.assign}
+      </label>
+      <select id={`assign-${record.id}`} name="department" required defaultValue="" className="h-10 rounded-md border bg-background px-2">
+        <option value="" disabled>
+          {t.assignPlaceholder}
+        </option>
+        {options.map((o) => (
+          <option key={o.code} value={o.code}>
+            {indent(o)}
+          </option>
+        ))}
+      </select>
+      <Button type="submit" size="sm">
+        {t.assign}
+      </Button>
+    </form>
+  );
+}
+
+function Badge({ children }: { children: string }) {
+  return (
+    <span className="ml-2 rounded bg-warning px-2 py-0.5 text-sm font-semibold text-warning-foreground" data-testid="unconfirmed-badge">
+      {children}
+    </span>
+  );
+}
+
+/** 진료과·기관·기간 필터(F-03-R1). GET 폼이라 조건이 주소에 남는다. */
+function TimelineFilters({ filter, departments, institutions }: { filter: TimelineFilter; departments: DepartmentOption[]; institutions: string[] }) {
+  const t = ko.demo.timeline;
+  const field = "h-10 rounded-md border bg-background px-2";
+  return (
+    <form method="get" action="/timeline" aria-label={t.filters} className="flex flex-col gap-2 rounded-lg border p-3">
+      <div className="grid grid-cols-2 gap-2">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted-foreground">{t.dept}</span>
+          <select name="dept" defaultValue={filter.dept ?? ""} className={field}>
+            <option value="">{t.all}</option>
+            <option value={UNCLASSIFIED}>{t.unclassified}</option>
+            {departments.map((o) => (
+              <option key={o.code} value={o.code}>
+                {indent(o)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted-foreground">{t.institution}</span>
+          <select name="inst" defaultValue={filter.institution ?? ""} className={field}>
+            <option value="">{t.allInstitutions}</option>
+            {institutions.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted-foreground">{t.from}</span>
+          <input type="date" name="from" defaultValue={filter.from ?? ""} className={field} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm text-muted-foreground">{t.to}</span>
+          <input type="date" name="to" defaultValue={filter.to ?? ""} className={field} />
+        </label>
+      </div>
+      <div className="flex gap-2">
+        <Button type="submit">{t.apply}</Button>
+        <Button asChild variant="outline">
+          <Link href="/timeline">{t.reset}</Link>
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground">{t.deptTableNote(DEPARTMENT_TABLE_STATUS)}</p>
+    </form>
+  );
+}
+
+function PendingItem({ doc }: { doc: HealthDocument }) {
+  const t = ko.demo.timeline;
+  const manual = doc.status !== "needs_review";
+  const href = `/documents/${encodeURIComponent(doc.id)}/${manual ? "manual" : "review"}`;
+  return (
+    <Link href={href} className="block rounded-lg border border-dashed p-4 hover:bg-muted" data-testid="timeline-pending">
+      <span className="block font-semibold">
+        {t.pendingDoc}
+        <Badge>{t.unconfirmed}</Badge>
+      </span>
+      <span className="block">{[doc.institution_name, ko.demo.upload.types[doc.document_type]].filter(Boolean).join(" · ")}</span>
+      <span className="block text-muted-foreground">
+        {t.pendingStatus[doc.status] ?? ""} · {manual ? t.openManual : t.openReview}
+      </span>
+    </Link>
+  );
 }
 
 export function TimelineScreen({
   selected,
-  records,
-  dept,
+  groups,
+  filter = EMPTY_FILTER,
+  departments,
+  institutions,
+  total,
+  notice = null,
+  assign,
 }: {
   selected: AccessibleProfile;
-  records: HealthRecord[];
-  dept: string | null;
+  groups: TimelineGroup[];
+  filter?: TimelineFilter;
+  departments: DepartmentOption[];
+  institutions: string[];
+  /** 필터 전 항목 수(빈 화면 문구를 고르는 데 쓴다). */
+  total: number;
+  notice?: string | null;
+  /** 진료과 지정 동작. can_edit이 아니면 넘기지 않는다. */
+  assign?: AssignAction;
 }) {
-  const depts = [...new Set(records.map(deptOf))];
-  const shown = dept ? records.filter((r) => deptOf(r) === dept) : records;
-  const chip = (label: string, href: string, active: boolean) => (
-    <Button key={label} asChild size="sm" variant={active ? "default" : "outline"}>
-      <Link href={href} aria-current={active ? "true" : undefined}>
-        {label}
-      </Link>
-    </Button>
-  );
+  const t = ko.demo.timeline;
+  const back = `/timeline${timelineQuery(filter)}`;
+  // 지정은 사용 중인 코드만(사용 중지 코드는 필터에는 남고 지정 목록에서는 빠진다, DEP-6).
+  const assignable = departments.filter((o) => isAssignableDepartment(o.code));
   return (
     <>
-      <PageTitle title={`${ko.demo.timeline.title} · ${selected.profile.display_name}`} />
-      {depts.length > 0 && (
-        <nav aria-label="진료과" className="flex flex-wrap gap-2">
-          {chip(ko.demo.timeline.all, "/timeline", dept === null)}
-          {depts.map((d) => chip(d, `/timeline?dept=${encodeURIComponent(d)}`, dept === d))}
-        </nav>
-      )}
-      {shown.length === 0 ? (
-        <Empty>{ko.demo.timeline.empty}</Empty>
+      <PageTitle title={`${t.title} · ${selected.profile.display_name}`} />
+      <Notice message={notice} />
+      <TimelineFilters filter={filter} departments={departments} institutions={institutions} />
+      <ViewOnlyHint canEdit={selected.can_edit} />
+      {groups.length === 0 ? (
+        <Empty>{total === 0 ? t.empty : t.emptyFiltered}</Empty>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {shown.map((r) => (
-            <li key={r.id}>
-              <Link href={`/timeline/${encodeURIComponent(r.id)}`} className="block rounded-lg border p-4 hover:bg-muted">
-                <span className="block text-muted-foreground">{r.occurred_on}</span>
-                <span className="block font-semibold">{r.title}</span>
-                <span className="block">{r.institution_name}</span>
-              </Link>
+        <ol className="flex flex-col gap-4" data-testid="timeline">
+          {groups.map((g) => (
+            <li key={g.date ?? "unknown"} className="flex flex-col gap-2">
+              <h2 className="font-semibold text-muted-foreground">{g.date ?? t.unknownDate}</h2>
+              <ul className="flex flex-col gap-2">
+                {g.entries.map((e) =>
+                  e.kind === "pending" ? (
+                    <li key={`d-${e.document.id}`}>
+                      <PendingItem doc={e.document} />
+                    </li>
+                  ) : (
+                    <li key={e.record.id} className="rounded-lg border p-4" data-testid="timeline-record" data-record-id={e.record.id}>
+                      <Link href={`/timeline/${encodeURIComponent(e.record.id)}`} className="block hover:underline">
+                        <span className="block font-semibold">
+                          {e.record.title || (t.recordTypes[e.record.record_type] ?? "")}
+                          {!e.record.user_confirmed && <Badge>{t.unconfirmed}</Badge>}
+                        </span>
+                        <span className="block">
+                          {e.record.institution_name} · {deptOf(e.record)}
+                        </span>
+                      </Link>
+                      {!e.record.user_confirmed && <p className="text-sm text-muted-foreground">{t.unconfirmedRecordHint}</p>}
+                      {!e.record.department_code && assign && selected.can_edit && (
+                        <AssignDepartment record={e.record} options={assignable} action={assign} back={back} />
+                      )}
+                    </li>
+                  ),
+                )}
+              </ul>
             </li>
           ))}
         </ol>
@@ -64,7 +208,7 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
       </>
     );
   }
-  const { record, document, medications } = detail;
+  const { record, document, medications, pages } = detail;
   const rows: [string, string][] = [
     [ko.demo.record.date, record.occurred_on],
     [ko.demo.record.institution, record.institution_name],
@@ -73,6 +217,11 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
   return (
     <>
       <PageTitle title={record.title} back="/timeline" />
+      {!record.user_confirmed && (
+        <p className="rounded-lg bg-warning p-3 text-warning-foreground">
+          {ko.demo.timeline.unconfirmed} · {ko.demo.timeline.unconfirmedRecordHint}
+        </p>
+      )}
       <Card>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           {rows.map(([k, v]) => (
@@ -84,6 +233,9 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
         </dl>
         {document && <p className="mt-2 text-primary">[{ko.demo.record.sourceLabel(document.issued_at ?? "", document.institution_name ?? "")}]</p>}
       </Card>
+      <Section id="record-original" title={ko.demo.record.original}>
+        <OriginalPageLinks pages={pages} />
+      </Section>
       <Section id="record-meds" title={ko.demo.record.meds}>
         {medications.length === 0 ? (
           <Empty>{ko.demo.meds.empty}</Empty>
@@ -100,7 +252,6 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
         )}
       </Section>
       <div className="flex flex-col gap-2">
-        <SoonButton label={ko.demo.record.original} />
         <SoonButton label={ko.demo.record.reportPrivacy} />
         <SoonButton label={ko.demo.record.reportValue} />
       </div>

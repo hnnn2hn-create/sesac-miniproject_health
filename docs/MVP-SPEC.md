@@ -304,7 +304,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S1-5 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 데스크톱 Chrome·Android Chrome·iOS 홈 화면 PWA 각 5/5, 1분 이내(앱 켠 채 수신, 사용자 결정으로 통과. 백그라운드·실기기 410은 S4-5). Vercel 배포 + 숨은 화면 /dev/push(시험 비밀번호), 10초 뒤부터 10초 간격 5회(Vercel 60초 제한 안), 지연은 서비스 워커가 Cache에 기록. 새 패키지 web-push 4.0.0·@types/web-push(dev). 검증 기록 docs/verification/S1-5.md |
 | S2-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(실제 호출 1회·원가 측정은 사용자 키 준비 뒤 `npm run verify:s21`로 기록). 벤더 Anthropic·모델 claude-sonnet-5-5(최종 확정은 S2-4 평가). 새 패키지 @anthropic-ai/sdk 1.21.0. 키 없으면 시연은 가짜 추출, 실제는 작업 실패 후 수동 입력. 서버 쪽 대체 모델(fallbacks) 안 켬(NFR-17). 코드 검토 1회 반영. 검증 기록 docs/verification/S2-1.md |
 | S2-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. records·medications 표·RLS·TR-5(medications)와 confirm_document(계획 적용·소속 재검사·감사). 매핑(8.6)·M-07·병합(8.7)은 순수 함수로 서버가 재계산. 진료과 기준표는 검토 전 초안(Q-26). 원본 보기는 오버레이+pinch-zoom(라이브러리 없음). 새 패키지 없음. 유형 바꾸기(AC-F01-21)·진단서 수술명은 이월. 검증 기록 docs/verification/S2-2.md |
-| S2-3 | S | | | | |
+| S2-3 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). /timeline 진료과 2단계·미분류·기관·기간 필터(GET 매개변수, 순수 함수), 미확인 배지(미확인 기록·확인 대기 서류), 미분류 진료과 지정 set_record_department(감사), 원본은 S2-2 오버레이 공통 부품+30초 URL 경로. AC-F03-4 로컬 PGlite·RLS·렌더링 p95 84~124ms(실측은 클라우드 증분). 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S2-3.md |
 | S2-4 | S | | | | |
 | S3-0 | S | | | | |
 | S3-1 | M | | | | |

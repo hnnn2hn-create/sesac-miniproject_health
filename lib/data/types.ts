@@ -290,6 +290,14 @@ export type RecordDetail = {
   record: HealthRecord;
   document: HealthDocument | null;
   medications: Medication[];
+  /** 출처 서류의 볼 수 있는 페이지(숨김 아님·가림 확인 끝). 원본 이동(F-03-R2)은 페이지 id로 30초 URL을 받는다. */
+  pages: { id: string; page_no: number }[];
+};
+
+/** 타임라인(SCR-06, F-03) 재료: 기록 전부(미확인 포함, 최근 먼저)와 확인 대기 서류. */
+export type TimelineData = {
+  records: HealthRecord[];
+  pending: HealthDocument[];
 };
 
 export type MedicationDetail = {
