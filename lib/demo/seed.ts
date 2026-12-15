@@ -84,7 +84,7 @@ export const seedSchema = z
         body_part: name,
         severity: z.number().int().min(0, "강도는 0~10").max(10, "강도는 0~10"),
         started_on: dateInput,
-        note: z.string().max(500),
+        note: z.string().max(1000),
         include_in_card: z.boolean(),
       }),
     ),
@@ -307,6 +307,8 @@ function toStore(seed: SeedInput, today: string): DemoStore {
       course_start: start,
       expected_end_date: end,
       status: end < today ? "ended" : "active",
+      // 확인일 = 처방일(서류를 그날 확인했다고 본다, F-04-R1 ③ 30일 판정 기준).
+      status_confirmed_at: kstTimestamp(start, "09:00"),
     });
     const last = end < horizon ? end : horizon;
     for (const time of [...m.times].sort()) {

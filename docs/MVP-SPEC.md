@@ -194,6 +194,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 결정적 집계(5블록 카드, 블록별 표시 상한), 카드 기준 시각, 미확인 기록 제외, 자가 보고·증상 메모 화면과 카드 포함 토글. 방문 진료과 초점·변경 표시·재발급은 만들지 않는다(Stage 1)
 - 완료 기준: 결정성 해시 테스트, 위 AC 통과
 - 규모: M
+- 이월: AC-F04-3·4·5·13(공유 링크 차단·PIN 잠금·응답 헤더·오답 기록)은 S3-2 산출물(`share_links`·`resolve_share_link`·`/s/[token]`)이 있어야 해서 S3-2로. AC-F04-8 서버 거부, AC-F04-9 PDF·PUB-01, AC-F04-17 PDF 페이지 수도 S3-2(이번에는 카드 화면·집계 부분만). AC-F04-7 실제 측정은 클라우드 연결 증분. 증상 메모·자가 보고 내용 고치기·지우기 화면, 시작일 미래 날짜 DB 검사는 MVP 이후
 
 #### S3-2 공유 링크·PDF
 - 읽을 PRD: F-04-R6·R7·R7b·R9(경고 문구)·R10·R14, 8.4 `create_share_link`·`resolve_share_link`·`revoke_share_link`·`unlock_share_link`, 8.9 TR-3, AC-F04-2·12·14·15·18(앞부분)·19(앞부분)·20
@@ -320,7 +321,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S2-3 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). /timeline 진료과 2단계·미분류·기관·기간 필터(GET 매개변수, 순수 함수), 미확인 배지(미확인 기록·확인 대기 서류), 미분류 진료과 지정 set_record_department(감사), 원본은 S2-2 오버레이 공통 부품+30초 URL 경로. AC-F03-4 로컬 PGlite·RLS·렌더링 p95 84~124ms(실측은 클라우드 증분). 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S2-3.md |
 | S2-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(가짜 추출기로 1차 실행). 사용자 결정(2026-12-15)으로 비용 발생 단계 모두 제외: 실제 모델 평가·S2-1 실제 호출 안 함, `--provider anthropic`은 `--confirm-paid` 없이는 거부. `npm run eval:gen`(시드 20261215, 60장 test 40·train 20)·`npm run eval`. 식약처 원본은 직접 주소 미확인 → 손수 만든 예시 30줄. 새 패키지 없음. 검증 기록 docs/verification/S2-4.md |
 | S3-0 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). S-06 통과: react-pdf `renderToBuffer` + Pretendard 1.3.9 정적 TTF(OFL 1.1, 보통·굵게, `assets/fonts/pretendard`)로 한글 음절 11,172자 글리프·PDF 임베드·글자 추출·pdf.js 래스터화 확인, 인쇄용 HTML 대안 안 씀. `npm run spike:pdf`(`.data/pdf-spike`). 새 패키지 @react-pdf/renderer 4.9.2. Vercel 폰트 포함·줄바꿈은 S3-2로 이월. 검증 기록 docs/verification/S3-0.md |
-| S3-1 | M | | | | |
+| S3-1 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). self_reports·symptoms 표·RLS·TR-5, 카드 집계는 DB `private.card_blocks`(S3-2 스냅샷용)와 앱 `lib/card/aggregate.ts` 두 곳 + 대조 테스트(as_of 5시점 해시 일치). 카드 스키마 1.0.0, 블록 a·확인 필요 약·b~e, 상한 B·C·D 10·E 5. 증상 메모 부위 목록+자유 입력·1,000자·토글, 자가 보고 입력·토글. AC-F04-3·4·5·13은 공유 링크가 필요해 S3-2로. AC-F04-7 시연 30회 중앙값 4ms. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S3-1.md |
 | S3-2 | M | | | | |
 | S3-3 | S | | | | |
 | S4-1 | L | | | | |

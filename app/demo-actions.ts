@@ -77,7 +77,7 @@ export async function addSymptomAction(formData: FormData): Promise<void> {
       body_part: String(formData.get("body_part") ?? "").trim().slice(0, 40),
       severity: Number(formData.get("severity")),
       started_on: /^\d{4}-\d{2}-\d{2}$/.test(startedOn) ? startedOn : kstDate(new Date()),
-      note: String(formData.get("note") ?? "").slice(0, 500),
+      note: String(formData.get("note") ?? "").slice(0, 1000),
       include_in_card: formData.get("include_in_card") === "on",
     });
   } catch (e) {
@@ -85,6 +85,51 @@ export async function addSymptomAction(formData: FormData): Promise<void> {
   }
   revalidatePath("/", "layout");
   redirect(withNotice("/symptoms", notice));
+}
+
+/** 증상 메모 카드 포함 켜고 끄기(F-02-R2). 권한은 저장소가 다시 검사한다. */
+export async function toggleSymptomCardAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  const include = formData.get("include") === "1";
+  let notice: NoticeCode = include ? "card_included" : "card_excluded";
+  try {
+    await ctx.repo.setSymptomInCard(String(formData.get("id") ?? ""), include);
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice("/symptoms", notice));
+}
+
+/** 알레르기·과거력 자가 보고 저장(F-04 D블록). */
+export async function addSelfReportAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  let notice: NoticeCode = "self_report_saved";
+  try {
+    const category = String(formData.get("category") ?? "");
+    await ctx.repo.addSelfReport(ctx.selected.profile.id, {
+      category: category as "allergy",
+      content: String(formData.get("content") ?? "").slice(0, 500),
+      include_in_card: formData.get("include_in_card") === "on",
+    });
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice("/self-reports", notice));
+}
+
+export async function toggleSelfReportCardAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  const include = formData.get("include") === "1";
+  let notice: NoticeCode = include ? "card_included" : "card_excluded";
+  try {
+    await ctx.repo.setSelfReportInCard(String(formData.get("id") ?? ""), include);
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice("/self-reports", notice));
 }
 
 /** 미분류 기록의 진료과 지정(DEP-5, F-03). 권한·기준표 코드·미분류 여부는 저장소(DB: set_record_department)가 다시 검사한다. */

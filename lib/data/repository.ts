@@ -1,5 +1,6 @@
 // 저장소 인터페이스. 화면은 이 인터페이스로만 데이터를 읽고 쓴다(PRD 12장 "화면 먼저 개발과 시연 모드").
 // 0a는 메모리 구현(lib/data/memory.ts), 이후 같은 인터페이스의 Supabase 구현으로 바꾼다.
+import type { PreVisitCard } from "@/lib/card/aggregate";
 import type { FieldRow } from "@/lib/extraction/validate";
 import type { ConfirmationPlan } from "@/lib/records/confirm";
 import type {
@@ -13,6 +14,7 @@ import type {
   MedicationDetail,
   MedicationLog,
   NewDocumentPage,
+  NewSelfReport,
   NewSymptom,
   ProfileMember,
   ReviewData,
@@ -84,6 +86,17 @@ export interface Repository {
   cancelDoseLog(logId: string): Promise<MedicationLog>;
   /** can_edit 필요. */
   addSymptom(profileId: string, input: NewSymptom): Promise<Symptom>;
+  /** 증상 메모의 "요약 카드에 포함" 바꾸기(F-02-R2). can_edit 필요. */
+  setSymptomInCard(symptomId: string, include: boolean): Promise<Symptom>;
+  /** 알레르기·과거력 자가 보고 적기(reported_by = 현재 사용자). can_edit 필요(TR-5 동의 검사는 DB에서). */
+  addSelfReport(profileId: string, input: NewSelfReport): Promise<SelfReport>;
+  /** 자가 보고의 카드 포함 바꾸기. can_edit 필요. */
+  setSelfReportInCard(selfReportId: string, include: boolean): Promise<SelfReport>;
+  /**
+   * 진료 전 요약 카드(build_card, F-04). 기준 시각 asOf(F-04-R1a)로 결정적 집계(lib/card/aggregate.ts)를 한다.
+   * can_view면 볼 수 있다(F-04-R11 보기 전용도 미리보기). 볼 수 없으면 not_found.
+   */
+  getCard(profileId: string, asOf: Date): Promise<PreVisitCard>;
 
   // ── 업로드(F-01-R13 순서: 서류 행 → 페이지 이미지·좌표 → enqueueMaskCheck) ──
   /** documents insert(status = uploaded). can_edit 필요(TR-5 동의 검사는 DB에서). */

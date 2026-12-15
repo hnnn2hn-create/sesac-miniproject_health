@@ -1,5 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] SCR-12 증상 메모: 저장은 실제로 된다(메모리 저장소).
-import { addSymptomAction, switchProfileAction } from "@/app/demo-actions";
+import { addSymptomAction, switchProfileAction, toggleSymptomCardAction } from "@/app/demo-actions";
 import { AppShell } from "@/components/demo/app-shell";
 import { SymptomsScreen } from "@/components/demo/screens/notes";
 import { MissingStore } from "@/components/demo/ui";
@@ -22,6 +22,7 @@ export default async function SymptomsPage({ searchParams }: Props) {
         today={kstDate(new Date())}
         notice={noticeMessage(typeof notice === "string" ? notice : undefined)}
         addSymptom={addSymptomAction}
+        toggleInCard={toggleSymptomCardAction}
       />
     </AppShell>
   );

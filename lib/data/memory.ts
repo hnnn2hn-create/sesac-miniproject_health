@@ -1,4 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
+import { buildCard, kstIso } from "@/lib/card/aggregate";
 import { isAssignableDepartment } from "@/lib/records/timeline";
 import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
@@ -10,10 +11,14 @@ import type {
   HealthDocument,
   MedicationLog,
   NewDocumentPage,
+  NewSelfReport,
   NewSymptom,
   ProfileMember,
+  SelfReport,
   Symptom,
 } from "./types";
+
+const SELF_REPORT_CATEGORIES = new Set(["allergy", "past_history", "surgery_history", "other"]);
 
 export { documentObjectPath };
 
@@ -283,10 +288,62 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (!Number.isInteger(input.severity) || input.severity < 0 || input.severity > 10) {
         throw new DataAccessError("invalid", "강도는 0~10입니다.");
       }
+      if (input.note.length > 1000) throw new DataAccessError("invalid", "메모는 1,000자 이하입니다.");
       const symptom: Symptom = { id: `sym-${store.symptoms.length + 1}-${now().getTime()}`, profile_id: profileId, ...input };
       store.symptoms.push(symptom);
       changed();
       return symptom;
+    },
+
+    async setSymptomInCard(symptomId, include) {
+      const symptom = store.symptoms.find((s) => s.id === symptomId);
+      if (!symptom || !access(symptom.profile_id)) throw new DataAccessError("not_found", "메모를 찾을 수 없습니다.");
+      editable(symptom.profile_id);
+      symptom.include_in_card = include;
+      changed();
+      return symptom;
+    },
+
+    async addSelfReport(profileId, input: NewSelfReport) {
+      editable(profileId);
+      const content = input.content.trim();
+      if (!content || content.length > 500) throw new DataAccessError("invalid", "내용은 1~500자입니다.");
+      if (!SELF_REPORT_CATEGORIES.has(input.category)) throw new DataAccessError("invalid", "알 수 없는 분류입니다.");
+      const reports = (store.self_reports ??= []);
+      const report: SelfReport = {
+        id: `sr-${reports.length + 1}-${now().getTime()}`,
+        profile_id: profileId,
+        category: input.category,
+        content,
+        reported_by: actor,
+        reported_at: kstIso(now()),
+        include_in_card: input.include_in_card,
+      };
+      reports.push(report);
+      changed();
+      return report;
+    },
+
+    async setSelfReportInCard(selfReportId, include) {
+      const report = (store.self_reports ?? []).find((r) => r.id === selfReportId);
+      if (!report || !access(report.profile_id)) throw new DataAccessError("not_found", "자가 보고를 찾을 수 없습니다.");
+      editable(report.profile_id);
+      report.include_in_card = include;
+      changed();
+      return report;
+    },
+
+    async getCard(profileId, asOf) {
+      viewable(profileId);
+      return buildCard(
+        {
+          records: store.records.filter((r) => r.profile_id === profileId),
+          medications: store.medications.filter((m) => m.profile_id === profileId),
+          selfReports: (store.self_reports ?? []).filter((r) => r.profile_id === profileId),
+          symptoms: store.symptoms.filter((s) => s.profile_id === profileId),
+        },
+        asOf,
+      );
     },
     async createUploadDocument(profileId, documentType) {
       editable(profileId);
@@ -524,6 +581,7 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
           Object.assign(m, op.set);
           // 사용자가 그만둔 약은 병합으로 되살리지 않는다
           if (stopped) m.status = "stopped_by_user";
+          m.status_confirmed_at = now().toISOString();
           if (!m.source_record_ids.includes(recordId)) m.source_record_ids.push(recordId);
           audit(op.decision === "auto" ? "medication_merged" : `medication_merged_${op.decision}`, `medication:${m.id}`);
         } else {
@@ -545,6 +603,7 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
             course_start: l.course_start,
             expected_end_date: l.expected_end_date,
             status: l.status,
+            status_confirmed_at: now().toISOString(),
           });
           if (op.separate_from) audit("medication_kept_separate", `medication:${id}`);
         }

@@ -150,15 +150,8 @@ describe("UI-2 화면별 렌더링", () => {
 
   it("SCR-08 요약 카드: 5블록, 출처 라벨, PRD 6.3 고정 문구, 카드에 넣은 것만", async () => {
     const ctx = await setup();
-    const [medications, records, selfReports, symptoms] = await Promise.all([
-      ctx.repo.listMedications("p-youngsoo"),
-      ctx.repo.listRecords("p-youngsoo"),
-      ctx.repo.listSelfReports("p-youngsoo"),
-      ctx.repo.listSymptoms("p-youngsoo"),
-    ]);
-    const out = html(
-      <SummaryCardScreen selected={ctx.selected} today={TODAY} medications={medications} records={records} selfReports={selfReports} symptoms={symptoms} />,
-    );
+    const card = await ctx.repo.getCard("p-youngsoo", new Date("2026-12-11T03:00:00Z"));
+    const out = html(<SummaryCardScreen selected={ctx.selected} today={TODAY} card={card} />);
     for (const b of [ko.demo.card.blockA, ko.demo.card.blockB, ko.demo.card.blockC, ko.demo.card.blockD, ko.demo.card.blockE]) expect(out).toContain(b);
     expect(out).toContain("앱에 등록된 약만 표시됩니다. 처방전 없이 드시는 약은 따로 확인하세요");
     expect(out).toContain("이 카드는 사용자가 확인한 서류 내용과 자가 보고를 정리한 것으로, 의학적 판단을 제공하지 않습니다");

@@ -1,9 +1,10 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-06 타임라인, SCR-07 기록 상세, SCR-08 요약 카드(WF-3), SCR-09 공유 관리(WF-4).
+// [MVP 전용 — 0b B-0에서 삭제] SCR-06 타임라인, SCR-07 기록 상세, SCR-08 요약 카드(WF-3, S3-1 결정적 집계), SCR-09 공유 관리(WF-4).
 import Link from "next/link";
 import { OriginalPageLinks } from "@/components/demo/page-overlay";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
-import type { AccessibleProfile, HealthDocument, HealthRecord, Medication, RecordDetail, SelfReport, Symptom } from "@/lib/data/types";
+import type { CardMedication, CardRecord, PreVisitCard } from "@/lib/card/aggregate";
+import type { AccessibleProfile, HealthDocument, HealthRecord, RecordDetail } from "@/lib/data/types";
 import { DEPARTMENT_TABLE_STATUS } from "@/lib/records/departments";
 import {
   type DepartmentOption,
@@ -264,103 +265,152 @@ function ageOn(birth: string, today: string): number {
   return today.slice(5) < birth.slice(5) ? years - 1 : years;
 }
 
+/** 출처 라벨(F-04-R3): 서류 근거(발행일·기관) 또는 환자 자가 보고(입력일). 서류 근거는 앱 안 출처 기록으로 잇는다. */
+function SourceLabel({ m }: { m: CardMedication }) {
+  if (m.source_kind === "self_report") {
+    return <p className="text-accent-foreground">[{ko.demo.card.selfReportLabel(m.source_date)}]</p>;
+  }
+  const label = `[${ko.demo.card.docLabel(m.source_date, m.source_institution)}]`;
+  return m.source_record_id ? (
+    <Link href={`/timeline/${encodeURIComponent(m.source_record_id)}`} className="text-primary underline" aria-label={`${label} ${ko.demo.card.openSource}`}>
+      {label}
+    </Link>
+  ) : (
+    <p className="text-primary">{label}</p>
+  );
+}
+
+function medLine(m: CardMedication): string {
+  const dose = m.is_prn ? ko.demo.card.prn : ko.demo.schedule.dose(m.dose_per_time, m.dose_unit, m.times_per_day);
+  return `· ${m.drug_name} ${dose}`;
+}
+
+function More({ n, href }: { n: number; href: string }) {
+  if (n <= 0) return null;
+  return (
+    <Link href={href} className="text-primary underline" data-testid="card-more">
+      {ko.demo.card.more(n)}
+    </Link>
+  );
+}
+
+function RecordItems({ block, empty }: { block: { items: CardRecord[]; more: number }; empty: string }) {
+  if (block.items.length === 0) return <p>{empty}</p>;
+  return (
+    <>
+      <ul className="flex flex-col gap-1">
+        {block.items.map((r) => (
+          <li key={r.record_id} data-testid="card-record">
+            <Link href={`/timeline/${encodeURIComponent(r.record_id)}`} className="hover:underline">
+              · {r.occurred_on} {r.institution ?? ""} {r.title || (ko.demo.timeline.recordTypes[r.record_type] ?? "")}
+            </Link>{" "}
+            <span className="text-primary">[{ko.demo.card.docLabel(r.occurred_on, r.institution)}]</span>
+          </li>
+        ))}
+      </ul>
+      <More n={block.more} href="/timeline" />
+    </>
+  );
+}
+
 type CardProps = {
   selected: AccessibleProfile;
   today: string;
-  medications: Medication[];
-  records: HealthRecord[];
-  selfReports: SelfReport[];
-  symptoms: Symptom[];
+  /** 결정적 집계 결과(lib/card/aggregate.ts, F-04). */
+  card: PreVisitCard;
 };
 
 /**
- * 요약 카드 화면 뼈대. 확정 기록만 쓰고 AI 문장은 없다(F-04). 결정적 집계·PDF·공유는 S3-1·S3-2에서 채운다.
- * 블록 순서와 고정 문구 위치는 WF-3·PRD 6.3을 따른다.
+ * SCR-08 진료 전 요약 카드. 확정 기록·카드 포함 항목만, AI 문장·해석 없음(F-04).
+ * 블록 순서와 고정 문구 위치는 WF-3·PRD 6.3을 따른다. PDF·공유는 S3-2.
  */
-export function SummaryCardScreen({ selected, today, medications, records, selfReports, symptoms }: CardProps) {
+export function SummaryCardScreen({ selected, today, card }: CardProps) {
   const p = selected.profile;
-  const active = medications.filter((m) => m.status === "active");
-  const recordById = new Map(records.map((r) => [r.id, r]));
-  const reports = selfReports.filter((r) => r.include_in_card);
-  const notes = symptoms.filter((s) => s.include_in_card);
+  const { a, a_review, b, c, d, e } = card.blocks;
+  const t = ko.demo.card;
   return (
     <>
-      <PageTitle title={`${ko.demo.card.title} · ${p.display_name} · ${ko.demo.card.age(ageOn(p.birth_date, today))}`} back="/home" />
+      <PageTitle title={`${t.title} · ${p.display_name} · ${t.age(ageOn(p.birth_date, today))}`} back="/home" />
+      <p className="text-muted-foreground" data-testid="card-as-of">
+        {t.asOf(card.as_of)}
+      </p>
       <article className="flex flex-col gap-5 rounded-lg border-2 p-4">
-        <Section id="card-a" title={ko.demo.card.blockA}>
-          {active.length === 0 ? (
-            <p>{ko.demo.card.none}</p>
+        <Section id="card-a" title={t.blockA}>
+          {a.items.length === 0 ? (
+            <p>{t.none}</p>
           ) : (
             <ul className="flex flex-col gap-2">
-              {active.map((m) => {
-                const src = recordById.get(m.source_record_ids[0]);
-                return (
-                  <li key={m.id}>
-                    <p className="font-semibold">
-                      · {m.drug_name_raw} {m.dose_per_time}
-                      {m.dose_unit} 1일{m.times_per_day}회
-                    </p>
-                    {src && <p className="text-primary">[{ko.demo.card.docLabel(src.occurred_on.slice(5), src.institution_name)}]</p>}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <p className="rounded bg-muted p-2 text-muted-foreground">{ko.demo.card.registeredOnly}</p>
-        </Section>
-        <Section id="card-b" title={ko.demo.card.blockB}>
-          {records.length === 0 ? (
-            <p>{ko.demo.card.none}</p>
-          ) : (
-            <ul>
-              {records.slice(0, 10).map((r) => (
-                <li key={r.id}>
-                  · {r.occurred_on} {r.institution_name} {r.title}
+              {a.items.map((m) => (
+                <li key={m.medication_id} data-testid="card-med">
+                  <p className="font-semibold">{medLine(m)}</p>
+                  <SourceLabel m={m} />
                 </li>
               ))}
             </ul>
           )}
+          <p className="rounded bg-muted p-2 text-muted-foreground">{t.registeredOnly}</p>
         </Section>
-        <Section id="card-c" title={ko.demo.card.blockC}>
-          <p>{ko.demo.card.none}</p>
+        {a_review.items.length > 0 && (
+          <Section id="card-a-review" title={t.review}>
+            <ul className="flex flex-col gap-2">
+              {a_review.items.map((m) => (
+                <li key={m.medication_id} data-testid="card-review-med">
+                  <p>
+                    {medLine(m)} · {t.reviewReason[m.reason]}
+                    {m.ended_on ? ` (${t.endedOn(m.ended_on)})` : ""}
+                  </p>
+                  <SourceLabel m={m} />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+        <Section id="card-b" title={t.blockB}>
+          <RecordItems block={b} empty={t.none} />
         </Section>
-        <Section id="card-d" title={ko.demo.card.blockD}>
-          {reports.length === 0 ? (
-            <p>{ko.demo.card.none}</p>
+        <Section id="card-c" title={t.blockC}>
+          <RecordItems block={c} empty={t.none} />
+        </Section>
+        <Section id="card-d" title={t.blockD}>
+          {d.items.length === 0 ? (
+            <p>{t.none}</p>
           ) : (
             <ul>
-              {reports.map((r) => (
-                <li key={r.id}>
-                  · {r.content} <span className="text-accent-foreground">[{ko.demo.card.selfReportLabel(r.reported_at.slice(5, 10))}]</span>
+              {d.items.map((r) => (
+                <li key={r.self_report_id}>
+                  · {ko.demo.selfReports.categories[r.category]}: {r.content}{" "}
+                  <span className="text-accent-foreground">[{t.selfReportLabel(r.reported_on)}]</span>
                 </li>
               ))}
             </ul>
           )}
+          <More n={d.more} href="/self-reports" />
         </Section>
-        <Section id="card-e" title={ko.demo.card.blockE}>
-          {notes.length === 0 ? (
-            <p>{ko.demo.card.none}</p>
+        <Section id="card-e" title={t.blockE}>
+          {e.items.length === 0 ? (
+            <p>{t.none}</p>
           ) : (
             <ul>
-              {notes.map((s) => (
-                <li key={s.id}>
-                  · {s.body_part} {ko.demo.symptoms.severityValue(s.severity)} {s.note}{" "}
-                  <span className="text-accent-foreground">[{ko.demo.card.symptomLabel}]</span>
+              {e.items.map((s) => (
+                <li key={s.symptom_id}>
+                  · {s.body_part} {ko.demo.symptoms.severityValue(s.severity)} {s.started_on}~ {s.note}{" "}
+                  <span className="text-accent-foreground">[{t.symptomLabel}]</span>
                 </li>
               ))}
             </ul>
           )}
+          <More n={e.more} href="/symptoms" />
         </Section>
-        <p className="border-t pt-3 font-semibold">{ko.demo.card.disclaimer}</p>
+        <p className="border-t pt-3 font-semibold">{t.disclaimer}</p>
       </article>
       <div className="grid grid-cols-2 gap-3">
-        <SoonButton label={ko.demo.card.pdf} />
+        <SoonButton label={t.pdf} />
         {selected.can_edit ? (
           <Button asChild>
-            <Link href="/card/share">{ko.demo.card.share}</Link>
+            <Link href="/card/share">{t.share}</Link>
           </Button>
         ) : (
-          <Button disabled>{ko.demo.card.share}</Button>
+          <Button disabled>{t.share}</Button>
         )}
       </div>
     </>

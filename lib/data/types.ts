@@ -169,6 +169,10 @@ export type Medication = {
   /** 총 일수를 모르면 null. */
   expected_end_date: string | null;
   status: MedicationStatus;
+  /** 등록·재확인 시각(F-05-R7 30일 판정, F-04-R1 ③). S3-1에서 추가: 예전 시연 상태 파일에는 없을 수 있다(없으면 처방일로 본다). */
+  status_confirmed_at?: string;
+  /** 직접 등록 약(self_report, F-12 Stage 1)의 카드 포함. 서류 약은 보지 않는다. */
+  include_in_card?: boolean;
 };
 
 export type MedicationSchedule = {
@@ -307,3 +311,5 @@ export type MedicationDetail = {
 };
 
 export type NewSymptom = Pick<Symptom, "body_part" | "severity" | "started_on" | "note" | "include_in_card">;
+
+export type NewSelfReport = Pick<SelfReport, "category" | "content" | "include_in_card">;
