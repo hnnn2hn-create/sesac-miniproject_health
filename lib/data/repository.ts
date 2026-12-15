@@ -84,6 +84,14 @@ export interface Repository {
   checkDose(doseId: string): Promise<MedicationLog>;
   /** can_edit 필요. canceled_at만 설정한다(F-05-R3a). */
   cancelDoseLog(logId: string): Promise<MedicationLog>;
+  /**
+   * set_medication_schedule(F-05-R3): 일정 미리보기 확인·시각 바꾸기. can_edit 필요.
+   * isPrn이면 times는 비어 있어야 하고 dose를 만들지 않는다(F-05-R2). 체크 없는 미래 dose를 지우고 새 시각으로 다시 만든다.
+   * 종료 예정일이 오늘(KST)보다 앞이면 dose 없이 ended. 반환: 새로 만든 dose 수.
+   */
+  setMedicationSchedule(medicationId: string, times: string[], isPrn: boolean): Promise<number>;
+  /** PRN 약의 복용 수동 기록(dose 없음, 중복 제한 없음). can_edit 필요. */
+  logPrnDose(medicationId: string): Promise<MedicationLog>;
   /** can_edit 필요. */
   addSymptom(profileId: string, input: NewSymptom): Promise<Symptom>;
   /** 증상 메모의 "요약 카드에 포함" 바꾸기(F-02-R2). can_edit 필요. */

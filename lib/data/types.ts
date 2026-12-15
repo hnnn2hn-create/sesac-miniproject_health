@@ -185,7 +185,8 @@ export type MedicationSchedule = {
 export type MedicationDose = {
   id: string;
   medication_id: string;
-  schedule_id: string;
+  /** 시각을 바꾼 뒤 남은(체크된) dose는 null일 수 있다(S4-1). */
+  schedule_id: string | null;
   /** timestamptz(+09:00). */
   scheduled_at: string;
 };
@@ -194,7 +195,8 @@ export type MedicationLog = {
   id: string;
   profile_id: string;
   medication_id: string;
-  dose_id: string;
+  /** null = 필요할 때 먹는 약(PRN) 수동 기록(F-05-R2). */
+  dose_id: string | null;
   taken_at: string;
   checked_by: string;
   canceled_at: string | null;
@@ -308,6 +310,8 @@ export type MedicationDetail = {
   medication: Medication;
   schedules: MedicationSchedule[];
   can_edit: boolean;
+  /** PRN 수동 기록(취소 안 된 것, 최근 먼저 최대 5건). */
+  prn_logs: (MedicationLog & { checked_by_name: string })[];
 };
 
 export type NewSymptom = Pick<Symptom, "body_part" | "severity" | "started_on" | "note" | "include_in_card">;

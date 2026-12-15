@@ -1,5 +1,8 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
 import { buildCard, kstIso } from "@/lib/card/aggregate";
+import { kstDate } from "@/lib/date/kst";
+import { isPastCourse, planDoses } from "@/lib/meds/doses";
+import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import { isAssignableDepartment } from "@/lib/records/timeline";
 import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
@@ -191,7 +194,91 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
           .filter((s) => s.medication_id === medicationId)
           .sort((x, y) => x.time_of_day.localeCompare(y.time_of_day)),
         can_edit: a.can_edit,
+        prn_logs: store.medication_logs
+          .filter((l) => l.medication_id === medicationId && l.dose_id === null && l.canceled_at === null)
+          .sort((x, y) => y.taken_at.localeCompare(x.taken_at))
+          .slice(0, 5)
+          .map((l) => ({ ...l, checked_by_name: userName(l.checked_by) })),
       };
+    },
+
+    async setMedicationSchedule(medicationId, times, isPrn) {
+      const med = store.medications.find((m) => m.id === medicationId);
+      if (!med || !access(med.profile_id)) throw new DataAccessError("not_found", "약을 찾을 수 없습니다.");
+      editable(med.profile_id);
+      if (med.status !== "active") throw new DataAccessError("invalid", "복용 중인 약이 아닙니다.");
+      const normalized = isPrn ? [] : normalizeScheduleTimes(times);
+      if ((isPrn && times.length > 0) || normalized === null) throw new DataAccessError("invalid", "시각을 확인해 주세요.");
+      const at = now();
+      const audit = () =>
+        (store.audit_logs ??= []).push({
+          actor_user_id: actor,
+          profile_id: med.profile_id,
+          action: "medication_schedule_set",
+          target: `medication:${med.id}`,
+          created_at: at.toISOString(),
+        });
+      // set_medication_schedule과 같은 규칙(F-05-R3)
+      if (isPastCourse(med, kstDate(at))) {
+        med.status = "ended";
+        audit();
+        changed();
+        return 0;
+      }
+      const logged = new Set(store.medication_logs.map((l) => l.dose_id));
+      store.medication_doses = store.medication_doses.filter(
+        (d) => d.medication_id !== med.id || Date.parse(d.scheduled_at) < at.getTime() || logged.has(d.id),
+      );
+      const kept = store.medication_schedules.filter((s) => s.medication_id === med.id && normalized.includes(s.time_of_day));
+      const keptIds = new Set(kept.map((s) => s.id));
+      store.medication_schedules = store.medication_schedules.filter((s) => s.medication_id !== med.id || keptIds.has(s.id));
+      for (const d of store.medication_doses) {
+        if (d.medication_id === med.id && d.schedule_id !== null && !keptIds.has(d.schedule_id)) d.schedule_id = null;
+      }
+      med.is_prn = isPrn;
+      let created = 0;
+      if (!isPrn) {
+        const scheduleId = new Map(kept.map((s) => [s.time_of_day, s.id]));
+        for (const time of normalized) {
+          if (scheduleId.has(time)) continue;
+          const id = `sch-${med.id}-${time.replace(":", "")}`;
+          store.medication_schedules.push({ id, medication_id: med.id, time_of_day: time, activated_at: at.toISOString() });
+          scheduleId.set(time, id);
+        }
+        const existing = new Set(store.medication_doses.filter((d) => d.medication_id === med.id).map((d) => Date.parse(d.scheduled_at)));
+        for (const p of planDoses({ course_start: med.course_start, expected_end_date: med.expected_end_date, times: normalized }, at)) {
+          if (existing.has(Date.parse(p.scheduled_at))) continue;
+          store.medication_doses.push({
+            id: `dose-${med.id}-${p.date}-${p.time.replace(":", "")}`,
+            medication_id: med.id,
+            schedule_id: scheduleId.get(p.time)!,
+            scheduled_at: p.scheduled_at,
+          });
+          created += 1;
+        }
+      }
+      audit();
+      changed();
+      return created;
+    },
+
+    async logPrnDose(medicationId) {
+      const med = store.medications.find((m) => m.id === medicationId);
+      if (!med || !access(med.profile_id)) throw new DataAccessError("not_found", "약을 찾을 수 없습니다.");
+      editable(med.profile_id);
+      if (!med.is_prn) throw new DataAccessError("invalid", "정해진 시각에 먹는 약은 예정 시각에 체크합니다.");
+      const log: MedicationLog = {
+        id: `log-${store.medication_logs.length + 1}-${now().getTime()}`,
+        profile_id: med.profile_id,
+        medication_id: med.id,
+        dose_id: null,
+        taken_at: now().toISOString(),
+        checked_by: actor,
+        canceled_at: null,
+      };
+      store.medication_logs.push(log);
+      changed();
+      return log;
     },
 
     async listDosesOn(profileId, date) {

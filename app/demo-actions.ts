@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { DataAccessError } from "@/lib/data";
 import { kstDate } from "@/lib/date/kst";
 import { PROFILE_COOKIE, loadDemo, requireDemo } from "@/lib/demo/session";
+import { normalizeScheduleTimes, parseRegimen } from "@/lib/meds/regimen";
 import type { NoticeCode } from "@/lib/copy/ko";
 
 function backPath(formData: FormData, fallback: string): string {
@@ -130,6 +131,40 @@ export async function toggleSelfReportCardAction(formData: FormData): Promise<vo
   }
   revalidatePath("/", "layout");
   redirect(withNotice("/self-reports", notice));
+}
+
+/**
+ * 일정 미리보기 확인·시각 바꾸기(F-05-R1·R3). PRN 여부는 화면 값을 믿지 않고 서버가 M-06 파서로 다시 정한다(F-05-R2).
+ * 권한·시각 형식·종료 판정은 저장소(DB: set_medication_schedule)가 다시 검사한다.
+ */
+export async function setMedicationScheduleAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  const id = String(formData.get("medicationId") ?? "");
+  let notice: NoticeCode = "schedule_set";
+  try {
+    const { medication } = await ctx.repo.getMedication(id);
+    const isPrn = medication.is_prn || parseRegimen(medication).kind === "prn";
+    const times = isPrn ? [] : (normalizeScheduleTimes(formData.getAll("time")) ?? []);
+    await ctx.repo.setMedicationSchedule(id, times, isPrn);
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice(`/meds/${encodeURIComponent(id)}`, notice));
+}
+
+/** 필요할 때 먹는 약(PRN)의 복용 수동 기록(F-05-R2, AC-F05-14). */
+export async function logPrnDoseAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  const id = String(formData.get("medicationId") ?? "");
+  let notice: NoticeCode = "prn_logged";
+  try {
+    await ctx.repo.logPrnDose(id);
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice(`/meds/${encodeURIComponent(id)}`, notice));
 }
 
 /** 미분류 기록의 진료과 지정(DEP-5, F-03). 권한·기준표 코드·미분류 여부는 저장소(DB: set_record_department)가 다시 검사한다. */

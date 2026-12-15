@@ -6,6 +6,7 @@ import { MissingStore } from "@/components/demo/ui";
 import { noticeMessage } from "@/lib/copy/ko";
 import { kstDate } from "@/lib/date/kst";
 import { loadDemo } from "@/lib/demo/session";
+import { scheduleStage } from "@/lib/meds/doses";
 
 type Props = { searchParams: Promise<{ notice?: string | string[] }> };
 
@@ -16,6 +17,8 @@ export default async function MedsPage({ searchParams }: Props) {
   const today = kstDate(new Date());
   const id = ctx.selected.profile.id;
   const [doses, medications] = await Promise.all([ctx.repo.listDosesOn(id, today), ctx.repo.listMedications(id)]);
+  const details = await Promise.all(medications.map((m) => ctx.repo.getMedication(m.id)));
+  const stages = Object.fromEntries(details.map((d) => [d.medication.id, scheduleStage(d.medication, d.schedules.length, today)]));
   return (
     <AppShell {...ctx} active="meds" path="/meds" switchProfile={switchProfileAction}>
       <MedsScreen
@@ -26,6 +29,7 @@ export default async function MedsPage({ searchParams }: Props) {
         notice={noticeMessage(typeof notice === "string" ? notice : undefined)}
         checkDose={checkDoseAction}
         cancelDose={cancelDoseAction}
+        stages={stages}
       />
     </AppShell>
   );

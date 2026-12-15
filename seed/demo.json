@@ -116,6 +116,28 @@
       "total_days": 5,
       "instructions": "자기 전",
       "times": ["22:00"]
+    },
+    {
+      "key": "amoxicillin",
+      "document": "rx-jieun",
+      "drug_name": "아목시실린캡슐 500mg",
+      "dose_per_time": 1,
+      "dose_unit": "캡슐",
+      "times_per_day": 3,
+      "total_days": 5,
+      "instructions": "매 식후 30분",
+      "times": []
+    },
+    {
+      "key": "acetaminophen",
+      "document": "rx-jieun",
+      "drug_name": "아세트아미노펜정 500mg",
+      "dose_per_time": 1,
+      "dose_unit": "정",
+      "times_per_day": 1,
+      "total_days": 5,
+      "instructions": "통증 시 1정",
+      "times": []
     }
   ],
   "dose_checks": [

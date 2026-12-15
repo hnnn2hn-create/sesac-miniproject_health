@@ -159,7 +159,8 @@ export function buildStore(raw: unknown, today: string): SeedResult {
 
   seed.medications.forEach((m, i) => {
     if (!documents.has(m.document)) err(`medications[${i}].document`, `documents에 없는 서류 "${m.document}"`);
-    if (m.times.length !== m.times_per_day) {
+    // 빈 times = 일정 미리보기를 아직 확인하지 않은 약(S4-1 시연, AC-F05-2)
+    if (m.times.length !== 0 && m.times.length !== m.times_per_day) {
       err(`medications[${i}].times`, `시각 ${m.times.length}개가 1일 횟수 ${m.times_per_day}와 다름`);
     }
     if (new Set(m.times).size !== m.times.length) err(`medications[${i}].times`, "같은 시각이 중복됨");

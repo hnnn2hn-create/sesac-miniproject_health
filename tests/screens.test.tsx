@@ -15,6 +15,8 @@ import { createMemoryRepository } from "@/lib/data/memory";
 import { buildStore, type SeedInput } from "@/lib/demo/seed";
 import { fakeExtract } from "@/lib/extraction/fake";
 import { buildFieldRows } from "@/lib/extraction/validate";
+import { scheduleStage } from "@/lib/meds/doses";
+import { parseRegimen } from "@/lib/meds/regimen";
 import { buildTimeline, EMPTY_FILTER, type TimelineFilter } from "@/lib/records/timeline";
 
 const TODAY = "2026-12-11";
@@ -188,7 +190,17 @@ describe("UI-2 화면별 렌더링", () => {
     expect(isDisabled(attrsOf(out, "button", ko.demo.dose.check))).toBe(false);
 
     const detail = await ctx.repo.getMedication("med-metformin");
-    const sched = html(<MedScheduleScreen detail={detail} />);
+    const sched = html(
+      <MedScheduleScreen
+        detail={detail}
+        preview={parseRegimen(detail.medication)}
+        stage={scheduleStage(detail.medication, detail.schedules.length, TODAY)}
+        planned={[]}
+        notice={null}
+        setSchedule={noop}
+        logPrn={noop}
+      />,
+    );
     expect(sched).toContain("08:00");
     expect(sched).toContain("19:00");
   });

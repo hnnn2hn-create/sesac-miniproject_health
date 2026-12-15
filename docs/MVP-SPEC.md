@@ -216,6 +216,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 용법 파서(PRN 용법은 일정 없이 수동 기록만), 일정 미리보기·확인, `course_start` = 처방일과 dose 생성 시작 분리, medication_doses 생성, `extend_doses`·status 정리 예약 작업. medication_doses에는 사용자 쓰기 정책을 두지 않음(함수·예약 작업만)
 - 완료 기준: AC-F05-1~8·14 통과(KST 경계 테스트 포함)
 - 규모: L
+- 이월: medication_logs 표·RLS·열 권한은 AC-F05-3·4·7·14 때문에 S4-1에서 만듦. 재확인 답하기(예·아니오), 복용 그만두기, 범용 TR-7 트리거, 3초 폴링(AC-F05-7 "다른 계정 5초 안"), 시연 저장소 취소 규칙(본인·30분) → S4-2. 카드 A블록 "복용 중" 판정은 `lib/meds/doses.ts` `isTakingNow`를 쓴다 → S3-1. 병합으로 용법이 바뀐 약의 일정 자동 재계산은 없음(사용자가 시각 다시 저장). 실제 `cron.timezone` 확인·cron 실행 → 클라우드 연결 증분(S-01)
 
 #### S4-2 복약 체크·취소·동기화
 - 읽을 PRD: F-05 체크 관련 행, 8.9 TR-7, NFR-12, AC-F05-9~13, AC-F04-6·10
@@ -324,7 +325,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S3-1 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). self_reports·symptoms 표·RLS·TR-5, 카드 집계는 DB `private.card_blocks`(S3-2 스냅샷용)와 앱 `lib/card/aggregate.ts` 두 곳 + 대조 테스트(as_of 5시점 해시 일치). 카드 스키마 1.0.0, 블록 a·확인 필요 약·b~e, 상한 B·C·D 10·E 5. 증상 메모 부위 목록+자유 입력·1,000자·토글, 자가 보고 입력·토글. AC-F04-3·4·5·13은 공유 링크가 필요해 S3-2로. AC-F04-7 시연 30회 중앙값 4ms. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S3-1.md |
 | S3-2 | M | | | | |
 | S3-3 | S | | | | |
-| S4-1 | L | | | | |
+| S4-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 사용량 한도로 한 번 끊긴 뒤 이어서). M-06 용법 파서·dose 계획은 순수 함수(`lib/meds`), DB는 `set_medication_schedule`(PRN 여부는 서버가 파서로 재계산)·`extend_doses`·status unknown 정리(pg_cron `5 15 * * *` 2개, jobs 행 없음). 시각 바꾸기도 같은 함수(체크 없는 미래 dose만 다시 만듦). AC-F05-3·4·7·14 때문에 medication_logs 표·RLS·열 권한을 당겨 만듦(TR-7 트리거·폴링은 S4-2). 시드에 미리보기 전 약 2개(1일 3회·통증 시). 새 패키지 없음. 검증 기록 docs/verification/S4-1.md |
 | S4-2 | M | | | | |
 | S4-3 | — | | | | 결번: 최소 MVP 조정으로 F-12 Stage 1(2026-12-11) |
 | S4-4 | S | | | | v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S |
