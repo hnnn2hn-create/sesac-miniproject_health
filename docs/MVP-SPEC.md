@@ -140,7 +140,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 완료 기준: 3개 환경 각 5회 수신 여부와 지연을 `docs/verification/S1-5.md`에 기록. iOS 실패 시 Q-01 기본값(앱 내 상태만) 적용을 기록
 - 규모: S
 - 참고: PRD 9.2 S-04(서버 OCR 검출률)는 MVP에서 수행하지 않는다(v1.8). 템플릿 미리 선택은 S1-3, 서버 확인은 S1-4
-- 이월: 시험 코드(`lib/spike/`, `app/dev/push/`, `app/api/dev/push/`, `components/spike/`, `public/push-spike-sw.js`, `tests/push-spike.test.ts`, 환경 변수 `PUSH_SPIKE_SECRET`)는 S4-5에서 지운다. VAPID 키 2개는 S4-5가 그대로 이어 쓸 수 있다. 실기기 결과를 PRD 9장 웹 푸시 행·Q-01에 반영하는 일은 결과가 모이면 PRD 수정 묶음에 넣는다
+- 이월: 시험 코드(`lib/spike/`, `app/dev/push/`, `app/api/dev/push/`, `components/spike/`, `public/push-spike-sw.js`, `tests/push-spike.test.ts`, 환경 변수 `PUSH_SPIKE_SECRET`)는 S4-5에서 지운다. VAPID 키 2개는 S4-5가 그대로 이어 쓸 수 있다. S-07 결과(3개 환경 5/5 통과)를 PRD 9.2 S-07·Q-01에 반영하는 일은 다음 PRD 수정 묶음에 넣는다. S4-5에서 백그라운드(화면 끈 상태) 수신과 실기기 구독 해지 뒤 410을 다시 확인하고, 알림 권한이 차단됐을 때 허용 방법 안내를 둔다
 
 ### 2단계 — S1 처방전 정리
 
@@ -300,7 +300,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | UI-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 실제 동작은 체크·취소·증상 메모·프로필 전환(쿠키), 서류 흐름은 가짜 결과로 확인 화면까지(저장 안 함). 시드에 자가 보고 추가. 확인 중 프로필 표시 "김영수(딸)"→"김영수(가족)" 수정. 검증 기록 docs/verification/UI-2.md |
 | S1-3 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 저장은 내 컴퓨터 폴더(시연), 버킷·정책·함수는 마이그레이션+PGlite. S-03 PDF·회전 통과, HEIC 샘플 보류(인코더 없음). 헤드리스 Chrome(개발자 도구 프로토콜)으로 화면·AC-F01-18 확인. 새 패키지 heic-to·pdfjs-dist·sharp(dev). 검증 기록 docs/verification/S1-3.md |
 | S1-4 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 워커는 내 컴퓨터(시연: 보내기 응답 뒤 바로 실행), pg_net·pg_cron·Vault는 마이그레이션+PGlite 흉내로 확인하고 실제 S-01은 클라우드 연결 증분으로 이월. 픽셀 기준 평균 ≤ 24·표준편차 ≤ 12. sharp stats()가 extract를 반영하지 않아 픽셀 직접 계산. sharp를 dependencies로 옮김. 검증 기록 docs/verification/S1-4.md |
-| S1-5 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 시험 코드 완료, 실기기 3종 기록 대기. Vercel 배포 + 숨은 화면 /dev/push(시험 비밀번호), 10초 뒤부터 10초 간격 5회(Vercel 60초 제한 안), 지연은 서비스 워커가 Cache에 기록. 새 패키지 web-push 4.0.0·@types/web-push(dev). 검증 기록 docs/verification/S1-5.md |
+| S1-5 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. 데스크톱 Chrome·Android Chrome·iOS 홈 화면 PWA 각 5/5, 1분 이내(앱 켠 채 수신, 사용자 결정으로 통과. 백그라운드·실기기 410은 S4-5). Vercel 배포 + 숨은 화면 /dev/push(시험 비밀번호), 10초 뒤부터 10초 간격 5회(Vercel 60초 제한 안), 지연은 서비스 워커가 Cache에 기록. 새 패키지 web-push 4.0.0·@types/web-push(dev). 검증 기록 docs/verification/S1-5.md |
 | S2-1 | L | | | | |
 | S2-2 | M | | | | |
 | S2-3 | S | | | | |
