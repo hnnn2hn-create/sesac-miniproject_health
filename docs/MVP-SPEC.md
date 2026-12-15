@@ -187,6 +187,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: react-pdf 한글 폰트 등록 샘플
 - 완료 기준: 한글 글리프 실렌더링 확인. 실패 시 인쇄용 HTML 기본값으로 정하고 기록
 - 규모: S
+- 이월: Vercel 함수에 폰트 파일 포함 설정·Route Handler PDF 응답, 띄어쓰기 없는 긴 한글 줄바꿈(`registerHyphenationCallback`) → S3-2. PRD 9.2 S-06 결과·Q-03 상태 반영 → 다음 PRD 수정 묶음
 
 #### S3-1 요약 카드 집계와 증상 메모
 - 읽을 PRD: F-04 절(R1~R13, R15. R12 뒷부분·R16은 Stage 1), F-02 절, 6.3 A블록 문구, AC-F04-1·3~5·7~9·13·17, AC-F02-1~3, AC-F12-4 중 증상 메모·자가 보고
@@ -318,7 +319,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S2-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료. records·medications 표·RLS·TR-5(medications)와 confirm_document(계획 적용·소속 재검사·감사). 매핑(8.6)·M-07·병합(8.7)은 순수 함수로 서버가 재계산. 진료과 기준표는 검토 전 초안(Q-26). 원본 보기는 오버레이+pinch-zoom(라이브러리 없음). 새 패키지 없음. 유형 바꾸기(AC-F01-21)·진단서 수술명은 이월. 검증 기록 docs/verification/S2-2.md |
 | S2-3 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). /timeline 진료과 2단계·미분류·기관·기간 필터(GET 매개변수, 순수 함수), 미확인 배지(미확인 기록·확인 대기 서류), 미분류 진료과 지정 set_record_department(감사), 원본은 S2-2 오버레이 공통 부품+30초 URL 경로. AC-F03-4 로컬 PGlite·RLS·렌더링 p95 84~124ms(실측은 클라우드 증분). 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S2-3.md |
 | S2-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(가짜 추출기로 1차 실행). 사용자 결정(2026-12-15)으로 비용 발생 단계 모두 제외: 실제 모델 평가·S2-1 실제 호출 안 함, `--provider anthropic`은 `--confirm-paid` 없이는 거부. `npm run eval:gen`(시드 20261215, 60장 test 40·train 20)·`npm run eval`. 식약처 원본은 직접 주소 미확인 → 손수 만든 예시 30줄. 새 패키지 없음. 검증 기록 docs/verification/S2-4.md |
-| S3-0 | S | | | | |
+| S3-0 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). S-06 통과: react-pdf `renderToBuffer` + Pretendard 1.3.9 정적 TTF(OFL 1.1, 보통·굵게, `assets/fonts/pretendard`)로 한글 음절 11,172자 글리프·PDF 임베드·글자 추출·pdf.js 래스터화 확인, 인쇄용 HTML 대안 안 씀. `npm run spike:pdf`(`.data/pdf-spike`). 새 패키지 @react-pdf/renderer 4.9.2. Vercel 폰트 포함·줄바꿈은 S3-2로 이월. 검증 기록 docs/verification/S3-0.md |
 | S3-1 | M | | | | |
 | S3-2 | M | | | | |
 | S3-3 | S | | | | |

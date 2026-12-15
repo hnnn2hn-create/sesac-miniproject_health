@@ -24,10 +24,12 @@
     "verify:s04": "tsx scripts/verify-s04.ts",
     "verify:s21": "tsx scripts/verify-s21.ts",
     "eval:gen": "tsx scripts/eval-generate.ts",
-    "eval": "tsx scripts/eval-run.ts"
+    "eval": "tsx scripts/eval-run.ts",
+    "spike:pdf": "tsx scripts/pdf-spike.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.21.0",
+    "@react-pdf/renderer": "4.9.2",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "class-variance-authority": "0.7.1",
