@@ -209,6 +209,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 완료 기준: 게이트 판정 기록(합성 점추정 95%·실촬영 90%, 합성 300개·실촬영 100개 누락 0건). 미달 시 M-03 착수 여부(서버 OCR 도입이 먼저, 5.2)·직접 가리기 필수 확정을 보고
 - 규모: S
 - 이월(S2-4): 실제 모델 실행은 비용 때문에 사용자 결정으로 제외되어 있다. 사용자가 다시 정하기 전에는 정확도 게이트를 실제 모델 정확도로 판정할 수 없다(가림 누락 측정은 무료로 가능)
+- 이월: 실촬영 20장(D-11b)·식별자 영역 100개(D-12b)는 사용자 인쇄·촬영 뒤 `npm run eval`·`npm run eval:mask`·`npm run gate`로 판정. 실제 모델 정확도는 사용자 결정 뒤. 직접 가리기(영역 위치 확인) 필수화 화면 반영은 PRD 수정 묶음과 가림 화면 담당 증분에서. 무료 로컬 모델(Ollama) 정확도 측정은 권고만(벤더 결정 Q-07과 묶임)
 
 ### 4단계 — S3 가족 복약 더블체크
 
@@ -326,7 +327,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S3-0 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). S-06 통과: react-pdf `renderToBuffer` + Pretendard 1.3.9 정적 TTF(OFL 1.1, 보통·굵게, `assets/fonts/pretendard`)로 한글 음절 11,172자 글리프·PDF 임베드·글자 추출·pdf.js 래스터화 확인, 인쇄용 HTML 대안 안 씀. `npm run spike:pdf`(`.data/pdf-spike`). 새 패키지 @react-pdf/renderer 4.9.2. Vercel 폰트 포함·줄바꿈은 S3-2로 이월. 검증 기록 docs/verification/S3-0.md |
 | S3-1 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). self_reports·symptoms 표·RLS·TR-5, 카드 집계는 DB `private.card_blocks`(S3-2 스냅샷용)와 앱 `lib/card/aggregate.ts` 두 곳 + 대조 테스트(as_of 5시점 해시 일치). 카드 스키마 1.0.0, 블록 a·확인 필요 약·b~e, 상한 B·C·D 10·E 5. 증상 메모 부위 목록+자유 입력·1,000자·토글, 자가 보고 입력·토글. AC-F04-3·4·5·13은 공유 링크가 필요해 S3-2로. AC-F04-7 시연 30회 중앙값 4ms. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S3-1.md |
 | S3-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). share_links·RLS(select만, 비밀 열 권한 없음)·TR-3·create/resolve/revoke/unlock_share_link·purge_snapshot(pg_cron `15 15 * * *`, 만료·폐기 6일 뒤). 토큰은 SHA-256 해시만 저장, PIN은 소금+해시, 5회 잠금. `/s/[token]` GET은 버튼만·POST(서버 동작)에서 조회, proxy가 헤더 3종. 상태값에 `not_found` 추가, 스냅샷에 머리글용 이름·나이. PDF `/card/pdf`(AC-F04-17 1쪽), 한글 줄바꿈 콜백·Vercel 폰트 추적, S3-0 스파이크 파일 정리, 카드 A블록은 `isTakingNow`. 새 패키지 없음. 검증 기록 docs/verification/S3-2.md |
-| S3-3 | S | | | | |
+| S3-3 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 비용 없음). `npm run eval:mask` 합성 마스킹 표본 300개(60장 × EXIF 방향·배율·칸 안 위치 변형 5개, 정답 bbox는 픽셀 차이) 누락 0·워커 거부 0. `npm run gate` 기준별 PASS/FAIL/NOT_MEASURED, 가짜 추출기 정확도는 NOT_MEASURED. 판정: 합성 마스킹 PASS, 정확도 2개·실촬영 마스킹 NOT_MEASURED → 종합 NOT_MEASURED. 권고: M-03 미착수, D-12b 누락 0 확인 전까지 직접 가리기(영역 위치 확인) 필수. 실촬영 빈 구조 `eval/photo/masking/`. 새 패키지 없음. 검증 기록 docs/verification/S3-3.md |
 | S4-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 사용량 한도로 한 번 끊긴 뒤 이어서). M-06 용법 파서·dose 계획은 순수 함수(`lib/meds`), DB는 `set_medication_schedule`(PRN 여부는 서버가 파서로 재계산)·`extend_doses`·status unknown 정리(pg_cron `5 15 * * *` 2개, jobs 행 없음). 시각 바꾸기도 같은 함수(체크 없는 미래 dose만 다시 만듦). AC-F05-3·4·7·14 때문에 medication_logs 표·RLS·열 권한을 당겨 만듦(TR-7 트리거·폴링은 S4-2). 시드에 미리보기 전 약 2개(1일 3회·통증 시). 새 패키지 없음. 검증 기록 docs/verification/S4-1.md |
 | S4-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). 3초 폴링(router.refresh, 화면 보일 때만), 놓침은 조회 때 계산, 체크는 예정 2시간 전부터·active 약만, 취소는 본인 30분·canceled_at = now()(TR-7). 범용 TR-7 트리거 1개(invoker) 5개 표. answer_medication_recheck·stop_medication(미래 dose 정리, 감사). S4-1 검토 6건 반영(schedules 직접 쓰기 회수, 취소만 된 미래 dose 삭제, PRN은 확정 때 저장·불일치 거부, extend_doses 약별 예외+ops_alerts). 시연 두 계정은 /meds "지금 사용하는 사람"(쿠키, 로그인 아님), 실제 브라우저 2개 5회 최대 1.99초. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S4-2.md |
 | S4-3 | — | | | | 결번: 최소 MVP 조정으로 F-12 Stage 1(2026-12-11) |

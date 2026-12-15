@@ -24,7 +24,9 @@
     "verify:s04": "tsx scripts/verify-s04.ts",
     "verify:s21": "tsx scripts/verify-s21.ts",
     "eval:gen": "tsx scripts/eval-generate.ts",
-    "eval": "tsx scripts/eval-run.ts"
+    "eval": "tsx scripts/eval-run.ts",
+    "eval:mask": "tsx scripts/eval-masking.ts",
+    "gate": "tsx scripts/gate.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.21.0",

@@ -1,0 +1,18 @@
+{
+  "photos": [
+    {
+      "id": "mask-001",
+      "file": "mask-001.jpg",
+      "phone": "B",
+      "tags": ["기울기"],
+      "identifier_boxes": [
+        { "kind": "rrn", "x": 955, "y": 310, "w": 335, "h": 48 },
+        { "kind": "name", "x": 280, "y": 305, "w": 180, "h": 48 }
+      ],
+      "mask_regions": [
+        { "kind": "rrn", "x": 930, "y": 270, "w": 400, "h": 110 },
+        { "kind": "name", "x": 260, "y": 270, "w": 430, "h": 110 }
+      ]
+    }
+  ]
+}

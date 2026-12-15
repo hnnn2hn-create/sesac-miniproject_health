@@ -23,3 +23,5 @@
 | `mask_regions` | 앱에서 사용자가 칠하는 것처럼 정한 가림 영역(`kind`: rrn·name·manual) |
 
 `rrn_boxes`가 `mask_regions`에 다 덮이지 않으면 가림 누락 1건이다. 누락이 1건이라도 있으면 NFR-02 미달이다.
+
+실촬영 식별자 영역 100개(D-12b)는 이 파일의 `rrn_boxes`와 `masking/`(마스킹 측정만 하는 추가 사진)을 더해 `npm run eval:mask`가 센다. `masking/README.md` 참고.

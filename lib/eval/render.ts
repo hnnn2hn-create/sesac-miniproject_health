@@ -30,7 +30,11 @@ export function rrnTextBox(rrn: string): Box {
   };
 }
 
-export function formSvg(f: PrintedForm): string {
+/** 주민등록번호 글자 배치(마스킹 표본 D-12에서 칸 안 위치·크기를 흔들 때). 기본값은 평가셋 서식과 같다. */
+export type RrnLayout = { font: number; dx: number; baseline: number };
+export const DEFAULT_RRN_LAYOUT: RrnLayout = { font: RRN_FONT, dx: 20, baseline: 0.68 };
+
+export function formSvg(f: PrintedForm, layout: RrnLayout = DEFAULT_RRN_LAYOUT): string {
   const name = areaBox("name");
   const rrn = areaBox("rrn");
   const text = (x: number, y: number, s: string, size = 34, weight = "normal") =>
@@ -53,7 +57,7 @@ export function formSvg(f: PrintedForm): string {
   ${text(name.x + 20, name.y + name.h * 0.68, f.patient, 40)}
   ${text(0.505 * FORM_W, rrn.y + rrn.h * 0.65, "주민등록번호")}
   <rect x="${rrn.x}" y="${rrn.y}" width="${rrn.w}" height="${rrn.h}" fill="none" stroke="#999" stroke-width="2"/>
-  ${text(rrn.x + 20, rrn.y + rrn.h * 0.68, f.rrn, RRN_FONT)}
+  ${text(rrn.x + layout.dx, rrn.y + rrn.h * layout.baseline, f.rrn, layout.font)}
   ${text(0.07 * FORM_W, 0.24 * FORM_H, `의료기관 명칭  ${f.institution}`)}
   ${f.department ? text(0.55 * FORM_W, 0.24 * FORM_H, `진료과  ${f.department}`) : ""}
   ${text(0.07 * FORM_W, 0.275 * FORM_H, `교부 연월일  ${f.issued}`)}
