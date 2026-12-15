@@ -3,10 +3,14 @@
 // 서류에 인쇄된 진료과 문자열, 같은 날 visit 기록, 기관명만 입력으로 받는다.
 //
 // ⚠ 검토 전 초안(Q-26): 코드·별칭은 간호사·약사 검토 뒤 확정한다(DEP-2). 심평원 진료과목 코드(hira)는
-// 0~26만 대응표에 적고 치과·한방은 검토 때 채운다. 기준표를 바꾸면 DEPARTMENT_TABLE_VERSION을 올리고,
+// HL7 Korea KR Core CodeSystem hira-medical-department v1.0.2(KR Core IG 2.0.0, 2025-08-29 생성,
+// https://hl7korea.or.kr/fhir/krcore/CodeSystem-hira-medical-department.html, 2026-12-15 대조)와 맞췄다.
+// 치과 세부 과(50~61)는 DEN, 한방 세부 과(80~88)는 KM의 별칭으로 둔다(DEP-1의 2단계는 내과만).
+// 표의 집계·기타 코드(27·28·31·40~44·60·89·90)는 진료과가 아니라서 대응하지 않는다.
+// 기준표를 바꾸면 DEPARTMENT_TABLE_VERSION을 올리고,
 // 코드는 지우지 않고 active = false로 사용 중지만 한다(DEP-6, 기존 기록 보존).
 
-export const DEPARTMENT_TABLE_VERSION = "d09-draft-2026-12-15";
+export const DEPARTMENT_TABLE_VERSION = "d09-draft-2026-12-15.2";
 export const DEPARTMENT_TABLE_STATUS = "검토 전 초안(Q-26)";
 
 export type DepartmentCode = string;
@@ -16,7 +20,7 @@ export type Department = {
   name: string;
   /** 2단계(내과 세부 분과)면 상위 코드. */
   parent: DepartmentCode | null;
-  /** 심평원 진료과목 코드(대응표, 검토 전). */
+  /** 심평원 진료과목 코드(대응표). 한방은 세부 과마다 코드가 달라(80~88) 대표 코드를 두지 않는다. */
   hira: string | null;
   /** 서류에 인쇄될 수 있는 다른 이름(공식 이름 포함하지 않음). */
   aliases: string[];
@@ -62,14 +66,42 @@ export const DEPARTMENTS: readonly Department[] = [
   d("RO", "방사선종양학과", "17", ["치료방사선과"]),
   d("PATH", "병리과", "18"),
   d("LM", "진단검사의학과", "19", ["임상병리과"]),
+  d("TB", "결핵과", "20"),
   d("RM", "재활의학과", "21"),
   d("NM", "핵의학과", "22"),
   d("FM", "가정의학과", "23"),
   d("EM", "응급의학과", "24", ["응급실"]),
   d("OEM", "직업환경의학과", "25", ["산업의학과"]),
   d("PM", "예방의학과", "26"),
-  d("DEN", "치과", null),
-  d("KM", "한방", null, ["한의과"]),
+  d("DEN", "치과", "49", [
+    "치과의원",
+    "구강악안면외과",
+    "치과보철과",
+    "치과교정과",
+    "교정과",
+    "소아치과",
+    "치주과",
+    "치과보존과",
+    "보존과",
+    "구강내과",
+    "영상치의학과",
+    "구강병리과",
+    "예방치과",
+    "통합치의학과",
+  ]),
+  d("KM", "한방", null, [
+    "한의과",
+    "한의원",
+    "한방내과",
+    "한방부인과",
+    "한방소아과",
+    "한방안·이비인후·피부과",
+    "한방안이비인후피부과",
+    "한방신경정신과",
+    "침구과",
+    "한방재활의학과",
+    "사상체질과",
+  ]),
   d("ETC", "기타", null),
 ];
 

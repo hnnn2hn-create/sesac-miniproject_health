@@ -68,6 +68,33 @@ describe("진료과 기준표(D-09, DEP-1·2·5·6)", () => {
     expect(matchDepartment("")).toBeNull();
   });
 
+  it("D-09 심평원 진료과목 코드(KR Core v1.0.2) 00~26·49와 대응하고 별칭이 진료과끼리 겹치지 않는다", () => {
+    const hira = new Map(DEPARTMENTS.filter((d) => d.hira).map((d) => [d.hira, d.code]));
+    for (let i = 0; i <= 26; i++) expect(hira.has(String(i).padStart(2, "0"))).toBe(true);
+    expect(hira.get("20")).toBe("TB");
+    expect(hira.get("49")).toBe("DEN");
+    expect(hira.size).toBe(DEPARTMENTS.filter((d) => d.hira).length);
+    const seen = new Map<string, string>();
+    for (const d of DEPARTMENTS) {
+      for (const n of [d.name, ...d.aliases]) {
+        const key = n.replace(/[\s()]/g, "");
+        expect(seen.get(key) ?? d.code).toBe(d.code);
+        seen.set(key, d.code);
+      }
+    }
+  });
+
+  it("D-09 치과·한방 세부 과 이름은 치과·한방으로 매칭된다", () => {
+    expect(matchDepartment("결핵과")).toBe("TB");
+    expect(matchDepartment("치주과")).toBe("DEN");
+    expect(matchDepartment("구강악안면외과")).toBe("DEN");
+    expect(matchDepartment("한방내과")).toBe("KM");
+    expect(matchDepartment("침구과")).toBe("KM");
+    expect(departmentFromInstitution("가상한방내과의원")).toBe("KM");
+    expect(departmentFromInstitution("가상치과의원")).toBe("DEN");
+    expect(departmentFromInstitution("가상소아치과")).toBe("DEN");
+  });
+
   it("DEP-5 내과를 고르면 IM과 세부 분과 전부, 순환기내과는 자기만", () => {
     expect(departmentAndChildren("IM")).toHaveLength(10);
     expect(departmentAndChildren("IM-CARD")).toEqual(["IM-CARD"]);
