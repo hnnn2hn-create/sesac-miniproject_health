@@ -4,6 +4,7 @@
 // 실제 프로젝트 연결 확인(S-01)은 클라우드 연결 증분에서 한다.
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { BeginResult } from "./extract";
 import type { FailureCode } from "./mask-check";
 import type { ClaimedJob, MaskCheckContext, WorkerBackend, WorkerKind } from "./run";
 
@@ -84,10 +85,80 @@ export function createSupabaseWorkerBackend(client: SupabaseClient = adminClient
       if (error) fail("complete");
     },
 
-    async failJob(jobId, errorCode) {
-      const { data, error } = await client.rpc("fail_job", { p_job_id: jobId, p_error_code: errorCode });
+    async failJob(jobId, errorCode, final = false) {
+      const { data, error } = await client.rpc("fail_job", { p_job_id: jobId, p_error_code: errorCode, p_final: final });
       if (error) fail("fail");
       return (data as string | null) ?? null;
+    },
+
+    // ── 추출(S2-1). 상태 변경은 모두 DB 함수(20261216120000_s2_1_extraction.sql) ──
+
+    async beginExtraction(jobId, meta): Promise<BeginResult> {
+      const { data, error } = await client.rpc("begin_extraction", {
+        p_job_id: jobId,
+        p_provider: meta.provider,
+        p_model_id: meta.model_id,
+        p_prompt_version: meta.prompt_version,
+        p_schema_version: meta.schema_version,
+      });
+      if (error) fail("begin_extraction");
+      const row = (data ?? [])[0] as { outcome: string; extraction_id: string | null; document_type: string | null } | undefined;
+      if (!row) fail("begin_extraction");
+      if (row.outcome === "ok" && row.extraction_id) {
+        return { outcome: "ok", extraction_id: row.extraction_id, document_type: row.document_type };
+      }
+      return { outcome: row.outcome === "manual" ? "manual" : "skip", extraction_id: null, document_type: row.document_type };
+    },
+
+    async precheckExtraction(extractionId) {
+      const { data, error } = await client.rpc("precheck_extraction", { p_extraction_id: extractionId });
+      if (error) fail("precheck");
+      const row = (data ?? [])[0] as { ok: boolean; reason: string | null } | undefined;
+      return row ?? { ok: false, reason: "not_found" };
+    },
+
+    async extractionPages(extractionId) {
+      const { data, error } = await client.rpc("extraction_pages", { p_extraction_id: extractionId });
+      if (error) fail("extraction_pages");
+      return (data ?? []) as { page_no: number; storage_path: string }[];
+    },
+
+    async blockExtraction(extractionId, jobId, reason) {
+      const { error } = await client.rpc("block_extraction", { p_extraction_id: extractionId, p_job_id: jobId, p_reason: reason });
+      if (error) fail("block_extraction");
+    },
+
+    async finishExtraction(input) {
+      const { data, error } = await client.rpc("finish_extraction", {
+        p_extraction_id: input.extractionId,
+        p_job_id: input.jobId,
+        p_document_type: input.documentType,
+        p_issued_at: input.issuedAt,
+        p_institution: input.institution,
+        p_raw_json: input.raw,
+        p_validation_report: input.report,
+        p_fields: input.rows,
+        p_latency_ms: input.latencyMs,
+        p_input_tokens: input.usage.input_tokens,
+        p_output_tokens: input.usage.output_tokens,
+        p_cost_usd: input.costUsd,
+      });
+      if (error) fail("finish_extraction");
+      return (data as string | null) ?? null;
+    },
+
+    async rejectExtractionIdentifier(input) {
+      const { error } = await client.rpc("reject_extraction_identifier", {
+        p_extraction_id: input.extractionId,
+        p_job_id: input.jobId,
+        p_latency_ms: input.latencyMs,
+        p_input_tokens: input.usage.input_tokens,
+        p_output_tokens: input.usage.output_tokens,
+        p_cost_usd: input.costUsd,
+      });
+      if (error) fail("reject_identifier");
+      // 운영자 경보(R-06): 외부 알림 서비스 없이 서버 로그에 코드만 남긴다(값·번호 없음). DB에는 ops_alerts 1건.
+      console.warn("[ops_alert] identifier_detected");
     },
 
     async staleUploads() {

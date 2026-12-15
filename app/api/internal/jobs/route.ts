@@ -3,6 +3,7 @@
 import { getDemoStoreAccess } from "@/lib/data";
 import { isDemoMode } from "@/lib/demo/mode";
 import { createDemoWorkerBackend } from "@/lib/worker/demo-backend";
+import { workerExtractor } from "@/lib/worker/extractor";
 import { handleWorkerRequest } from "@/lib/worker/http";
 import { createSupabaseWorkerBackend } from "@/lib/worker/supabase-backend";
 
@@ -14,5 +15,6 @@ export async function POST(request: Request) {
   return handleWorkerRequest(request, {
     secret: process.env.WORKER_SECRET,
     backend: () => (isDemoMode() ? createDemoWorkerBackend(getDemoStoreAccess()) : createSupabaseWorkerBackend()),
+    options: { extractor: workerExtractor() },
   });
 }

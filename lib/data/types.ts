@@ -92,6 +92,42 @@ export type DemoJob = {
   created_at: string;
 };
 
+/** PRD 8.2 extractions(시연 저장소). 원가 계측 열 포함(NFR-18). */
+export type DemoExtraction = {
+  id: string;
+  document_id: string;
+  job_id: string | null;
+  status: "pending" | "done" | "failed";
+  provider: string;
+  model_id: string;
+  prompt_version: string;
+  schema_version: string;
+  raw_json: unknown;
+  validation_report: unknown;
+  error_code: string | null;
+  latency_ms: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  cost_usd: number | null;
+  created_at: string;
+};
+
+/** PRD 8.2 extraction_fields(시연 저장소). 값 열 이름은 DB와 같다. */
+export type DemoExtractionField = {
+  id: string;
+  extraction_id: string;
+  field_path: string;
+  value_json: unknown;
+  confirmed_value_json: unknown;
+  absent_reason: "not_on_document" | "unreadable" | "masked" | null;
+  confidence: number;
+  risk_tier: "critical" | "standard";
+  validation_status: "pass" | "fail" | "not_applicable";
+  needs_attention: boolean;
+  source_page: number;
+  bbox: [number, number, number, number] | null;
+};
+
 export type RecordType = "visit" | "prescription" | "diagnosis" | "surgery" | "test";
 
 export type HealthRecord = {
@@ -192,6 +228,11 @@ export type DemoStore = {
   /** S1-3에서 추가. 예전 상태 파일에는 없을 수 있다. */
   document_pages?: DocumentPage[];
   jobs?: DemoJob[];
+  /** S2-1에서 추가. */
+  extractions?: DemoExtraction[];
+  extraction_fields?: DemoExtractionField[];
+  /** 운영자 경보(값 없음). */
+  ops_alerts?: { id: string; kind: string; document_id: string | null; created_at: string }[];
 };
 
 /** 현재 사용자가 볼 수 있는 프로필과 그 권한. */

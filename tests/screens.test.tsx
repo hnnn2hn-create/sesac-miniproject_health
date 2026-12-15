@@ -13,7 +13,8 @@ import { UploadScreen } from "@/components/demo/screens/upload";
 import { ko } from "@/lib/copy/ko";
 import { createMemoryRepository } from "@/lib/data/memory";
 import { buildStore, type SeedInput } from "@/lib/demo/seed";
-import { FAKE_ATTENTION, fakeExtract } from "@/lib/extraction/fake";
+import { fakeExtract } from "@/lib/extraction/fake";
+import { buildFieldRows } from "@/lib/extraction/validate";
 
 const TODAY = "2026-12-11";
 const noop = async () => {};
@@ -114,7 +115,7 @@ describe("UI-2 화면별 렌더링", () => {
   });
 
   it("SCR-05 추출 확인: 첫 약을 보여 주고, 확인 필요 필드가 있는 약은 확인 버튼이 꺼져 있다", () => {
-    const out = html(<ReviewScreen extraction={fakeExtract("prescription")} attention={FAKE_ATTENTION.prescription.map((a) => a.path)} />);
+    const out = html(<ReviewScreen extraction={fakeExtract("prescription")} rows={buildFieldRows(fakeExtract("prescription")).rows} />);
     expect(out).toContain(ko.demo.review.itemOf(1, 3));
     expect(out).toContain("암로디핀베실산염정 5mg");
     // 첫 약은 확인 필요 필드가 없어 "이 약 확인"이 켜져 있다

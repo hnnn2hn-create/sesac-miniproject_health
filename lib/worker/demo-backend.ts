@@ -2,7 +2,8 @@
 // supabase/migrations/20261215120000_s1_4_jobs_worker.sql의 워커 함수와 같은 규칙으로 동작한다.
 // 각 메서드는 읽기·바꾸기·저장을 await 없이 한 번에 해서, 같은 서버 안에서 워커가 동시에 돌아도 한 작업은 한 번만 집힌다.
 import type { ObjectStore } from "@/lib/data/repository";
-import type { DemoJob, DemoStore } from "@/lib/data/types";
+import type { DemoExtraction, DemoJob, DemoStore } from "@/lib/data/types";
+import type { BeginResult } from "./extract";
 import type { ClaimedJob, MaskCheckContext, WorkerBackend, WorkerKind } from "./run";
 import { MAX_ATTEMPTS } from "./run";
 
@@ -157,13 +158,13 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
       access.save(store);
     },
 
-    async failJob(jobId, errorCode) {
+    async failJob(jobId, errorCode, final = false) {
       const store = access.load();
       const job = (store.jobs ?? []).find((j) => j.id === jobId && j.status === "running");
       if (!job) return null;
       job.locked_until = null;
       job.last_error_code = errorCode;
-      if ((job.attempts ?? 1) < MAX_ATTEMPTS) {
+      if ((job.attempts ?? 1) < MAX_ATTEMPTS && !final) {
         job.status = "queued";
         job.run_after = new Date(now().getTime() + RETRY_DELAY_MS).toISOString();
         access.save(store);
@@ -179,9 +180,181 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
         profileId = doc.profile_id;
         skipQueuedPages(store, doc.id);
       }
+      if (job.kind === "extract") {
+        const ext = (store.extractions ?? []).find((e) => e.job_id === job.id && e.status === "pending");
+        if (ext) {
+          ext.status = "failed";
+          ext.error_code = errorCode;
+        }
+        const exDoc = store.documents.find((d) => d.id === job.document_id);
+        if (exDoc && exDoc.status === "extracting") {
+          exDoc.status = "failed";
+          exDoc.failure_code = "extract_failed";
+        }
+      }
       access.save(store);
       return profileId;
     },
+
+    // ── 추출(S2-1): supabase/migrations/20261216120000_s2_1_extraction.sql과 같은 규칙.
+    // 시연 저장소에는 동의 행이 없어 시드 사용자는 동의한 것으로 본다(동의 검사 자체는 DB 테스트가 본다).
+
+    async beginExtraction(jobId, meta): Promise<BeginResult> {
+      const store = access.load();
+      const job = runningJob(store, jobId, "extract");
+      const doc = store.documents.find((d) => d.id === job.document_id);
+      if (!doc || doc.status !== "extracting") {
+        job.status = "done";
+        job.locked_until = null;
+        job.last_error_code = "document_not_extracting";
+        access.save(store);
+        return { outcome: "skip", extraction_id: null, document_type: doc?.document_type ?? null };
+      }
+      const pages = (store.document_pages ?? []).filter((p) => p.document_id === doc.id);
+      if (!doc.identifier_masked || pages.some((p) => p.masked_at === null)) throw new Error("TR-4");
+      const list = (store.extractions ??= []);
+      let ext = list.find((e) => e.job_id === jobId);
+      if (!ext) {
+        ext = {
+          id: `ext-${jobId}`,
+          document_id: doc.id,
+          job_id: jobId,
+          status: "pending",
+          ...meta,
+          raw_json: null,
+          validation_report: null,
+          error_code: null,
+          latency_ms: null,
+          input_tokens: null,
+          output_tokens: null,
+          cost_usd: null,
+          created_at: now().toISOString(),
+        } satisfies DemoExtraction;
+        list.push(ext);
+        access.save(store);
+      }
+      return { outcome: "ok", extraction_id: ext.id, document_type: doc.document_type };
+    },
+
+    async precheckExtraction(extractionId) {
+      const store = access.load();
+      const ext = (store.extractions ?? []).find((e) => e.id === extractionId);
+      const doc = ext && store.documents.find((d) => d.id === ext.document_id);
+      if (!ext || !doc) return { ok: false, reason: "not_found" };
+      const pages = (store.document_pages ?? []).filter((p) => p.document_id === doc.id);
+      if (!doc.identifier_masked || pages.some((p) => p.masked_at === null || p.hidden_at !== null)) {
+        return { ok: false, reason: "not_masked" };
+      }
+      return { ok: true, reason: null };
+    },
+
+    async extractionPages(extractionId) {
+      const store = access.load();
+      const ext = (store.extractions ?? []).find((e) => e.id === extractionId);
+      return (store.document_pages ?? [])
+        .filter((p) => ext && p.document_id === ext.document_id && p.masked_at !== null && p.hidden_at === null)
+        .sort((a, b) => a.page_no - b.page_no)
+        .map((p) => ({ page_no: p.page_no, storage_path: p.storage_path }));
+    },
+
+    async blockExtraction(extractionId, jobId, reason) {
+      const store = access.load();
+      const ext = (store.extractions ?? []).find((e) => e.id === extractionId && e.status === "pending");
+      if (ext) {
+        ext.status = "failed";
+        ext.error_code = `precheck_${reason}`;
+        const doc = store.documents.find((d) => d.id === ext.document_id);
+        if (doc && doc.status === "extracting" && (reason === "no_overseas_consent" || reason === "no_sensitive_consent")) {
+          doc.status = "manual";
+        }
+      }
+      const job = (store.jobs ?? []).find((j) => j.id === jobId && j.status === "running");
+      if (job) {
+        job.status = "done";
+        job.locked_until = null;
+        job.last_error_code = `precheck_${reason}`;
+      }
+      access.save(store);
+    },
+
+    async finishExtraction(input) {
+      const store = access.load();
+      const ext = (store.extractions ?? []).find((e) => e.id === input.extractionId && e.status === "pending");
+      if (!ext || ext.job_id !== input.jobId) throw new Error("대기 중인 추출 행이 아닙니다.");
+      const doc = store.documents.find((d) => d.id === ext.document_id);
+      const dup = doc
+        ? store.documents.find(
+            (d) =>
+              d.id !== doc.id &&
+              d.profile_id === doc.profile_id &&
+              d.status === "confirmed" &&
+              d.document_type === input.documentType &&
+              d.issued_at === input.issuedAt &&
+              d.institution_name === input.institution,
+          )
+        : undefined;
+      const fields = (store.extraction_fields ??= []);
+      input.rows.forEach((r, i) => fields.push({ id: `${ext.id}-f${i}`, extraction_id: ext.id, confirmed_value_json: null, ...r }));
+      Object.assign(ext, {
+        status: "done",
+        error_code: null,
+        raw_json: input.raw,
+        validation_report: { ...input.report, duplicate_document_id: dup?.id ?? null },
+        latency_ms: input.latencyMs,
+        input_tokens: input.usage.input_tokens,
+        output_tokens: input.usage.output_tokens,
+        cost_usd: input.costUsd,
+      });
+      if (doc && doc.status === "extracting") {
+        doc.status = "needs_review";
+        doc.document_type = input.documentType;
+        doc.document_type_source = "model";
+        doc.issued_at = input.issuedAt;
+        doc.institution_name = input.institution;
+      }
+      const job = (store.jobs ?? []).find((j) => j.id === input.jobId && j.status === "running");
+      if (job) {
+        job.status = "done";
+        job.locked_until = null;
+        job.last_error_code = null;
+      }
+      access.save(store);
+      return dup?.id ?? null;
+    },
+
+    async rejectExtractionIdentifier(input) {
+      const store = access.load();
+      const ext = (store.extractions ?? []).find((e) => e.id === input.extractionId && e.status === "pending");
+      if (!ext || ext.job_id !== input.jobId) throw new Error("대기 중인 추출 행이 아닙니다.");
+      Object.assign(ext, {
+        status: "failed",
+        error_code: "identifier_detected",
+        raw_json: null,
+        validation_report: null,
+        latency_ms: input.latencyMs,
+        input_tokens: input.usage.input_tokens,
+        output_tokens: input.usage.output_tokens,
+        cost_usd: input.costUsd,
+      });
+      const doc = store.documents.find((d) => d.id === ext.document_id);
+      if (doc) {
+        doc.status = "failed";
+        doc.failure_code = "identifier_detected";
+      }
+      const t = now().toISOString();
+      for (const p of store.document_pages ?? []) {
+        if (p.document_id === ext.document_id && p.hidden_at === null) p.hidden_at = t;
+      }
+      (store.ops_alerts ??= []).push({ id: `alert-${ext.id}`, kind: "identifier_detected", document_id: ext.document_id, created_at: t });
+      const job = (store.jobs ?? []).find((j) => j.id === input.jobId && j.status === "running");
+      if (job) {
+        job.status = "done";
+        job.locked_until = null;
+        job.last_error_code = "identifier_detected";
+      }
+      access.save(store);
+    },
+
 
     async staleUploads() {
       const store = access.load();

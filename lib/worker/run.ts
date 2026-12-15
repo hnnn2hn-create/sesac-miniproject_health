@@ -2,10 +2,12 @@
 // 저장소는 WorkerBackend 하나로 감싼다: 실제는 supabase-backend.ts(service_role), 시연은 demo-backend.ts.
 // 기록은 작업 id·종류·결과 코드·시간만 남긴다(값·본문 없음, NFR-07).
 import { documentObjectPath, MAX_PAGES } from "@/lib/upload/limits";
+import type { Extractor } from "@/lib/extraction/provider";
+import { type ExtractionBackend, ExtractJobError, type ExtractOutcome, runExtract } from "./extract";
 import { checkPage, type FailureCode, type PageForCheck, type RejectReason } from "./mask-check";
 
-/** 이 증분에서 워커가 처리하는 작업. extract는 S2-1에서 더한다. */
-export const WORKER_KINDS = ["mask_check", "purge_stale_upload"] as const;
+/** 워커가 처리하는 작업(S1-4 가림 확인·정리, S2-1 서류 단위 추출). */
+export const WORKER_KINDS = ["mask_check", "extract", "purge_stale_upload"] as const;
 export type WorkerKind = (typeof WORKER_KINDS)[number];
 
 /** 작업당 시도 횟수 상한(E3: 1회 재시도). */
@@ -26,7 +28,7 @@ export type MaskCheckContext = {
   page: (PageForCheck & { storage_path: string }) | null;
 };
 
-export interface WorkerBackend {
+export interface WorkerBackend extends ExtractionBackend {
   /** claim_jobs: for update skip locked + locked_until 5분 선점, attempts + 1. */
   claimJobs(limit: number, kinds: readonly WorkerKind[]): Promise<ClaimedJob[]>;
   /** 가림 확인할 페이지와 서류 상태. 서류가 없으면 null. */
@@ -37,8 +39,11 @@ export interface WorkerBackend {
   passMaskCheck(jobId: string): Promise<void>;
   rejectMaskCheck(jobId: string, code: FailureCode): Promise<void>;
   completeJob(jobId: string): Promise<void>;
-  /** 재시도면 null, 끝내 실패해 서류를 failed로 두었으면 그 서류의 profile_id. */
-  failJob(jobId: string, errorCode: string): Promise<string | null>;
+  /**
+   * 재시도면 null, 끝내 실패해 가림 확인 서류를 failed로 두었으면 그 서류의 profile_id(객체 삭제용).
+   * final이면 시도 횟수와 상관없이 바로 실패로 끝낸다. 추출 작업의 최종 실패는 서류를 extract_failed로 둔다(객체는 남김).
+   */
+  failJob(jobId: string, errorCode: string, final?: boolean): Promise<string | null>;
   staleUploads(): Promise<{ document_id: string; profile_id: string }[]>;
   deleteStaleUpload(documentId: string): Promise<boolean>;
 }
@@ -48,6 +53,7 @@ export type JobOutcome =
   | `rejected:${RejectReason}`
   | "skipped"
   | "purged"
+  | ExtractOutcome
   | "retry"
   | "failed";
 
@@ -59,6 +65,16 @@ export type RunOptions = {
   /** 이번 실행에서 처리할 작업 수 상한. */
   maxJobs?: number;
   now?: () => number;
+  /**
+   * 추출 작업은 실행 시작 뒤 이 시간 안에만 새로 집는다. LLM 호출(최대 45초)이 호스팅 함수 제한(60초) 안에 끝나게 한다.
+   * 늦게 남은 추출 작업은 다음 실행(즉시 호출 또는 1분 안전망)이 집는다.
+   */
+  extractClaimWindowMs?: number;
+  /**
+   * 추출 모듈(M-01). 실제 모드는 Anthropic, 시연은 가짜, 키가 없으면 unconfiguredExtractor(/api/internal/jobs는 늘 넘긴다).
+   * 넘기지 않은 실행은 추출 작업을 집지 않는다(대기로 남겨 다음 실행이 처리).
+   */
+  extractor?: Extractor;
 };
 
 /** 서류의 페이지 객체 경로 전부(행이 없는 고아 객체까지 지우려고 1~10쪽 모두). */
@@ -103,17 +119,27 @@ async function runPurge(backend: WorkerBackend, job: ClaimedJob): Promise<JobOut
   return "purged";
 }
 
-async function processJob(backend: WorkerBackend, job: ClaimedJob): Promise<JobOutcome> {
+async function processJob(backend: WorkerBackend, job: ClaimedJob, options: RunOptions): Promise<JobOutcome> {
   try {
     // 죽은 작업을 다시 집어 상한을 넘었으면 처리하지 않고 실패로 끝낸다.
     if (job.attempts > MAX_ATTEMPTS) throw new JobError("attempts_exceeded");
-    return job.kind === "mask_check" ? await runMaskCheck(backend, job) : await runPurge(backend, job);
+    if (job.kind === "mask_check") return await runMaskCheck(backend, job);
+    if (job.kind === "extract") {
+      if (!options.extractor) throw new JobError("no_extractor");
+      return await runExtract(backend, options.extractor, job.id);
+    }
+    return await runPurge(backend, job);
   } catch (e) {
-    const code = e instanceof JobError ? e.code : "worker_error";
-    const failedProfile = await backend.failJob(job.id, code);
-    if (failedProfile === null) return "retry";
-    if (job.document_id) await backend.removeObjects(allPagePaths(failedProfile, job.document_id));
-    return "failed";
+    const code = e instanceof JobError || e instanceof ExtractJobError ? e.code : "worker_error";
+    const final = e instanceof ExtractJobError && e.final;
+    const failedProfile = await backend.failJob(job.id, code, final);
+    if (failedProfile !== null) {
+      // 가림 확인 최종 실패: 남은 객체를 지운다.
+      if (job.document_id) await backend.removeObjects(allPagePaths(failedProfile, job.document_id));
+      return "failed";
+    }
+    if (job.kind === "mask_check") return "retry";
+    return final || job.attempts >= MAX_ATTEMPTS ? "failed" : "retry";
   }
 }
 
@@ -121,13 +147,16 @@ export async function runWorker(backend: WorkerBackend, options: RunOptions = {}
   const now = options.now ?? (() => performance.now());
   const budgetMs = options.budgetMs ?? 45_000;
   const maxJobs = options.maxJobs ?? 100;
+  const withoutExtract = WORKER_KINDS.filter((k) => k !== "extract");
+  const extractWindowMs = options.extractClaimWindowMs ?? 10_000;
   const start = now();
   const logs: JobLog[] = [];
   while (logs.length < maxJobs && now() - start < budgetMs) {
-    const [job] = await backend.claimJobs(1, WORKER_KINDS);
+    const kinds = options.extractor && now() - start < extractWindowMs ? WORKER_KINDS : withoutExtract;
+    const [job] = await backend.claimJobs(1, kinds);
     if (!job) break;
     const t0 = now();
-    const outcome = await processJob(backend, job);
+    const outcome = await processJob(backend, job, options);
     logs.push({ jobId: job.id, kind: job.kind, outcome, ms: Math.round(now() - t0) });
   }
   return logs;

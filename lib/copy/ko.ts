@@ -138,6 +138,12 @@ export const ko = {
         instructions: "용법",
       },
       needsCheck: "⚠ 확인 필요",
+      sourcePage: (n: number) => `원본 ${n}쪽`,
+      duplicate: {
+        title: "이미 있는 서류일 수 있어요",
+        body: "같은 병원·같은 날짜의 같은 종류 서류가 이미 확인되어 있어요. 다른 서류가 맞으면 계속하세요.",
+        continue: "계속 확인하기",
+      },
       unreadable: "읽지 못함",
       confirmField: "값이 맞아요",
       editField: "값 고치기",
