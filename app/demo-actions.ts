@@ -6,8 +6,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DataAccessError } from "@/lib/data";
 import { kstDate } from "@/lib/date/kst";
-import { PROFILE_COOKIE, loadDemo, requireDemo } from "@/lib/demo/session";
-import { normalizeScheduleTimes, parseRegimen } from "@/lib/meds/regimen";
+import { PROFILE_COOKIE, USER_COOKIE, loadDemo, requireDemo } from "@/lib/demo/session";
+import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import type { NoticeCode } from "@/lib/copy/ko";
 
 function backPath(formData: FormData, fallback: string): string {
@@ -133,9 +133,50 @@ export async function toggleSelfReportCardAction(formData: FormData): Promise<vo
   redirect(withNotice("/self-reports", notice));
 }
 
+/** [MVP 전용] 시연에서 지금 사용하는 사람 바꾸기(로그인 아님). 선택한 프로필에 권한이 있는 사람만 고를 수 있다. */
+export async function switchUserAction(formData: FormData): Promise<void> {
+  requireDemo();
+  const ctx = await context();
+  const id = formData.get("userId");
+  const members = await ctx.repo.listProfileMembers(ctx.selected.profile.id);
+  if (typeof id === "string" && members.some((m) => m.user_id === id)) {
+    (await cookies()).set(USER_COOKIE, id, { path: "/", httpOnly: true, sameSite: "lax" });
+  }
+  revalidatePath("/", "layout");
+  redirect(backPath(formData, "/meds"));
+}
+
+/** "아직 복용 중인가요?" 답하기(F-05-R4·R7, AC-F05-13). 권한·끝난 약 판정은 저장소(DB: answer_medication_recheck)가 한다. */
+export async function answerRecheckAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  const yes = formData.get("answer") === "yes";
+  let notice: NoticeCode = yes ? "recheck_yes" : "recheck_no";
+  try {
+    await ctx.repo.answerRecheck(String(formData.get("medicationId") ?? ""), yes);
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice("/meds", notice));
+}
+
+/** 복용 그만두기(AC-F05-12). 권한은 저장소(DB: stop_medication)가 다시 검사한다. */
+export async function stopMedicationAction(formData: FormData): Promise<void> {
+  const ctx = await context();
+  const id = String(formData.get("medicationId") ?? "");
+  let notice: NoticeCode = "med_stopped";
+  try {
+    await ctx.repo.stopMedication(id);
+  } catch (e) {
+    notice = noticeFor(e);
+  }
+  revalidatePath("/", "layout");
+  redirect(withNotice(`/meds/${encodeURIComponent(id)}`, notice));
+}
+
 /**
- * 일정 미리보기 확인·시각 바꾸기(F-05-R1·R3). PRN 여부는 화면 값을 믿지 않고 서버가 M-06 파서로 다시 정한다(F-05-R2).
- * 권한·시각 형식·종료 판정은 저장소(DB: set_medication_schedule)가 다시 검사한다.
+ * 일정 미리보기 확인·시각 바꾸기(F-05-R1·R3). PRN 여부는 화면 값을 믿지 않고 확정 때 M-06 파서로 정해 약에 저장한 값을 쓴다(F-05-R2).
+ * 권한·시각 형식·종료 판정·PRN 일치는 저장소(DB: set_medication_schedule)가 다시 검사한다.
  */
 export async function setMedicationScheduleAction(formData: FormData): Promise<void> {
   const ctx = await context();
@@ -143,7 +184,7 @@ export async function setMedicationScheduleAction(formData: FormData): Promise<v
   let notice: NoticeCode = "schedule_set";
   try {
     const { medication } = await ctx.repo.getMedication(id);
-    const isPrn = medication.is_prn || parseRegimen(medication).kind === "prn";
+    const isPrn = medication.is_prn;
     const times = isPrn ? [] : (normalizeScheduleTimes(formData.getAll("time")) ?? []);
     await ctx.repo.setMedicationSchedule(id, times, isPrn);
   } catch (e) {

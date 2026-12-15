@@ -80,3 +80,29 @@ export function scheduleStage(
   if (med.status !== "active" || isPastCourse(med, today)) return "closed";
   return "pending";
 }
+
+/** F-05-R6 놓침 기준: 예정 시각 + 2시간. */
+export const MISSED_AFTER_MS = 2 * 3_600_000;
+/** 체크는 예정 시각 2시간 전부터(S4-2, DB TR-7과 같음). */
+export const CHECK_AHEAD_MS = 2 * 3_600_000;
+/** F-05-R3a 취소: 체크한 본인이 taken_at부터 30분 안. */
+export const CANCEL_WINDOW_MS = 30 * 60_000;
+
+/** 오늘의 복약 표시 상태(F-05-R6). 저장하지 않고 조회 때 계산한다. */
+export type DoseState = "done" | "missed" | "scheduled";
+
+/** 취소되지 않은 체크가 있으면 완료, 없고 예정 + 2시간이 지났으면 놓침, 그 밖에는 예정. */
+export function doseState(scheduledAt: string, hasActiveLog: boolean, now: Date): DoseState {
+  if (hasActiveLog) return "done";
+  return now.getTime() >= Date.parse(scheduledAt) + MISSED_AFTER_MS ? "missed" : "scheduled";
+}
+
+/** 지금 체크할 수 있는 시각인지(예정 2시간 전부터). */
+export function isCheckOpen(scheduledAt: string, now: Date): boolean {
+  return Date.parse(scheduledAt) <= now.getTime() + CHECK_AHEAD_MS;
+}
+
+/** 이 체크를 지금 사용자가 취소할 수 있는지(본인, 30분 안, 아직 취소 전). */
+export function canCancelLog(log: { checked_by: string; taken_at: string; canceled_at: string | null }, userId: string, now: Date): boolean {
+  return log.canceled_at === null && log.checked_by === userId && now.getTime() - Date.parse(log.taken_at) <= CANCEL_WINDOW_MS;
+}

@@ -82,12 +82,24 @@ export interface Repository {
   listSelfReports(profileId: string): Promise<SelfReport[]>;
   /** 이 프로필에 권한을 가진 사람: 정보주체 본인이 먼저, 그다음 가족(권한 철회된 사람 제외). */
   listProfileMembers(profileId: string): Promise<ProfileMember[]>;
-  /** can_edit 필요. 이미 체크된 예정 시각이면 already_checked(F-05 더블체크). */
+  /**
+   * can_edit 필요. 이미 체크된 예정 시각이면 already_checked(F-05 더블체크).
+   * 복용 중(active)인 약만, 예정 2시간 전부터(DB TR-7과 같음). 아니면 invalid.
+   */
   checkDose(doseId: string): Promise<MedicationLog>;
-  /** can_edit 필요. canceled_at만 설정한다(F-05-R3a). */
+  /** can_edit 필요. 체크한 본인이 30분 안에만, canceled_at = 지금(F-05-R3a, TR-7). 아니면 forbidden·invalid. */
   cancelDoseLog(logId: string): Promise<MedicationLog>;
   /**
+   * answer_medication_recheck(F-05-R4·R7): "아직 복용 중인가요?" 답하기. can_edit 필요.
+   * 예: active, status_confirmed_at = 지금, 종료 예정일이 지났으면 expected_end_date = null(장기 복용)과 dose 채우기.
+   * 아니오: 종료 예정일이 지났으면 ended, 아니면 stopped_by_user, 체크 없는 미래 dose 삭제. 끝난 약이면 invalid.
+   */
+  answerRecheck(medicationId: string, stillTaking: boolean): Promise<Medication>;
+  /** stop_medication(AC-F05-12): 복용 그만두기. stopped_by_user, 체크 없는 미래 dose 삭제. can_edit 필요. */
+  stopMedication(medicationId: string): Promise<Medication>;
+  /**
    * set_medication_schedule(F-05-R3): 일정 미리보기 확인·시각 바꾸기. can_edit 필요.
+   * isPrn은 약에 저장된 is_prn(확정 때 M-06 파서가 정함)과 같아야 한다(다르면 invalid).
    * isPrn이면 times는 비어 있어야 하고 dose를 만들지 않는다(F-05-R2). 체크 없는 미래 dose를 지우고 새 시각으로 다시 만든다.
    * 종료 예정일이 오늘(KST)보다 앞이면 dose 없이 ended. 반환: 새로 만든 dose 수.
    */

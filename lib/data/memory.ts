@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { buildCard, kstIso } from "@/lib/card/aggregate";
 import { ageOn, kstDate } from "@/lib/date/kst";
-import { isPastCourse, planDoses } from "@/lib/meds/doses";
+import { canCancelLog, isCheckOpen, isPastCourse, planDoses } from "@/lib/meds/doses";
 import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import { isAssignableDepartment } from "@/lib/records/timeline";
 import { decideShareAccess, hashPin, hashShareToken, isShareTtl, isSnapshotPurgeDue, isValidPin, newShareToken } from "@/lib/share/link";
@@ -56,11 +56,14 @@ export type MemoryRepositoryOptions = {
   onChange?: (store: DemoStore) => void;
   /** documents 버킷(기본: 메모리). 시연 서버는 .data/storage 폴더를 쓴다. */
   objects?: ObjectStore;
+  /** 현재 사용자(시연에서 두 가족 계정을 나란히 볼 때). 없거나 모르는 사용자면 store.current_user_id. */
+  actorUserId?: string;
 };
 
 export function createMemoryRepository(store: DemoStore, options: MemoryRepositoryOptions = {}): Repository {
   const now = options.now ?? (() => new Date());
-  const actor = store.current_user_id;
+  const actor =
+    options.actorUserId && store.users.some((u) => u.id === options.actorUserId) ? options.actorUserId : store.current_user_id;
   const changed = () => options.onChange?.(store);
   const objects = options.objects ?? createMemoryObjectStore();
   const pages = (): DocumentPage[] => (store.document_pages ??= []);
@@ -145,6 +148,37 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       }
     }
   };
+
+  /** drop_future_unchecked_doses와 같은 규칙: 취소되지 않은 체크가 없는 at 이후 dose를 지운다(취소된 체크 기록도 함께, AC-F05-12). */
+  const dropFutureUncheckedDoses = (medicationId: string, at: Date): number => {
+    const active = new Set(store.medication_logs.filter((l) => l.canceled_at === null).map((l) => l.dose_id));
+    const drop = new Set(
+      store.medication_doses
+        .filter((d) => d.medication_id === medicationId && Date.parse(d.scheduled_at) >= at.getTime() && !active.has(d.id))
+        .map((d) => d.id),
+    );
+    store.medication_logs = store.medication_logs.filter((l) => l.dose_id === null || !drop.has(l.dose_id));
+    store.medication_doses = store.medication_doses.filter((d) => !drop.has(d.id));
+    return drop.size;
+  };
+
+  /** 편집 권한이 있는 볼 수 있는 약(answer_medication_recheck·stop_medication 공통 검사). 끝난 약이면 invalid. */
+  const openMedication = (medicationId: string) => {
+    const med = store.medications.find((m) => m.id === medicationId);
+    if (!med || !access(med.profile_id)) throw new DataAccessError("not_found", "약을 찾을 수 없습니다.");
+    editable(med.profile_id);
+    if (med.status !== "active" && med.status !== "unknown") throw new DataAccessError("invalid", "이미 끝난 약입니다.");
+    return med;
+  };
+
+  const medAudit = (profileId: string, action: string, medicationId: string) =>
+    (store.audit_logs ??= []).push({
+      actor_user_id: actor,
+      profile_id: profileId,
+      action,
+      target: `medication:${medicationId}`,
+      created_at: now().toISOString(),
+    });
 
   return {
     async getCurrentUser() {
@@ -254,6 +288,8 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (!med || !access(med.profile_id)) throw new DataAccessError("not_found", "약을 찾을 수 없습니다.");
       editable(med.profile_id);
       if (med.status !== "active") throw new DataAccessError("invalid", "복용 중인 약이 아닙니다.");
+      // PRN 여부는 확정 때 저장된 값만 믿는다(S4-1 검토 반영)
+      if (isPrn !== med.is_prn) throw new DataAccessError("invalid", "필요할 때 먹는 약인지가 저장된 값과 다릅니다.");
       const normalized = isPrn ? [] : normalizeScheduleTimes(times);
       if ((isPrn && times.length > 0) || normalized === null) throw new DataAccessError("invalid", "시각을 확인해 주세요.");
       const at = now();
@@ -272,17 +308,13 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
         changed();
         return 0;
       }
-      const logged = new Set(store.medication_logs.map((l) => l.dose_id));
-      store.medication_doses = store.medication_doses.filter(
-        (d) => d.medication_id !== med.id || Date.parse(d.scheduled_at) < at.getTime() || logged.has(d.id),
-      );
+      dropFutureUncheckedDoses(med.id, at);
       const kept = store.medication_schedules.filter((s) => s.medication_id === med.id && normalized.includes(s.time_of_day));
       const keptIds = new Set(kept.map((s) => s.id));
       store.medication_schedules = store.medication_schedules.filter((s) => s.medication_id !== med.id || keptIds.has(s.id));
       for (const d of store.medication_doses) {
         if (d.medication_id === med.id && d.schedule_id !== null && !keptIds.has(d.schedule_id)) d.schedule_id = null;
       }
-      med.is_prn = isPrn;
       let created = 0;
       if (!isPrn) {
         const scheduleId = new Map(kept.map((s) => [s.time_of_day, s.id]));
@@ -392,6 +424,9 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (existing) {
         throw new DataAccessError("already_checked", `이미 체크됨(${userName(existing.checked_by)})`);
       }
+      // TR-7과 같은 규칙: 복용 중인 약만, 예정 2시간 전부터
+      if (med.status !== "active") throw new DataAccessError("invalid", "복용 중인 약만 체크할 수 있습니다.");
+      if (!isCheckOpen(dose.scheduled_at, now())) throw new DataAccessError("invalid", "예정 시각 2시간 전부터 체크할 수 있습니다.");
       const log: MedicationLog = {
         id: `log-${store.medication_logs.length + 1}-${now().getTime()}`,
         profile_id: med.profile_id,
@@ -411,9 +446,54 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (!log || !access(log.profile_id)) throw new DataAccessError("not_found", "체크 기록을 찾을 수 없습니다.");
       editable(log.profile_id);
       if (log.canceled_at !== null) throw new DataAccessError("invalid", "이미 취소한 체크입니다.");
+      // F-05-R3a·TR-7: 체크한 본인이 30분 안에만
+      if (log.checked_by !== actor) throw new DataAccessError("forbidden", "체크한 사람만 취소할 수 있습니다.");
+      if (!canCancelLog(log, actor, now())) throw new DataAccessError("invalid", "체크한 지 30분이 지나 취소할 수 없습니다.");
       log.canceled_at = now().toISOString();
       changed();
       return log;
+    },
+
+    async answerRecheck(medicationId, stillTaking) {
+      const med = openMedication(medicationId);
+      const at = now();
+      const pastEnd = med.status === "unknown" || isPastCourse(med, kstDate(at));
+      med.status_confirmed_at = at.toISOString();
+      if (stillTaking) {
+        med.status = "active";
+        if (pastEnd) med.expected_end_date = null;
+        // generate_doses와 같은 규칙: 활성 시각 규칙이 있으면 앞으로 30일치까지 채운다
+        const times = store.medication_schedules.filter((s) => s.medication_id === med.id).map((s) => s.time_of_day);
+        if (!med.is_prn && times.length > 0) {
+          const existing = new Set(store.medication_doses.filter((d) => d.medication_id === med.id).map((d) => Date.parse(d.scheduled_at)));
+          for (const p of planDoses({ course_start: med.course_start, expected_end_date: med.expected_end_date, times }, at)) {
+            if (existing.has(Date.parse(p.scheduled_at))) continue;
+            store.medication_doses.push({
+              id: `dose-${med.id}-${p.date}-${p.time.replace(":", "")}`,
+              medication_id: med.id,
+              schedule_id: store.medication_schedules.find((s) => s.medication_id === med.id && s.time_of_day === p.time)?.id ?? null,
+              scheduled_at: p.scheduled_at,
+            });
+          }
+        }
+      } else {
+        med.status = pastEnd ? "ended" : "stopped_by_user";
+        dropFutureUncheckedDoses(med.id, at);
+      }
+      medAudit(med.profile_id, stillTaking ? "medication_recheck_yes" : "medication_recheck_no", med.id);
+      changed();
+      return med;
+    },
+
+    async stopMedication(medicationId) {
+      const med = openMedication(medicationId);
+      const at = now();
+      med.status = "stopped_by_user";
+      med.status_confirmed_at = at.toISOString();
+      dropFutureUncheckedDoses(med.id, at);
+      medAudit(med.profile_id, "medication_stopped", med.id);
+      changed();
+      return med;
     },
 
     async addSymptom(profileId, input: NewSymptom) {
@@ -801,7 +881,7 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
             times_per_day: l.times_per_day,
             total_days: l.total_days,
             instructions_raw: l.instructions_raw,
-            is_prn: false,
+            is_prn: l.is_prn,
             course_start: l.course_start,
             expected_end_date: l.expected_end_date,
             status: l.status,

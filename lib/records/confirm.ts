@@ -3,6 +3,7 @@
 // 저장(시연 저장소·DB confirm_document)은 이 계획을 그대로 적용하고 권한·상태·소속만 다시 검사한다.
 import { addDays, daysBetween } from "@/lib/date/kst";
 import type { ExtractableDocumentType } from "@/lib/extraction/schema";
+import { parseRegimen } from "@/lib/meds/regimen";
 import type { DepartmentDecision } from "./departments";
 
 export type RecordType = "visit" | "prescription" | "diagnosis" | "surgery" | "test";
@@ -38,6 +39,8 @@ export type Regimen = {
   times_per_day: number | null;
   total_days: number | null;
   instructions_raw: string | null;
+  /** F-05-R2: M-06 파서가 정한 "필요할 때 먹는 약" 여부. 확정 때 약에 저장하고 일정 확인은 이 값만 믿는다(S4-2). */
+  is_prn: boolean;
   course_start: string;
   expected_end_date: string | null;
   /** 새 약은 active·ended. 병합 결과는 사용자가 그만둔 약(stopped_by_user)을 그대로 둔다. */
@@ -121,6 +124,10 @@ export function drugKey(m: { drug_code: string | null; drug_name_raw: string }):
   return m.drug_code ? `code:${m.drug_code}` : `name:${m.drug_name_raw.normalize("NFKC").replace(/\s+/g, "").toLowerCase()}`;
 }
 
+/** F-05-R2: M-06 파서가 PRN으로 보는 용법인지. */
+const isPrn = (times_per_day: number | null, total_days: number | null, instructions_raw: string | null) =>
+  parseRegimen({ times_per_day, total_days, instructions_raw }).kind === "prn";
+
 function regimen(
   values: Record<string, unknown>,
   prefix: string,
@@ -135,6 +142,7 @@ function regimen(
     times_per_day: num(values[`${prefix}.times_per_day`]),
     total_days: total,
     instructions_raw: str(values[`${prefix}.instructions`]),
+    is_prn: isPrn(num(values[`${prefix}.times_per_day`]), total, str(values[`${prefix}.instructions`])),
     course_start: courseStart,
     expected_end_date: end,
     status: end !== null && end < today ? "ended" : "active",
@@ -164,13 +172,14 @@ function mergedRegimen(existing: ExistingMedication, line: MedicationLine, prefe
     times_per_day: pick("times_per_day", existing.times_per_day),
     total_days,
     instructions_raw: pick("instructions_raw", existing.instructions_raw),
+    is_prn: isPrn(pick("times_per_day", existing.times_per_day), total_days, pick("instructions_raw", existing.instructions_raw)),
     course_start,
     expected_end_date: end,
     status: existing.status === "stopped_by_user" ? "stopped_by_user" : end !== null && end < today ? "ended" : "active",
   };
 }
 
-const REGIMEN_KEYS = ["dose_per_time", "dose_unit", "times_per_day", "total_days", "instructions_raw", "expected_end_date", "status"] as const;
+const REGIMEN_KEYS = ["dose_per_time", "dose_unit", "times_per_day", "total_days", "instructions_raw", "is_prn", "expected_end_date", "status"] as const;
 
 /** 8.7 MG-1~5: 새 약 행마다 기존 약(그리고 이 서류에서 앞서 나온 같은 약)과 합칠지 정한다. */
 export function planMedicationMerge(

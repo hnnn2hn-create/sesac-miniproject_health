@@ -2,9 +2,17 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
-import type { AccessibleProfile, DoseWithLog, Medication, MedicationDetail } from "@/lib/data/types";
+import type { AccessibleProfile, DoseWithLog, Medication, MedicationDetail, ProfileMember } from "@/lib/data/types";
 import { kstDate, kstTime } from "@/lib/date/kst";
-import { recheckReason, type PlannedDose, type ScheduleStage } from "@/lib/meds/doses";
+import {
+  canCancelLog,
+  doseState,
+  isCheckOpen,
+  recheckReason,
+  type DoseState,
+  type PlannedDose,
+  type ScheduleStage,
+} from "@/lib/meds/doses";
 import { MAX_TIMES_PER_DAY, type ParsedRegimen } from "@/lib/meds/regimen";
 import { Card, Empty, Notice, PageTitle, Section, SoonButton, ViewOnlyHint } from "../ui";
 
@@ -13,18 +21,43 @@ type Action = (formData: FormData) => Promise<void>;
 type MedsProps = {
   selected: AccessibleProfile;
   today: string;
+  /** 화면을 만든 시각(ISO). 놓침·체크 가능·취소 가능 판정에 쓴다. */
+  now: string;
+  /** 지금 사용자(체크한 본인만 취소 버튼). */
+  userId: string;
   doses: DoseWithLog[];
   medications: Medication[];
   notice: string | null;
   checkDose: Action;
   cancelDose: Action;
+  /** 재확인 답하기(예·아니오, F-05-R4·R7). */
+  answerRecheck: Action;
   /** 약별 일정 단계(미리보기 확인 전·PRN 표시). 없으면 표시하지 않는다. */
   stages?: Record<string, ScheduleStage>;
 };
 
-export function MedsScreen({ selected, today, doses, medications, notice, checkDose, cancelDose, stages = {} }: MedsProps) {
+const STATE_CLASS: Record<DoseState, string> = {
+  done: "text-primary",
+  missed: "font-semibold text-destructive",
+  scheduled: "text-muted-foreground",
+};
+
+export function MedsScreen({
+  selected,
+  today,
+  now,
+  userId,
+  doses,
+  medications,
+  notice,
+  checkDose,
+  cancelDose,
+  answerRecheck,
+  stages = {},
+}: MedsProps) {
   const canEdit = selected.can_edit;
-  // F-05-R4·R7: 저장된 status를 기다리지 않고 오늘(KST)과 날짜로 판정한다. 답하기(예·아니오)는 S4-2.
+  const at = new Date(now);
+  // F-05-R4·R7: 저장된 status를 기다리지 않고 오늘(KST)과 날짜로 판정한다.
   const rechecks = medications.flatMap((med) => {
     const reason = recheckReason(med, today);
     return reason ? [{ med, reason }] : [];
@@ -34,39 +67,49 @@ export function MedsScreen({ selected, today, doses, medications, notice, checkD
       <PageTitle title={`${ko.demo.meds.title} · ${selected.profile.display_name} · ${today.slice(5)}`} />
       <Notice message={notice} />
       <ViewOnlyHint canEdit={canEdit} />
+      <p className="text-sm text-muted-foreground">{ko.demo.dose.polling}</p>
 
       {doses.length === 0 ? (
         <Empty>{ko.demo.home.noDoses}</Empty>
       ) : (
         <ul className="flex flex-col gap-3">
-          {doses.map(({ dose, medication, log }) => (
-            <li key={dose.id} className="flex flex-col gap-2 rounded-lg border p-4">
-              <p className="font-semibold">
-                {kstTime(dose.scheduled_at)} {medication.drug_name_raw} {medication.dose_per_time}
-                {medication.dose_unit}
-              </p>
-              {log ? (
-                <>
-                  <p className="text-primary">{ko.demo.dose.checkedBy(log.checked_by_name, kstTime(log.taken_at))}</p>
-                  <form action={cancelDose}>
-                    <input type="hidden" name="logId" value={log.id} />
+          {doses.map(({ dose, medication, log }) => {
+            // F-05-R6: 놓침 = 예정 + 2시간이 지나도 취소되지 않은 체크가 없음(조회 때 계산)
+            const state = doseState(dose.scheduled_at, log !== null, at);
+            const open = isCheckOpen(dose.scheduled_at, at);
+            return (
+              <li key={dose.id} className="flex flex-col gap-2 rounded-lg border p-4" data-dose-state={state}>
+                <p className="font-semibold">
+                  {kstTime(dose.scheduled_at)} {medication.drug_name_raw} {medication.dose_per_time}
+                  {medication.dose_unit}
+                  <span className={`ml-2 ${STATE_CLASS[state]}`}>· {ko.demo.dose[state]}</span>
+                </p>
+                {log ? (
+                  <>
+                    <p className="text-primary">{ko.demo.dose.checkedBy(log.checked_by_name, kstTime(log.taken_at))}</p>
+                    {canEdit && canCancelLog(log, userId, at) && (
+                      <form action={cancelDose}>
+                        <input type="hidden" name="logId" value={log.id} />
+                        <input type="hidden" name="back" value="/meds" />
+                        <Button type="submit" variant="outline">
+                          {ko.demo.dose.cancel}
+                        </Button>
+                      </form>
+                    )}
+                  </>
+                ) : (
+                  <form action={checkDose} className="flex flex-col gap-1">
+                    <input type="hidden" name="doseId" value={dose.id} />
                     <input type="hidden" name="back" value="/meds" />
-                    <Button type="submit" variant="outline" disabled={!canEdit}>
-                      {ko.demo.dose.cancel}
+                    <Button type="submit" disabled={!canEdit || !open}>
+                      {ko.demo.dose.check}
                     </Button>
+                    {!open && <span className="text-sm text-muted-foreground">{ko.demo.dose.notYet}</span>}
                   </form>
-                </>
-              ) : (
-                <form action={checkDose}>
-                  <input type="hidden" name="doseId" value={dose.id} />
-                  <input type="hidden" name="back" value="/meds" />
-                  <Button type="submit" disabled={!canEdit}>
-                    {ko.demo.dose.check}
-                  </Button>
-                </form>
-              )}
-            </li>
-          ))}
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -74,9 +117,18 @@ export function MedsScreen({ selected, today, doses, medications, notice, checkD
         <Section id="meds-recheck" title={ko.demo.meds.recheckTitle}>
           <ul className="flex flex-col gap-2">
             {rechecks.map(({ med, reason }) => (
-              <li key={med.id} className="flex flex-col gap-1 rounded-lg border border-primary p-3">
+              <li key={med.id} className="flex flex-col gap-2 rounded-lg border border-primary p-3">
                 <span className="font-semibold">{med.drug_name_raw}</span>
                 <span>{reason === "past_end" ? ko.demo.meds.recheckPastEnd(med.expected_end_date) : ko.demo.meds.recheckPeriodic}</span>
+                <form action={answerRecheck} className="flex flex-wrap gap-2">
+                  <input type="hidden" name="medicationId" value={med.id} />
+                  <Button type="submit" name="answer" value="yes" disabled={!canEdit}>
+                    {ko.demo.meds.recheckYes}
+                  </Button>
+                  <Button type="submit" name="answer" value="no" variant="outline" disabled={!canEdit}>
+                    {ko.demo.meds.recheckNo}
+                  </Button>
+                </form>
               </li>
             ))}
           </ul>
@@ -93,11 +145,11 @@ export function MedsScreen({ selected, today, doses, medications, notice, checkD
                 <span>
                   <span className="block font-semibold">{m.drug_name_raw}</span>
                   <span className="text-muted-foreground">
-                    {m.status !== "active"
-                      ? ko.demo.meds.ended
-                      : recheckReason(m, today) === "past_end"
+                    {m.status === "active" || m.status === "unknown"
+                      ? recheckReason(m, today) === "past_end"
                         ? ko.demo.meds.pastEnd
-                        : ko.demo.meds.until(m.expected_end_date)}
+                        : ko.demo.meds.until(m.expected_end_date)
+                      : ko.demo.meds.ended}
                   </span>
                   {stages[m.id] === "pending" && <span className="block font-semibold text-primary">{ko.demo.meds.needsSchedule}</span>}
                   {stages[m.id] === "prn" && <span className="block">{ko.demo.meds.prn}</span>}
@@ -112,10 +164,32 @@ export function MedsScreen({ selected, today, doses, medications, notice, checkD
       </Section>
 
       <div className="flex flex-col gap-2">
-        <SoonButton label={ko.demo.meds.recheck} />
         <SoonButton label={ko.demo.meds.addOwn} />
       </div>
     </>
+  );
+}
+
+/** [MVP 전용] 시연: 이 프로필에 권한이 있는 사람 중 "지금 사용하는 사람" 고르기(로그인 화면 아님, 브라우저마다 쿠키로 기억). */
+export function ActingUserSwitch({ members, userId, action }: { members: ProfileMember[]; userId: string; action: Action }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-2 text-sm">
+      <span>{ko.demo.actingUser}</span>
+      {members.map((m) => (
+        <form key={m.user_id} action={action}>
+          <input type="hidden" name="userId" value={m.user_id} />
+          <input type="hidden" name="back" value="/meds" />
+          <Button
+            type="submit"
+            size="sm"
+            variant={m.user_id === userId ? "default" : "outline"}
+            aria-current={m.user_id === userId ? "true" : undefined}
+          >
+            {m.display_name}({m.can_edit ? ko.demo.canEdit : ko.demo.viewOnly})
+          </Button>
+        </form>
+      ))}
+    </div>
   );
 }
 
@@ -163,9 +237,11 @@ type ScheduleProps = {
   notice: string | null;
   setSchedule: Action;
   logPrn: Action;
+  /** 복용 그만두기(AC-F05-12). */
+  stop: Action;
 };
 
-export function MedScheduleScreen({ detail, preview, stage, planned, notice, setSchedule, logPrn }: ScheduleProps) {
+export function MedScheduleScreen({ detail, preview, stage, planned, notice, setSchedule, logPrn, stop }: ScheduleProps) {
   if (!detail || !preview || !stage) {
     return (
       <>
@@ -189,18 +265,6 @@ export function MedScheduleScreen({ detail, preview, stage, planned, notice, set
       <ViewOnlyHint canEdit={detail.can_edit} />
 
       {stage === "closed" && <Empty>{s.closed}</Empty>}
-
-      {stage === "pending" && preview.kind === "prn" && (
-        <Section id="schedule-preview" title={s.previewTitle}>
-          <p>{s.prnIntro}</p>
-          <form action={setSchedule}>
-            <input type="hidden" name="medicationId" value={m.id} />
-            <Button type="submit" disabled={!detail.can_edit}>
-              {s.prnConfirm}
-            </Button>
-          </form>
-        </Section>
-      )}
 
       {stage === "pending" && preview.kind !== "prn" && (
         <Section id="schedule-preview" title={s.previewTitle}>
@@ -269,9 +333,17 @@ export function MedScheduleScreen({ detail, preview, stage, planned, notice, set
         </Section>
       )}
 
-      <div className="flex flex-col gap-2">
-        <SoonButton label={s.stop} />
-      </div>
+      {(m.status === "active" || m.status === "unknown") && (
+        <Section id="schedule-stop" title={s.stop}>
+          <p className="text-muted-foreground">{s.stopHint}</p>
+          <form action={stop}>
+            <input type="hidden" name="medicationId" value={m.id} />
+            <Button type="submit" variant="outline" disabled={!detail.can_edit}>
+              {s.stop}
+            </Button>
+          </form>
+        </Section>
+      )}
     </>
   );
 }

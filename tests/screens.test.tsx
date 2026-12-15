@@ -183,12 +183,15 @@ describe("UI-2 화면별 렌더링", () => {
     expect(out).toContain(ko.demo.share.bearer);
   });
 
+  // 김지훈이 08:00에 체크한 지 10분 뒤(본인·30분 안이라 취소 버튼이 보임)
+  const medsTime = { now: "2026-12-11T08:10:00+09:00", userId: "u-jihun" };
+
   it("SCR-10·11 복약: 체크·취소 버튼, 보기 전용이면 비활성, 일정 화면", async () => {
     const ctx = await setup();
     const doses = await ctx.repo.listDosesOn("p-youngsoo", TODAY);
     const meds = await ctx.repo.listMedications("p-youngsoo");
     const out = html(
-      <MedsScreen selected={ctx.selected} today={TODAY} doses={doses} medications={meds} notice="복약을 체크했습니다." checkDose={noop} cancelDose={noop} />,
+      <MedsScreen {...medsTime} selected={ctx.selected} today={TODAY} doses={doses} medications={meds} notice="복약을 체크했습니다." checkDose={noop} cancelDose={noop} answerRecheck={noop} />,
     );
     expect(out).toContain("복약을 체크했습니다.");
     expect(out).toContain(`>${ko.demo.dose.cancel}</button>`);
@@ -197,7 +200,7 @@ describe("UI-2 화면별 렌더링", () => {
 
     const viewOnly = await setup(jieunViewOnly);
     const ro = html(
-      <MedsScreen selected={viewOnly.selected} today={TODAY} doses={doses} medications={meds} notice={null} checkDose={noop} cancelDose={noop} />,
+      <MedsScreen {...medsTime} selected={viewOnly.selected} today={TODAY} doses={doses} medications={meds} notice={null} checkDose={noop} cancelDose={noop} answerRecheck={noop} />,
     );
     expect(ro).toContain(ko.demo.viewOnlyHint);
     expect(isDisabled(attrsOf(ro, "button", ko.demo.dose.check))).toBe(true);
@@ -213,6 +216,8 @@ describe("UI-2 화면별 렌더링", () => {
         notice={null}
         setSchedule={noop}
         logPrn={noop}
+
+        stop={noop}
       />,
     );
     expect(sched).toContain("08:00");

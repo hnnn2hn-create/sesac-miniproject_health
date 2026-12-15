@@ -52,7 +52,12 @@ export const ko = {
       prn_logged: "복용을 기록했습니다.",
       share_revoked: "링크를 폐기했습니다.",
       share_unlocked: "잠금을 풀었습니다.",
+      recheck_yes: "계속 먹는 약으로 저장했습니다.",
+      recheck_no: "복용이 끝난 약으로 저장했습니다.",
+      med_stopped: "복용을 그만두었습니다. 체크하지 않은 앞으로의 일정은 지웠습니다.",
     },
+    /** 시연에서 두 가족 계정을 나란히 볼 때 쓰는 사용자 바꾸기(로그인 화면 아님). */
+    actingUser: "지금 사용하는 사람(시연)",
     home: {
       unconfirmedDocs: (n: number) => `확인 필요 서류 ${n}건`,
       pendingStatus: { needs_review: "확인 대기", manual: "직접 입력 필요", failed: "직접 입력 필요", extracting: "정리 중", verifying: "가림 확인 중" } as Record<string, string>,
@@ -72,6 +77,11 @@ export const ko = {
       notChecked: "○ 아직 체크 전",
       check: "체크",
       cancel: "체크 취소",
+      missed: "놓침",
+      scheduled: "예정",
+      done: "완료",
+      notYet: "예정 시각 2시간 전부터 체크할 수 있어요.",
+      polling: "3초마다 가족의 체크를 다시 불러옵니다.",
     },
     upload: {
       title: "서류 올리기",
@@ -382,6 +392,8 @@ export const ko = {
       recheckTitle: "아직 복용 중인가요?",
       recheckPastEnd: (end: string | null) => `복용 끝나는 날(${end ?? "-"})이 지났습니다.`,
       recheckPeriodic: "확인한 지 30일이 지났습니다.",
+      recheckYes: "네, 계속 먹어요",
+      recheckNo: "아니요, 그만 먹어요",
       pastEnd: "끝나는 날 지남 · 확인 필요",
     },
     schedule: {
@@ -407,7 +419,7 @@ export const ko = {
       confirm: "이 일정으로 확인",
       save: "바뀐 시각 저장",
       prnIntro: "필요할 때 먹는 약이라 정해진 시각 일정을 만들지 않습니다. 먹을 때마다 기록해 주세요.",
-      prnConfirm: "필요할 때 먹는 약으로 확인",
+      stopHint: "그만두면 체크하지 않은 앞으로의 일정이 지워집니다. 이미 체크한 기록은 남습니다.",
       prnLog: "지금 먹었어요(기록)",
       prnLogs: "최근 기록",
       prnLogLine: (name: string, at: string) => `${at} · ${name}`,

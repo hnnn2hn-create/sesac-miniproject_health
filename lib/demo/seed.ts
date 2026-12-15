@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { addDays, daysBetween, isValidDate, kstTimestamp } from "@/lib/date/kst";
 import type { DemoStore, MedicationDose, MedicationLog } from "@/lib/data/types";
+import { parseRegimen } from "@/lib/meds/regimen";
 import { matchDepartment } from "@/lib/records/departments";
 
 const RELATIVE_DATE = /^today(?:([+-])(\d{1,4}))?$/;
@@ -304,7 +305,8 @@ function toStore(seed: SeedInput, today: string): DemoStore {
       times_per_day: m.times_per_day,
       total_days: m.total_days,
       instructions_raw: m.instructions,
-      is_prn: false,
+      // 확정 때 M-06 파서가 정하는 값(S4-2)
+      is_prn: parseRegimen({ times_per_day: m.times_per_day, total_days: m.total_days, instructions_raw: m.instructions }).kind === "prn",
       course_start: start,
       expected_end_date: end,
       status: end < today ? "ended" : "active",

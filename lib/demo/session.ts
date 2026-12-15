@@ -11,6 +11,8 @@ import { DemoStoreMissingError } from "./store-file";
 
 /** 선택한 프로필을 기억하는 쿠키(탭을 옮겨도 유지). 값은 프로필 ID뿐이다. */
 export const PROFILE_COOKIE = "mvp_demo_profile";
+/** 시연에서 지금 사용하는 사람(두 가족 계정의 동기화를 브라우저 두 개로 보려고). 값은 사용자 ID뿐, 로그인 아님. */
+export const USER_COOKIE = "mvp_demo_user";
 
 export type DemoContext = {
   repo: Repository;
@@ -32,10 +34,11 @@ export const loadDemo = cache(async (): Promise<DemoContext | null> => {
   requireDemo();
   let repo: Repository;
   try {
-    repo = getRepository();
+    const jar = await cookies();
+    repo = getRepository(jar.get(USER_COOKIE)?.value);
     const me = await repo.getCurrentUser();
     const profiles = await repo.listProfiles();
-    const wanted = (await cookies()).get(PROFILE_COOKIE)?.value;
+    const wanted = jar.get(PROFILE_COOKIE)?.value;
     const selected = profiles.find((p) => p.profile.id === wanted) ?? profiles[0];
     return { repo, me, profiles, selected };
   } catch (e) {

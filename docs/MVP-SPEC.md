@@ -224,6 +224,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 체크·취소(update), TR-7, 3초 폴링, 30일 주기 재확인·종료 재확인. Realtime·S-05는 만들지 않는다(Stage 1)
 - 완료 기준: 2계정 같은 상태 5초 안 반영(폴링 5회), 놓침 표시(F-05-R6 기준), 보기 전용 사용자 체크 불가, 위 AC 통과
 - 규모: M
+- 이월: Supabase 저장소 구현·실제 DB 2계정 폴링과 medications 사용자 update 열 좁히기(is_prn·status 등 RPC 우회) → 클라우드 연결 증분. 오프라인 체크 비활성·"연결 후 체크"(E5) → S5-3. 병합으로 PRN 여부가 바뀐 약의 시각 규칙 자동 정리 없음. 시연 "지금 사용하는 사람" 바꾸기는 /meds에만
 
 #### S4-3 (결번) 직접 등록 복약 → Stage 1
 - 최소 MVP 조정(2026-12-11)으로 F-12를 Stage 1로 옮겼다. 증분 ID는 다시 쓰지 않는다
@@ -327,7 +328,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S3-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). share_links·RLS(select만, 비밀 열 권한 없음)·TR-3·create/resolve/revoke/unlock_share_link·purge_snapshot(pg_cron `15 15 * * *`, 만료·폐기 6일 뒤). 토큰은 SHA-256 해시만 저장, PIN은 소금+해시, 5회 잠금. `/s/[token]` GET은 버튼만·POST(서버 동작)에서 조회, proxy가 헤더 3종. 상태값에 `not_found` 추가, 스냅샷에 머리글용 이름·나이. PDF `/card/pdf`(AC-F04-17 1쪽), 한글 줄바꿈 콜백·Vercel 폰트 추적, S3-0 스파이크 파일 정리, 카드 A블록은 `isTakingNow`. 새 패키지 없음. 검증 기록 docs/verification/S3-2.md |
 | S3-3 | S | | | | |
 | S4-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 사용량 한도로 한 번 끊긴 뒤 이어서). M-06 용법 파서·dose 계획은 순수 함수(`lib/meds`), DB는 `set_medication_schedule`(PRN 여부는 서버가 파서로 재계산)·`extend_doses`·status unknown 정리(pg_cron `5 15 * * *` 2개, jobs 행 없음). 시각 바꾸기도 같은 함수(체크 없는 미래 dose만 다시 만듦). AC-F05-3·4·7·14 때문에 medication_logs 표·RLS·열 권한을 당겨 만듦(TR-7 트리거·폴링은 S4-2). 시드에 미리보기 전 약 2개(1일 3회·통증 시). 새 패키지 없음. 검증 기록 docs/verification/S4-1.md |
-| S4-2 | M | | | | |
+| S4-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). 3초 폴링(router.refresh, 화면 보일 때만), 놓침은 조회 때 계산, 체크는 예정 2시간 전부터·active 약만, 취소는 본인 30분·canceled_at = now()(TR-7). 범용 TR-7 트리거 1개(invoker) 5개 표. answer_medication_recheck·stop_medication(미래 dose 정리, 감사). S4-1 검토 6건 반영(schedules 직접 쓰기 회수, 취소만 된 미래 dose 삭제, PRN은 확정 때 저장·불일치 거부, extend_doses 약별 예외+ops_alerts). 시연 두 계정은 /meds "지금 사용하는 사람"(쿠키, 로그인 아님), 실제 브라우저 2개 5회 최대 1.99초. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S4-2.md |
 | S4-3 | — | | | | 결번: 최소 MVP 조정으로 F-12 Stage 1(2026-12-11) |
 | S4-4 | S | | | | v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S |
 | S4-5 | M | | | | v1.12 신규: F-15 웹 푸시 |

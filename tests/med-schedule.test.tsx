@@ -278,8 +278,9 @@ describe("시연 저장소 일정 확인(set_medication_schedule과 같은 규�
     const repo = createMemoryRepository(store, { now: at("2026-12-22T10:00:00+09:00") });
     const { medication } = await repo.getMedication("med-acetaminophen");
     expect(parseRegimen(medication).kind).toBe("prn");
-    await expectCode(repo.logPrnDose("med-acetaminophen"), "invalid"); // 확인 전에는 PRN이 아니다
+    expect(medication.is_prn).toBe(true); // S4-2: 확정 때 파서 결과로 저장
     await expectCode(repo.setMedicationSchedule("med-acetaminophen", ["08:00"], true), "invalid");
+    await expectCode(repo.setMedicationSchedule("med-acetaminophen", ["08:00"], false), "invalid"); // 저장값과 다른 PRN 여부는 거부
     expect(await repo.setMedicationSchedule("med-acetaminophen", [], true)).toBe(0);
     expect(store.medication_doses.filter((d) => d.medication_id === "med-acetaminophen")).toHaveLength(0);
     await repo.logPrnDose("med-acetaminophen");
@@ -387,6 +388,8 @@ describe("화면(SCR-10·11)", () => {
         notice={null}
         setSchedule={noop}
         logPrn={noop}
+
+        stop={noop}
       />,
     );
     expect(out).toContain(ko.demo.schedule.previewTitle);
@@ -396,7 +399,7 @@ describe("화면(SCR-10·11)", () => {
     expect(out).toContain(`>${ko.demo.schedule.confirm}</button>`);
   });
 
-  it("AC-F05-14 PRN: 확인 전에는 PRN 확인 버튼, 확인 뒤에는 수동 기록 버튼", async () => {
+  it("AC-F05-14 PRN: 시각 칸 없이 수동 기록 버튼(확정 때 PRN으로 저장된 약)", async () => {
     const store = demoStore();
     const repo = createMemoryRepository(store, { now: at("2026-12-22T10:00:00+09:00") });
     const render = async () => {
@@ -410,13 +413,14 @@ describe("화면(SCR-10·11)", () => {
           notice={null}
           setSchedule={noop}
           logPrn={noop}
+
+          stop={noop}
         />,
       );
     };
     const before = await render();
-    expect(before).toContain(`>${ko.demo.schedule.prnConfirm}</button>`);
+    expect(before).toContain(`>${ko.demo.schedule.prnLog}</button>`);
     expect(before).not.toContain('type="time"');
-    await repo.setMedicationSchedule("med-acetaminophen", [], true);
     await repo.logPrnDose("med-acetaminophen");
     const after = await render();
     expect(after).toContain(`>${ko.demo.schedule.prnLog}</button>`);
@@ -434,6 +438,9 @@ describe("화면(SCR-10·11)", () => {
     const out = html(
       <MedsScreen
         selected={selected}
+        now="2026-12-22T10:00:00+09:00"
+        userId="u-jieun"
+        answerRecheck={noop}
         today={TODAY}
         doses={[]}
         medications={meds}
