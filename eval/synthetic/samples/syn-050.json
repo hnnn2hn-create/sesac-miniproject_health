@@ -2,20 +2,20 @@
   "id": "syn-050",
   "split": "test",
   "form": {
-    "patient": "라보람",
-    "rrn": "680522-1314249",
-    "institution": "가상정형외과의원",
-    "issued": "2026-11-09",
-    "department": "정형외과",
+    "patient": "자보람",
+    "rrn": "581217-2062338",
+    "institution": "표본정형외과의원",
+    "issued": "2026-04-27",
+    "department": null,
     "diagnosisCode": null,
     "items": [
       {
-        "name": "레보티록신나트륨정 0.1mg",
-        "dose": 2,
+        "name": "치오프라정200mg",
+        "dose": 1,
         "unit": "정",
         "times": 1,
-        "days": 7,
-        "instructions": "필요할 때"
+        "days": 5,
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-11-09",
+      "value": "2026-04-27",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "가상정형외과의원",
+      "value": "표본정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-11-09",
+        "value": "2026-04-27",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -68,17 +68,18 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "정형외과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "레보티록신나트륨정 0.1mg",
+            "value": "치오프라정200mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -86,7 +87,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +111,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +119,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

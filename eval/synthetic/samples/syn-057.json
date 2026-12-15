@@ -2,20 +2,20 @@
   "id": "syn-057",
   "split": "train",
   "form": {
-    "patient": "바라온",
-    "rrn": "970703-1425717",
-    "institution": "시험정형외과의원",
-    "issued": "2026-06-03",
-    "department": "정형외과",
+    "patient": "사가람",
+    "rrn": "770927-2819328",
+    "institution": "모의정형외과의원",
+    "issued": "2026-05-21",
+    "department": null,
     "diagnosisCode": null,
     "items": [
       {
-        "name": "메트포르민염산염정 500mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 1,
+        "name": "삼성오셀타캡슐45mg",
+        "dose": 2,
+        "unit": "캡슐",
+        "times": 2,
         "days": 28,
-        "instructions": "아침 식후 30분"
+        "instructions": "아침·저녁 식후 30분"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-06-03",
+      "value": "2026-05-21",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "시험정형외과의원",
+      "value": "모의정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-06-03",
+        "value": "2026-05-21",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -68,17 +68,18 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "정형외과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "메트포르민염산염정 500mg",
+            "value": "삼성오셀타캡슐45mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -86,7 +87,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -94,7 +95,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -102,7 +103,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +119,7 @@
             }
           },
           "instructions": {
-            "value": "아침 식후 30분",
+            "value": "아침·저녁 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

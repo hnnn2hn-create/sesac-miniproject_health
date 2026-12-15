@@ -2,19 +2,19 @@
   "id": "syn-041",
   "split": "test",
   "form": {
-    "patient": "자상민",
-    "rrn": "950716-1985070",
-    "institution": "시험피부과의원",
-    "issued": "2026-09-03",
+    "patient": "자누리",
+    "rrn": "920926-2198989",
+    "institution": "예시피부과의원",
+    "issued": "2026-02-12",
     "department": "피부과",
     "diagnosisCode": "K21.0",
     "items": [
       {
-        "name": "모사프리드시트르산염정 5mg",
+        "name": "리라젠타듀오서방정2.5/1000밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 1,
-        "days": 5,
+        "days": 28,
         "instructions": "아침 식후 30분"
       }
     ]
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-09-03",
+      "value": "2026-02-12",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "시험피부과의원",
+      "value": "예시피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-09-03",
+        "value": "2026-02-12",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -77,7 +77,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "모사프리드시트르산염정 5mg",
+            "value": "리라젠타듀오서방정2.5/1000밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -109,7 +109,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,

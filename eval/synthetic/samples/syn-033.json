@@ -2,36 +2,36 @@
   "id": "syn-033",
   "split": "test",
   "form": {
-    "patient": "라라온",
-    "rrn": "741102-1320705",
+    "patient": "다보람",
+    "rrn": "831022-1489127",
     "institution": "예시이비인후과의원",
-    "issued": "2026-04-15",
-    "department": "이비인후과",
+    "issued": "2026-05-04",
+    "department": null,
     "diagnosisCode": "L30.9",
     "items": [
       {
-        "name": "시타글립틴정 100mg",
-        "dose": 1,
+        "name": "벤클렉스타정100밀리그램",
+        "dose": 0.5,
         "unit": "정",
         "times": 1,
         "days": 30,
-        "instructions": "필요할 때"
+        "instructions": "아침 식후 30분"
       },
       {
-        "name": "판토프라졸나트륨정 40mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 2,
-        "days": 28,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "암브록솔염산염정 30mg",
+        "name": "콜킨정",
         "dose": 2,
         "unit": "정",
         "times": 2,
         "days": 3,
-        "instructions": "식후 30분"
+        "instructions": "취침 전"
+      },
+      {
+        "name": "글루파엑스알서방정1000밀리그램",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 14,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-04-15",
+      "value": "2026-05-04",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-04-15",
+        "value": "2026-05-04",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,17 +83,18 @@
         }
       },
       "department": {
-        "value": "이비인후과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "시타글립틴정 100mg",
+            "value": "벤클렉스타정100밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -101,7 +102,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 0.5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -133,7 +134,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "아침 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -143,57 +144,7 @@
         },
         {
           "drug_name": {
-            "value": "판토프라졸나트륨정 40mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 28,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "암브록솔염산염정 30mg",
+            "value": "콜킨정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -233,7 +184,57 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "글루파엑스알서방정1000밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

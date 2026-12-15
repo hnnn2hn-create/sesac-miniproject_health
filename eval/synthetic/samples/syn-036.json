@@ -2,36 +2,36 @@
   "id": "syn-036",
   "split": "train",
   "form": {
-    "patient": "라상민",
-    "rrn": "050128-4212397",
-    "institution": "예시의원",
-    "issued": "2026-01-11",
+    "patient": "자새봄",
+    "rrn": "491120-1549156",
+    "institution": "가상의원",
+    "issued": "2026-03-11",
     "department": null,
-    "diagnosisCode": "K21.0",
+    "diagnosisCode": "M54.5",
     "items": [
       {
-        "name": "아세클로페낙정 100mg",
+        "name": "네오카틴정",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 28,
-        "instructions": "아침 식후 30분"
-      },
-      {
-        "name": "레바미피드정 100mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
-        "days": 7,
+        "days": 14,
         "instructions": "식후 30분"
       },
       {
-        "name": "세파클러캡슐 250mg",
-        "dose": 1,
-        "unit": "캡슐",
+        "name": "넥스콜린정10밀리그램",
+        "dose": 2,
+        "unit": "정",
         "times": 2,
-        "days": 7,
-        "instructions": "식후 30분"
+        "days": 28,
+        "instructions": "필요할 때"
+      },
+      {
+        "name": "도네플러스정10/20밀리그램",
+        "dose": 0.5,
+        "unit": "정",
+        "times": 1,
+        "days": 28,
+        "instructions": "필요할 때"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-11",
+      "value": "2026-03-11",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "예시의원",
+      "value": "가상의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-11",
+        "value": "2026-03-11",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,7 +75,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "K21.0",
+        "value": "M54.5",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -94,7 +94,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "아세클로페낙정 100mg",
+            "value": "네오카틴정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,57 +126,7 @@
             }
           },
           "total_days": {
-            "value": 28,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "레바미피드정 100mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 7,
+            "value": 14,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -194,7 +144,7 @@
         },
         {
           "drug_name": {
-            "value": "세파클러캡슐 250mg",
+            "value": "넥스콜린정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -202,7 +152,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -210,7 +160,7 @@
             }
           },
           "dose_unit": {
-            "value": "캡슐",
+            "value": "정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -226,7 +176,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -234,7 +184,57 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "필요할 때",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "도네플러스정10/20밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 0.5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,

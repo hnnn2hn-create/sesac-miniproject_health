@@ -2,36 +2,36 @@
   "id": "syn-010",
   "split": "test",
   "form": {
-    "patient": "마보람",
-    "rrn": "630318-1684595",
-    "institution": "예시가정의학과의원",
-    "issued": "2026-01-26",
-    "department": "가정의학과",
+    "patient": "마누리",
+    "rrn": "510416-1899879",
+    "institution": "시험가정의학과의원",
+    "issued": "2026-08-04",
+    "department": null,
     "diagnosisCode": null,
     "items": [
       {
-        "name": "알프라졸람정 0.25mg",
-        "dose": 2,
+        "name": "라자렉트정",
+        "dose": 1,
         "unit": "정",
-        "times": 1,
-        "days": 14,
+        "times": 2,
+        "days": 7,
         "instructions": "식후 30분"
       },
       {
-        "name": "에소메프라졸마그네슘캡슐 20mg",
-        "dose": 0.5,
-        "unit": "캡슐",
-        "times": 3,
-        "days": 7,
-        "instructions": "취침 전"
-      },
-      {
-        "name": "텔미사르탄정 40mg",
+        "name": "넥스콜린정10밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 3,
-        "instructions": "아침 식후 30분"
+        "days": 28,
+        "instructions": "아침·저녁 식후 30분"
+      },
+      {
+        "name": "가바티론캡슐300밀리그램",
+        "dose": 1,
+        "unit": "캡슐",
+        "times": 2,
+        "days": 14,
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-26",
+      "value": "2026-08-04",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "예시가정의학과의원",
+      "value": "시험가정의학과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-26",
+        "value": "2026-08-04",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -84,17 +84,18 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "가정의학과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "알프라졸람정 0.25mg",
+            "value": "라자렉트정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -102,7 +103,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +119,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,7 +127,7 @@
             }
           },
           "total_days": {
-            "value": 14,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -144,57 +145,7 @@
         },
         {
           "drug_name": {
-            "value": "에소메프라졸마그네슘캡슐 20mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "캡슐",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 7,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "취침 전",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "텔미사르탄정 40mg",
+            "value": "넥스콜린정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -226,7 +177,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -234,7 +185,57 @@
             }
           },
           "instructions": {
-            "value": "아침 식후 30분",
+            "value": "아침·저녁 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "가바티론캡슐300밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "캡슐",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

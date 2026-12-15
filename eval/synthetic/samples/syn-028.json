@@ -2,18 +2,18 @@
   "id": "syn-028",
   "split": "test",
   "form": {
-    "patient": "가예시",
-    "rrn": "600806-1409687",
-    "institution": "가상내과의원",
-    "issued": "2026-07-26",
+    "patient": "차시험",
+    "rrn": "980816-1852747",
+    "institution": "예시내과의원",
+    "issued": "2026-05-15",
     "department": "내과",
-    "diagnosisCode": "I10",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "시타글립틴정 100mg",
-        "dose": 0.5,
+        "name": "칸데큐어정16밀리그램",
+        "dose": 1,
         "unit": "정",
-        "times": 1,
+        "times": 3,
         "days": 7,
         "instructions": "필요할 때"
       }
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-26",
+      "value": "2026-05-15",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "가상내과의원",
+      "value": "예시내과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-26",
+        "value": "2026-05-15",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,12 +59,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "I10",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": "내과",
@@ -77,7 +78,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "시타글립틴정 100mg",
+            "value": "칸데큐어정16밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -85,7 +86,7 @@
             }
           },
           "dose_per_time": {
-            "value": 0.5,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -101,7 +102,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,

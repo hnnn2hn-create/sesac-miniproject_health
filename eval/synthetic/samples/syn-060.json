@@ -2,28 +2,28 @@
   "id": "syn-060",
   "split": "train",
   "form": {
-    "patient": "사가람",
-    "rrn": "450401-1823965",
+    "patient": "사표본",
+    "rrn": "731213-2370410",
     "institution": "가상피부과의원",
-    "issued": "2026-08-08",
-    "department": "피부과",
-    "diagnosisCode": "E11.9",
+    "issued": "2026-11-27",
+    "department": null,
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "텔미사르탄정 40mg",
+        "name": "진프라그정",
         "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 7,
-        "instructions": "취침 전"
+        "times": 2,
+        "days": 28,
+        "instructions": "필요할 때"
       },
       {
-        "name": "에페리손염산염정 50mg",
-        "dose": 2,
+        "name": "대원아시클로버정",
+        "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 7,
-        "instructions": "필요할 때"
+        "times": 2,
+        "days": 14,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-08",
+      "value": "2026-11-27",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-08",
+        "value": "2026-11-27",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,25 +67,27 @@
         }
       },
       "diagnosis_code": {
-        "value": "E11.9",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "피부과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "텔미사르탄정 40mg",
+            "value": "진프라그정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -109,7 +111,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -117,7 +119,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,7 +127,7 @@
             }
           },
           "instructions": {
-            "value": "취침 전",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -135,7 +137,7 @@
         },
         {
           "drug_name": {
-            "value": "에페리손염산염정 50mg",
+            "value": "대원아시클로버정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -143,7 +145,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -159,7 +161,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -167,7 +169,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 14,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -175,7 +177,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

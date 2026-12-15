@@ -10,7 +10,7 @@ export const ALLOWED_PUBLIC_VARS = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUP
 export const SERVICE_ROLE_ALLOWED_DIR = "lib/worker/";
 export const SERVICE_ROLE_ALLOWED_FILE = "lib/server/signed-url.ts";
 
-const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".omc", "docs", "out", "supabase"]);
+const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".omc", ".claude", "docs", "out", "supabase"]);
 const CODE_EXT = /\.(?:[cm]?[jt]sx?)$/;
 const ENV_FILE = /^\.env(?:\..+)?$/;
 const PUBLIC_VAR = /NEXT_PUBLIC_[A-Z0-9_]+/g;

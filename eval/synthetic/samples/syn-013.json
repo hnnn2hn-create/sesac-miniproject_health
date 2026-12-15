@@ -2,36 +2,36 @@
   "id": "syn-013",
   "split": "train",
   "form": {
-    "patient": "사보람",
-    "rrn": "430326-2448079",
-    "institution": "모의이비인후과의원",
-    "issued": "2026-11-04",
+    "patient": "다누리",
+    "rrn": "960118-2619394",
+    "institution": "시험이비인후과의원",
+    "issued": "2026-07-22",
     "department": "이비인후과",
-    "diagnosisCode": "E11.9",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "클로피도그렐황산수소염정 75mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
-        "days": 14,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "모사프리드시트르산염정 5mg",
+        "name": "오르필롱서방캡슐300밀리그램",
         "dose": 0.5,
-        "unit": "정",
-        "times": 2,
+        "unit": "캡슐",
+        "times": 3,
         "days": 28,
         "instructions": "필요할 때"
       },
       {
-        "name": "세파클러캡슐 250mg",
-        "dose": 2,
-        "unit": "캡슐",
-        "times": 1,
-        "days": 3,
+        "name": "토피정25밀리그램",
+        "dose": 0.5,
+        "unit": "정",
+        "times": 2,
+        "days": 7,
         "instructions": "아침·저녁 식후 30분"
+      },
+      {
+        "name": "텔미라정80밀리그램",
+        "dose": 2,
+        "unit": "정",
+        "times": 2,
+        "days": 30,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-11-04",
+      "value": "2026-07-22",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "모의이비인후과의원",
+      "value": "시험이비인후과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-11-04",
+        "value": "2026-07-22",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,12 +75,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "E11.9",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": "이비인후과",
@@ -93,7 +94,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "클로피도그렐황산수소염정 75mg",
+            "value": "오르필롱서방캡슐300밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -101,7 +102,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 0.5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -109,7 +110,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,7 +126,7 @@
             }
           },
           "total_days": {
-            "value": 14,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -133,7 +134,7 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -143,7 +144,7 @@
         },
         {
           "drug_name": {
-            "value": "모사프리드시트르산염정 5mg",
+            "value": "토피정25밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -175,7 +176,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -183,7 +184,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "아침·저녁 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -193,7 +194,7 @@
         },
         {
           "drug_name": {
-            "value": "세파클러캡슐 250mg",
+            "value": "텔미라정80밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -209,7 +210,7 @@
             }
           },
           "dose_unit": {
-            "value": "캡슐",
+            "value": "정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -217,7 +218,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -225,7 +226,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 30,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -233,7 +234,7 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

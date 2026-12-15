@@ -2,7 +2,7 @@
 // - eval/synthetic/manifest.json: 시드·약 목록 출처·분할(저장소에 올림)
 // - eval/synthetic/samples/<id>.json: 인쇄 값(가상)과 정답(부록 A 1.3.0)(저장소에 올림)
 // - eval/synthetic/images/<id>.jpg: 서식 이미지(다시 만들 수 있어 올리지 않음). 실촬영 분할(D-11b)용으로 인쇄할 때 쓴다.
-// 약 목록 기본값은 손수 만든 예시(eval/drugs/fixture.csv). 식약처 원본을 내려받았으면 --drugs로 넘긴다(eval/SOURCES.md).
+// 약 목록 기본값은 심평원 약가마스터 표본(eval/drugs/hira-sample.csv, 공공데이터포털·공공누리 제1유형). 다른 목록은 --drugs로 넘긴다(eval/SOURCES.md).
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -19,7 +19,7 @@ function arg(name: string): string | null {
 }
 
 async function main() {
-  const drugsPath = arg("--drugs") ?? join(process.cwd(), "eval", "drugs", "fixture.csv");
+  const drugsPath = arg("--drugs") ?? join(process.cwd(), "eval", "drugs", "hira-sample.csv");
   const csv = readFileSync(drugsPath, "utf8");
   const drugs = parseDrugCsv(csv);
   const samples = generateSynthetic(drugs, EVAL_SEED);

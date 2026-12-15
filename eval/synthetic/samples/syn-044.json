@@ -2,20 +2,20 @@
   "id": "syn-044",
   "split": "test",
   "form": {
-    "patient": "마상민",
-    "rrn": "950315-2393093",
-    "institution": "예시정형외과의원",
-    "issued": "2026-07-21",
-    "department": null,
-    "diagnosisCode": null,
+    "patient": "가시험",
+    "rrn": "901007-1173796",
+    "institution": "표본정형외과의원",
+    "issued": "2026-10-17",
+    "department": "정형외과",
+    "diagnosisCode": "E11.9",
     "items": [
       {
-        "name": "아세트아미노펜정 500mg",
-        "dose": 2,
+        "name": "레카핀정",
+        "dose": 1,
         "unit": "정",
         "times": 2,
-        "days": 14,
-        "instructions": "식전 30분"
+        "days": 7,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-21",
+      "value": "2026-10-17",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "예시정형외과의원",
+      "value": "표본정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-21",
+        "value": "2026-10-17",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,27 +59,25 @@
         }
       },
       "diagnosis_code": {
-        "value": null,
-        "confidence": 0,
+        "value": "E11.9",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "department": {
-        "value": null,
-        "confidence": 0,
+        "value": "정형외과",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "items": [
         {
           "drug_name": {
-            "value": "아세트아미노펜정 500mg",
+            "value": "레카핀정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -87,7 +85,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -111,7 +109,7 @@
             }
           },
           "total_days": {
-            "value": 14,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -119,7 +117,7 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

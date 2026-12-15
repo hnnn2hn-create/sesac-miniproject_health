@@ -2,44 +2,44 @@
   "id": "syn-023",
   "split": "test",
   "form": {
-    "patient": "마누리",
-    "rrn": "030927-3345807",
-    "institution": "시험피부과의원",
-    "issued": "2026-07-12",
+    "patient": "가새봄",
+    "rrn": "700920-1223679",
+    "institution": "예시피부과의원",
+    "issued": "2026-11-07",
     "department": "피부과",
     "diagnosisCode": null,
     "items": [
       {
-        "name": "발사르탄정 80mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
-        "days": 28,
-        "instructions": "필요할 때"
+        "name": "프레딕캡슐75밀리그램",
+        "dose": 2,
+        "unit": "캡슐",
+        "times": 1,
+        "days": 3,
+        "instructions": "식전 30분"
       },
       {
-        "name": "아세트아미노펜정 500mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
-        "days": 7,
-        "instructions": "취침 전"
-      },
-      {
-        "name": "졸피뎀타르타르산염정 10mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
-        "days": 28,
-        "instructions": "취침 전"
-      },
-      {
-        "name": "모사프리드시트르산염정 5mg",
+        "name": "보령부스파정15mg",
         "dose": 1,
         "unit": "정",
         "times": 2,
-        "days": 7,
-        "instructions": "필요할 때"
+        "days": 30,
+        "instructions": "식전 30분"
+      },
+      {
+        "name": "엘다라필정20밀리그램",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 30,
+        "instructions": "취침 전"
+      },
+      {
+        "name": "잘레딥캡슐10밀리그램",
+        "dose": 1,
+        "unit": "캡슐",
+        "times": 3,
+        "days": 14,
+        "instructions": "식전 30분"
       }
     ]
   },
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-12",
+      "value": "2026-11-07",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -56,7 +56,7 @@
       }
     },
     "institution": {
-      "value": "시험피부과의원",
+      "value": "예시피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-12",
+        "value": "2026-11-07",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -102,7 +102,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "발사르탄정 80mg",
+            "value": "프레딕캡슐75밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +110,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +118,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,7 +126,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -134,7 +134,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -142,7 +142,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -152,107 +152,7 @@
         },
         {
           "drug_name": {
-            "value": "아세트아미노펜정 500mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 7,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "취침 전",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "졸피뎀타르타르산염정 10mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 28,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "취침 전",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "모사프리드시트르산염정 5mg",
+            "value": "보령부스파정15mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -284,7 +184,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 30,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -292,7 +192,107 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식전 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "엘다라필정20밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 30,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "잘레딥캡슐10밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "캡슐",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,

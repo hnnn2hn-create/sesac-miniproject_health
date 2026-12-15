@@ -2,36 +2,36 @@
   "id": "syn-016",
   "split": "test",
   "form": {
-    "patient": "라라온",
-    "rrn": "570618-2131855",
-    "institution": "가상정형외과의원",
-    "issued": "2026-11-11",
+    "patient": "차누리",
+    "rrn": "501116-2753859",
+    "institution": "표본정형외과의원",
+    "issued": "2026-01-17",
     "department": "정형외과",
-    "diagnosisCode": "M54.5",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "발사르탄정 80mg",
+        "name": "드로피진정",
         "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 30,
-        "instructions": "취침 전"
-      },
-      {
-        "name": "몬테루카스트나트륨정 10mg",
-        "dose": 0.5,
-        "unit": "정",
         "times": 1,
-        "days": 28,
-        "instructions": "필요할 때"
+        "days": 7,
+        "instructions": "아침·저녁 식후 30분"
       },
       {
-        "name": "아목시실린캡슐 500mg",
-        "dose": 2,
+        "name": "플루민캡슐10밀리그램",
+        "dose": 1,
         "unit": "캡슐",
-        "times": 2,
-        "days": 3,
+        "times": 1,
+        "days": 7,
         "instructions": "아침 식후 30분"
+      },
+      {
+        "name": "씨엘콕스캡슐200밀리그램",
+        "dose": 1,
+        "unit": "캡슐",
+        "times": 1,
+        "days": 5,
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-11-11",
+      "value": "2026-01-17",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "가상정형외과의원",
+      "value": "표본정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-11-11",
+        "value": "2026-01-17",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,12 +75,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "M54.5",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": "정형외과",
@@ -93,7 +94,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "발사르탄정 80mg",
+            "value": "드로피진정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -117,56 +118,6 @@
             }
           },
           "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 30,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "취침 전",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "몬테루카스트나트륨정 10mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
             "value": 1,
             "confidence": 1,
             "source": {
@@ -175,7 +126,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -183,7 +134,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "아침·저녁 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -193,7 +144,7 @@
         },
         {
           "drug_name": {
-            "value": "아목시실린캡슐 500mg",
+            "value": "플루민캡슐10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -201,7 +152,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -217,7 +168,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -225,7 +176,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -234,6 +185,56 @@
           },
           "instructions": {
             "value": "아침 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "씨엘콕스캡슐200밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "캡슐",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

@@ -2,43 +2,43 @@
   "id": "syn-020",
   "split": "train",
   "form": {
-    "patient": "다예시",
-    "rrn": "560526-2080352",
-    "institution": "시험정형외과의원",
-    "issued": "2026-02-26",
+    "patient": "차시험",
+    "rrn": "710804-2983459",
+    "institution": "모의정형외과의원",
+    "issued": "2026-10-12",
     "department": null,
-    "diagnosisCode": null,
+    "diagnosisCode": "K21.0",
     "items": [
       {
-        "name": "몬테루카스트나트륨정 10mg",
+        "name": "몬테스엠정",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 28,
+        "instructions": "식전 30분"
+      },
+      {
+        "name": "세트록정",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 3,
-        "instructions": "필요할 때"
+        "days": 14,
+        "instructions": "식전 30분"
       },
       {
-        "name": "텔미사르탄정 40mg",
+        "name": "오메프로에스정40밀리그램",
         "dose": 2,
         "unit": "정",
-        "times": 1,
+        "times": 3,
         "days": 14,
-        "instructions": "필요할 때"
+        "instructions": "식전 30분"
       },
       {
-        "name": "졸피뎀타르타르산염정 10mg",
+        "name": "엠스트롱정5밀리그램",
         "dose": 2,
         "unit": "정",
         "times": 2,
-        "days": 3,
-        "instructions": "아침 식후 30분"
-      },
-      {
-        "name": "아목시실린캡슐 500mg",
-        "dose": 1,
-        "unit": "캡슐",
-        "times": 3,
-        "days": 5,
+        "days": 28,
         "instructions": "아침 식후 30분"
       }
     ]
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-02-26",
+      "value": "2026-10-12",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -56,7 +56,7 @@
       }
     },
     "institution": {
-      "value": "시험정형외과의원",
+      "value": "모의정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-02-26",
+        "value": "2026-10-12",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,13 +83,12 @@
         }
       },
       "diagnosis_code": {
-        "value": null,
-        "confidence": 0,
+        "value": "K21.0",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "department": {
         "value": null,
@@ -103,7 +102,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "몬테루카스트나트륨정 10mg",
+            "value": "몬테스엠정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -127,7 +126,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -135,7 +134,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -143,7 +142,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -153,7 +152,7 @@
         },
         {
           "drug_name": {
-            "value": "텔미사르탄정 40mg",
+            "value": "세트록정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -161,7 +160,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -177,7 +176,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -193,7 +192,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -203,7 +202,57 @@
         },
         {
           "drug_name": {
-            "value": "졸피뎀타르타르산염정 10mg",
+            "value": "오메프로에스정40밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식전 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "엠스트롱정5밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -235,57 +284,7 @@
             }
           },
           "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "아목시실린캡슐 500mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "캡슐",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 5,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,

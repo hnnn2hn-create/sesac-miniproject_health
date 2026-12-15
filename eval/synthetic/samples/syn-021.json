@@ -2,19 +2,19 @@
   "id": "syn-021",
   "split": "train",
   "form": {
-    "patient": "라누리",
-    "rrn": "540912-1385149",
-    "institution": "표본피부과의원",
-    "issued": "2026-08-05",
+    "patient": "사다온",
+    "rrn": "950917-2125570",
+    "institution": "예시피부과의원",
+    "issued": "2026-03-05",
     "department": "피부과",
-    "diagnosisCode": "J06.9",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "세티리진염산염정 10mg",
+        "name": "네오에소정40밀리그램",
         "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 5,
+        "times": 1,
+        "days": 14,
         "instructions": "필요할 때"
       }
     ]
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-05",
+      "value": "2026-03-05",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "표본피부과의원",
+      "value": "예시피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-05",
+        "value": "2026-03-05",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,12 +59,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "J06.9",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": "피부과",
@@ -77,7 +78,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "세티리진염산염정 10mg",
+            "value": "네오에소정40밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -101,7 +102,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -109,7 +110,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 14,
             "confidence": 1,
             "source": {
               "page": 1,

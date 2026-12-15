@@ -2,44 +2,44 @@
   "id": "syn-054",
   "split": "train",
   "form": {
-    "patient": "아새봄",
-    "rrn": "971227-1741394",
-    "institution": "표본이비인후과의원",
-    "issued": "2026-01-24",
-    "department": "이비인후과",
+    "patient": "가다온",
+    "rrn": "421005-2330303",
+    "institution": "모의이비인후과의원",
+    "issued": "2026-05-05",
+    "department": null,
     "diagnosisCode": null,
     "items": [
       {
-        "name": "아세트아미노펜정 500mg",
+        "name": "자누그립틴정25밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 14,
-        "instructions": "식후 30분"
+        "days": 5,
+        "instructions": "아침 식후 30분"
       },
       {
-        "name": "로사르탄칼륨정 50mg",
+        "name": "몬테스엠정",
         "dose": 0.5,
         "unit": "정",
         "times": 1,
-        "days": 14,
-        "instructions": "아침·저녁 식후 30분"
-      },
-      {
-        "name": "글리메피리드정 2mg",
-        "dose": 2,
-        "unit": "정",
-        "times": 3,
         "days": 5,
         "instructions": "식후 30분"
       },
       {
-        "name": "에페리손염산염정 50mg",
+        "name": "테리락스엑스엘서방정",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 3,
-        "instructions": "식전 30분"
+        "days": 5,
+        "instructions": "아침 식후 30분"
+      },
+      {
+        "name": "알본정",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 28,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-24",
+      "value": "2026-05-05",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -56,7 +56,7 @@
       }
     },
     "institution": {
-      "value": "표본이비인후과의원",
+      "value": "모의이비인후과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-24",
+        "value": "2026-05-05",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -92,17 +92,18 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "이비인후과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "아세트아미노펜정 500mg",
+            "value": "자누그립틴정25밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -111,106 +112,6 @@
           },
           "dose_per_time": {
             "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 14,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "로사르탄칼륨정 50mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 14,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "글리메피리드정 2mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -242,6 +143,56 @@
             }
           },
           "instructions": {
+            "value": "아침 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "몬테스엠정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 0.5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
             "value": "식후 30분",
             "confidence": 1,
             "source": {
@@ -252,7 +203,7 @@
         },
         {
           "drug_name": {
-            "value": "에페리손염산염정 50mg",
+            "value": "테리락스엑스엘서방정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -284,7 +235,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -292,7 +243,57 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
+            "value": "아침 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "알본정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

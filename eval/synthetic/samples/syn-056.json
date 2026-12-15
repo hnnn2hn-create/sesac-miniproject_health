@@ -2,36 +2,36 @@
   "id": "syn-056",
   "split": "test",
   "form": {
-    "patient": "마가람",
-    "rrn": "031126-3453269",
-    "institution": "가상가정의학과의원",
-    "issued": "2026-07-08",
-    "department": null,
-    "diagnosisCode": "J06.9",
+    "patient": "나상민",
+    "rrn": "940309-1803988",
+    "institution": "예시가정의학과의원",
+    "issued": "2026-09-27",
+    "department": "가정의학과",
+    "diagnosisCode": "L30.9",
     "items": [
       {
-        "name": "판토프라졸나트륨정 40mg",
-        "dose": 1,
+        "name": "토파시닉정5밀리그램",
+        "dose": 0.5,
         "unit": "정",
         "times": 2,
+        "days": 7,
+        "instructions": "아침·저녁 식후 30분"
+      },
+      {
+        "name": "팜시딘정250밀리그램",
+        "dose": 2,
+        "unit": "정",
+        "times": 3,
         "days": 28,
         "instructions": "아침·저녁 식후 30분"
       },
       {
-        "name": "발사르탄정 80mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 1,
-        "days": 3,
-        "instructions": "필요할 때"
-      },
-      {
-        "name": "암로디핀베실산염정 5mg",
+        "name": "케이터민정",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 30,
-        "instructions": "취침 전"
+        "days": 7,
+        "instructions": "아침 식후 30분"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-08",
+      "value": "2026-09-27",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "가상가정의학과의원",
+      "value": "예시가정의학과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-08",
+        "value": "2026-09-27",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,7 +75,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "J06.9",
+        "value": "L30.9",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,18 +83,17 @@
         }
       },
       "department": {
-        "value": null,
-        "confidence": 0,
+        "value": "가정의학과",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "items": [
         {
           "drug_name": {
-            "value": "판토프라졸나트륨정 40mg",
+            "value": "토파시닉정5밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -102,7 +101,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 0.5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -119,6 +118,56 @@
           },
           "times_per_day": {
             "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 7,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "아침·저녁 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "팜시딘정250밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -144,57 +193,7 @@
         },
         {
           "drug_name": {
-            "value": "발사르탄정 80mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "필요할 때",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "암로디핀베실산염정 5mg",
+            "value": "케이터민정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -226,7 +225,7 @@
             }
           },
           "total_days": {
-            "value": 30,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -234,7 +233,7 @@
             }
           },
           "instructions": {
-            "value": "취침 전",
+            "value": "아침 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

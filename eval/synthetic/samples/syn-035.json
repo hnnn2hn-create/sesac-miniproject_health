@@ -2,20 +2,20 @@
   "id": "syn-035",
   "split": "test",
   "form": {
-    "patient": "라가람",
-    "rrn": "560715-2539903",
-    "institution": "모의정형외과의원",
-    "issued": "2026-08-06",
+    "patient": "차표본",
+    "rrn": "530111-1406157",
+    "institution": "예시정형외과의원",
+    "issued": "2026-07-17",
     "department": null,
-    "diagnosisCode": "K21.0",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "판토프라졸나트륨정 40mg",
+        "name": "건카베딜정12.5밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 7,
-        "instructions": "식후 30분"
+        "days": 3,
+        "instructions": "필요할 때"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-06",
+      "value": "2026-07-17",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "모의정형외과의원",
+      "value": "예시정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-06",
+        "value": "2026-07-17",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,12 +59,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "K21.0",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": null,
@@ -78,7 +79,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "판토프라졸나트륨정 40mg",
+            "value": "건카베딜정12.5밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +111,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +119,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,

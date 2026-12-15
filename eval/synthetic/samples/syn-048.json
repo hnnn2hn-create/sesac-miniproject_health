@@ -2,20 +2,20 @@
   "id": "syn-048",
   "split": "test",
   "form": {
-    "patient": "자표본",
-    "rrn": "560807-2502056",
-    "institution": "가상피부과의원",
-    "issued": "2026-01-17",
+    "patient": "차다온",
+    "rrn": "820927-1479064",
+    "institution": "모의피부과의원",
+    "issued": "2026-06-12",
     "department": "피부과",
-    "diagnosisCode": null,
+    "diagnosisCode": "I10",
     "items": [
       {
-        "name": "로수바스타틴칼슘정 5mg",
-        "dose": 1,
+        "name": "싸이플록정250밀리그램",
+        "dose": 0.5,
         "unit": "정",
         "times": 2,
-        "days": 5,
-        "instructions": "아침·저녁 식후 30분"
+        "days": 14,
+        "instructions": "식전 30분"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-17",
+      "value": "2026-06-12",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "가상피부과의원",
+      "value": "모의피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-17",
+        "value": "2026-06-12",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,13 +59,12 @@
         }
       },
       "diagnosis_code": {
-        "value": null,
-        "confidence": 0,
+        "value": "I10",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "department": {
         "value": "피부과",
@@ -78,7 +77,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "로수바스타틴칼슘정 5mg",
+            "value": "싸이플록정250밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -86,7 +85,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 0.5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +109,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 14,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +117,7 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,

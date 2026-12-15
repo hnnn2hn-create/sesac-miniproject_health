@@ -2,44 +2,44 @@
   "id": "syn-045",
   "split": "test",
   "form": {
-    "patient": "차표본",
-    "rrn": "530213-2028334",
+    "patient": "바라온",
+    "rrn": "920204-2695649",
     "institution": "예시내과의원",
-    "issued": "2026-05-08",
-    "department": null,
-    "diagnosisCode": "I10",
+    "issued": "2026-07-26",
+    "department": "내과",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "발사르탄정 80mg",
-        "dose": 1,
+        "name": "에포리스정",
+        "dose": 2,
+        "unit": "정",
+        "times": 1,
+        "days": 7,
+        "instructions": "취침 전"
+      },
+      {
+        "name": "디낙스정50밀리그램",
+        "dose": 2,
         "unit": "정",
         "times": 3,
-        "days": 3,
+        "days": 7,
+        "instructions": "취침 전"
+      },
+      {
+        "name": "테리락스엑스엘서방정",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 5,
         "instructions": "아침·저녁 식후 30분"
       },
       {
-        "name": "에소메프라졸마그네슘캡슐 20mg",
-        "dose": 1,
-        "unit": "캡슐",
+        "name": "씬지록신정50마이크로그램",
+        "dose": 2,
+        "unit": "정",
         "times": 1,
         "days": 3,
         "instructions": "식전 30분"
-      },
-      {
-        "name": "졸피뎀타르타르산염정 10mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
-        "days": 28,
-        "instructions": "아침·저녁 식후 30분"
-      },
-      {
-        "name": "세티리진염산염정 10mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 3,
-        "days": 5,
-        "instructions": "아침·저녁 식후 30분"
       }
     ]
   },
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-05-08",
+      "value": "2026-07-26",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-05-08",
+        "value": "2026-07-26",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,14 +83,6 @@
         }
       },
       "diagnosis_code": {
-        "value": "I10",
-        "confidence": 1,
-        "source": {
-          "page": 1,
-          "bbox": null
-        }
-      },
-      "department": {
         "value": null,
         "confidence": 0,
         "source": {
@@ -99,10 +91,18 @@
         },
         "absent_reason": "not_on_document"
       },
+      "department": {
+        "value": "내과",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
       "items": [
         {
           "drug_name": {
-            "value": "발사르탄정 80mg",
+            "value": "에포리스정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +110,57 @@
             }
           },
           "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
             "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 7,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "디낙스정50밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -134,7 +184,57 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 7,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "테리락스엑스엘서방정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -152,7 +252,7 @@
         },
         {
           "drug_name": {
-            "value": "에소메프라졸마그네슘캡슐 20mg",
+            "value": "씬지록신정50마이크로그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -160,7 +260,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -168,7 +268,7 @@
             }
           },
           "dose_unit": {
-            "value": "캡슐",
+            "value": "정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -193,106 +293,6 @@
           },
           "instructions": {
             "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "졸피뎀타르타르산염정 10mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 28,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "세티리진염산염정 10mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

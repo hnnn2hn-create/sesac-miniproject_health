@@ -2,20 +2,20 @@
   "id": "syn-011",
   "split": "train",
   "form": {
-    "patient": "마라온",
-    "rrn": "830119-1202344",
+    "patient": "라예시",
+    "rrn": "550216-2817057",
     "institution": "예시내과의원",
-    "issued": "2026-11-28",
+    "issued": "2026-02-04",
     "department": "내과",
     "diagnosisCode": null,
     "items": [
       {
-        "name": "메트포르민염산염정 500mg",
+        "name": "에스오메투정20밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 28,
-        "instructions": "아침 식후 30분"
+        "days": 14,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-11-28",
+      "value": "2026-02-04",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-11-28",
+        "value": "2026-02-04",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -78,7 +78,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "메트포르민염산염정 500mg",
+            "value": "에스오메투정20밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +110,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 14,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +118,7 @@
             }
           },
           "instructions": {
-            "value": "아침 식후 30분",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

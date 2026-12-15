@@ -2,44 +2,44 @@
   "id": "syn-024",
   "split": "train",
   "form": {
-    "patient": "차다온",
-    "rrn": "920502-1112497",
-    "institution": "예시정형외과의원",
-    "issued": "2026-08-27",
-    "department": "정형외과",
-    "diagnosisCode": "I10",
+    "patient": "마라온",
+    "rrn": "790624-1262487",
+    "institution": "시험정형외과의원",
+    "issued": "2026-09-01",
+    "department": null,
+    "diagnosisCode": "J06.9",
     "items": [
       {
-        "name": "아토르바스타틴칼슘정 10mg",
+        "name": "울탄정10밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 2,
         "days": 5,
-        "instructions": "필요할 때"
+        "instructions": "취침 전"
       },
       {
-        "name": "메트포르민염산염정 500mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 2,
-        "days": 28,
-        "instructions": "아침·저녁 식후 30분"
-      },
-      {
-        "name": "글리메피리드정 2mg",
+        "name": "리마프로몬정",
         "dose": 0.5,
-        "unit": "정",
-        "times": 2,
-        "days": 14,
-        "instructions": "필요할 때"
-      },
-      {
-        "name": "로라타딘정 10mg",
-        "dose": 1,
         "unit": "정",
         "times": 1,
         "days": 30,
-        "instructions": "식후 30분"
+        "instructions": "아침·저녁 식후 30분"
+      },
+      {
+        "name": "아세클론서방정",
+        "dose": 1,
+        "unit": "정",
+        "times": 3,
+        "days": 28,
+        "instructions": "식전 30분"
+      },
+      {
+        "name": "셀페리나정10밀리그램",
+        "dose": 0.5,
+        "unit": "정",
+        "times": 3,
+        "days": 28,
+        "instructions": "식전 30분"
       }
     ]
   },
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-27",
+      "value": "2026-09-01",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -56,7 +56,7 @@
       }
     },
     "institution": {
-      "value": "예시정형외과의원",
+      "value": "시험정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-27",
+        "value": "2026-09-01",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,7 +83,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "I10",
+        "value": "J06.9",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -91,17 +91,18 @@
         }
       },
       "department": {
-        "value": "정형외과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "아토르바스타틴칼슘정 10mg",
+            "value": "울탄정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -141,7 +142,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -151,57 +152,7 @@
         },
         {
           "drug_name": {
-            "value": "메트포르민염산염정 500mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 28,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "글리메피리드정 2mg",
+            "value": "리마프로몬정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -210,56 +161,6 @@
           },
           "dose_per_time": {
             "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 14,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "필요할 때",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "로라타딘정 10mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -291,7 +192,107 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "아침·저녁 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "아세클론서방정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식전 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "셀페리나정10밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 0.5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,

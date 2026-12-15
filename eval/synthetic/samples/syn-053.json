@@ -2,20 +2,20 @@
   "id": "syn-053",
   "split": "train",
   "form": {
-    "patient": "바가람",
-    "rrn": "540619-1192436",
+    "patient": "나누리",
+    "rrn": "500714-2850295",
     "institution": "모의의원",
-    "issued": "2026-07-11",
+    "issued": "2026-10-07",
     "department": null,
     "diagnosisCode": null,
     "items": [
       {
-        "name": "레바미피드정 100mg",
-        "dose": 1,
+        "name": "솔리나신정10밀리그램",
+        "dose": 0.5,
         "unit": "정",
-        "times": 1,
-        "days": 7,
-        "instructions": "식후 30분"
+        "times": 2,
+        "days": 28,
+        "instructions": "아침·저녁 식후 30분"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-11",
+      "value": "2026-10-07",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-11",
+        "value": "2026-10-07",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -79,7 +79,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "레바미피드정 100mg",
+            "value": "솔리나신정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -87,7 +87,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 0.5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -103,7 +103,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -111,7 +111,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -119,7 +119,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "아침·저녁 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

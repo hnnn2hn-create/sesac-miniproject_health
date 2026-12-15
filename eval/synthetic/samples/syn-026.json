@@ -2,27 +2,27 @@
   "id": "syn-026",
   "split": "test",
   "form": {
-    "patient": "사상민",
-    "rrn": "760207-1550556",
+    "patient": "사가람",
+    "rrn": "581006-2864001",
     "institution": "모의정형외과의원",
-    "issued": "2026-02-04",
+    "issued": "2026-03-18",
     "department": "정형외과",
-    "diagnosisCode": null,
+    "diagnosisCode": "M54.5",
     "items": [
       {
-        "name": "레바미피드정 100mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 3,
-        "days": 30,
-        "instructions": "아침·저녁 식후 30분"
-      },
-      {
-        "name": "아세클로페낙정 100mg",
+        "name": "울탄정10밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 1,
-        "days": 7,
+        "days": 28,
+        "instructions": "필요할 때"
+      },
+      {
+        "name": "피바펜캡슐",
+        "dose": 1,
+        "unit": "캡슐",
+        "times": 1,
+        "days": 5,
         "instructions": "식후 30분"
       }
     ]
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-02-04",
+      "value": "2026-03-18",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-02-04",
+        "value": "2026-03-18",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,13 +67,12 @@
         }
       },
       "diagnosis_code": {
-        "value": null,
-        "confidence": 0,
+        "value": "M54.5",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "department": {
         "value": "정형외과",
@@ -86,7 +85,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "레바미피드정 100mg",
+            "value": "울탄정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -94,7 +93,7 @@
             }
           },
           "dose_per_time": {
-            "value": 0.5,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +109,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +117,7 @@
             }
           },
           "total_days": {
-            "value": 30,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,7 +125,7 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -136,7 +135,7 @@
         },
         {
           "drug_name": {
-            "value": "아세클로페낙정 100mg",
+            "value": "피바펜캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -152,7 +151,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -168,7 +167,7 @@
             }
           },
           "total_days": {
-            "value": 7,
+            "value": 5,
             "confidence": 1,
             "source": {
               "page": 1,

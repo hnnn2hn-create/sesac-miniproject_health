@@ -2,23 +2,23 @@
   "id": "syn-046",
   "split": "test",
   "form": {
-    "patient": "다보람",
-    "rrn": "590921-1313795",
-    "institution": "모의가정의학과의원",
-    "issued": "2026-08-09",
+    "patient": "아상민",
+    "rrn": "691117-2659795",
+    "institution": "가상가정의학과의원",
+    "issued": "2026-07-01",
     "department": "가정의학과",
     "diagnosisCode": null,
     "items": [
       {
-        "name": "로라타딘정 10mg",
+        "name": "아이알코돈정20밀리그램",
         "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 3,
+        "times": 1,
+        "days": 7,
         "instructions": "아침·저녁 식후 30분"
       },
       {
-        "name": "클래리스로마이신정 250mg",
+        "name": "넥스콜린정10밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 1,
@@ -26,12 +26,12 @@
         "instructions": "취침 전"
       },
       {
-        "name": "레보티록신나트륨정 0.1mg",
+        "name": "동광칸데사르탄정16mg",
         "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 5,
-        "instructions": "아침 식후 30분"
+        "times": 1,
+        "days": 7,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-09",
+      "value": "2026-07-01",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "모의가정의학과의원",
+      "value": "가상가정의학과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-09",
+        "value": "2026-07-01",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -94,7 +94,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "로라타딘정 10mg",
+            "value": "아이알코돈정20밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +118,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,7 +126,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -144,7 +144,7 @@
         },
         {
           "drug_name": {
-            "value": "클래리스로마이신정 250mg",
+            "value": "넥스콜린정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -194,7 +194,7 @@
         },
         {
           "drug_name": {
-            "value": "레보티록신나트륨정 0.1mg",
+            "value": "동광칸데사르탄정16mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -218,7 +218,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -226,7 +226,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -234,7 +234,7 @@
             }
           },
           "instructions": {
-            "value": "아침 식후 30분",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

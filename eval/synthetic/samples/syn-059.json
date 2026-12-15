@@ -2,27 +2,27 @@
   "id": "syn-059",
   "split": "train",
   "form": {
-    "patient": "바시험",
-    "rrn": "421106-1305743",
-    "institution": "가상이비인후과의원",
-    "issued": "2026-02-27",
-    "department": "이비인후과",
+    "patient": "사상민",
+    "rrn": "960221-1627262",
+    "institution": "시험이비인후과의원",
+    "issued": "2026-06-12",
+    "department": null,
     "diagnosisCode": null,
     "items": [
       {
-        "name": "레보티록신나트륨정 0.1mg",
-        "dose": 1,
+        "name": "글루파엑스알서방정1000밀리그램",
+        "dose": 2,
         "unit": "정",
         "times": 2,
-        "days": 28,
-        "instructions": "아침 식후 30분"
+        "days": 30,
+        "instructions": "식후 30분"
       },
       {
-        "name": "로라타딘정 10mg",
-        "dose": 0.5,
-        "unit": "정",
+        "name": "가바티론캡슐300밀리그램",
+        "dose": 1,
+        "unit": "캡슐",
         "times": 3,
-        "days": 28,
+        "days": 3,
         "instructions": "식후 30분"
       }
     ]
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-02-27",
+      "value": "2026-06-12",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "가상이비인후과의원",
+      "value": "시험이비인후과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-02-27",
+        "value": "2026-06-12",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -76,17 +76,18 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "이비인후과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "레보티록신나트륨정 0.1mg",
+            "value": "글루파엑스알서방정1000밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -94,7 +95,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +119,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 30,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,7 +127,7 @@
             }
           },
           "instructions": {
-            "value": "아침 식후 30분",
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -136,7 +137,7 @@
         },
         {
           "drug_name": {
-            "value": "로라타딘정 10mg",
+            "value": "가바티론캡슐300밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -144,7 +145,7 @@
             }
           },
           "dose_per_time": {
-            "value": 0.5,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -152,7 +153,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -168,7 +169,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,

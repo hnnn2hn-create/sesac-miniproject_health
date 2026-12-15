@@ -2,27 +2,27 @@
   "id": "syn-042",
   "split": "test",
   "form": {
-    "patient": "바누리",
-    "rrn": "001006-4826217",
-    "institution": "시험의원",
-    "issued": "2026-03-17",
+    "patient": "다가람",
+    "rrn": "740815-1344505",
+    "institution": "예시의원",
+    "issued": "2026-09-24",
     "department": null,
-    "diagnosisCode": "E11.9",
+    "diagnosisCode": "I10",
     "items": [
       {
-        "name": "펙소페나딘염산염정 120mg",
+        "name": "크래이신정500밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 2,
-        "days": 14,
-        "instructions": "취침 전"
+        "days": 5,
+        "instructions": "필요할 때"
       },
       {
-        "name": "로사르탄칼륨정 50mg",
-        "dose": 1,
+        "name": "로피맥스피디정8밀리그램",
+        "dose": 2,
         "unit": "정",
-        "times": 2,
-        "days": 14,
+        "times": 1,
+        "days": 7,
         "instructions": "필요할 때"
       }
     ]
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-03-17",
+      "value": "2026-09-24",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "시험의원",
+      "value": "예시의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-03-17",
+        "value": "2026-09-24",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,7 +67,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "E11.9",
+        "value": "I10",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -86,7 +86,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "펙소페나딘염산염정 120mg",
+            "value": "크래이신정500밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +118,7 @@
             }
           },
           "total_days": {
-            "value": 14,
+            "value": 5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,7 +126,7 @@
             }
           },
           "instructions": {
-            "value": "취침 전",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -136,7 +136,7 @@
         },
         {
           "drug_name": {
-            "value": "로사르탄칼륨정 50mg",
+            "value": "로피맥스피디정8밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -144,7 +144,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -160,7 +160,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -168,7 +168,7 @@
             }
           },
           "total_days": {
-            "value": 14,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,

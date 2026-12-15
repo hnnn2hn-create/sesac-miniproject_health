@@ -2,44 +2,44 @@
   "id": "syn-015",
   "split": "test",
   "form": {
-    "patient": "자시험",
-    "rrn": "661226-1316314",
-    "institution": "가상내과의원",
-    "issued": "2026-01-07",
+    "patient": "가누리",
+    "rrn": "681227-1831041",
+    "institution": "시험내과의원",
+    "issued": "2026-06-20",
     "department": "내과",
-    "diagnosisCode": "E11.9",
+    "diagnosisCode": "I10",
     "items": [
       {
-        "name": "판토프라졸나트륨정 40mg",
+        "name": "메다몰정250mg",
         "dose": 0.5,
         "unit": "정",
-        "times": 3,
-        "days": 3,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "클로피도그렐황산수소염정 75mg",
-        "dose": 1,
-        "unit": "정",
-        "times": 3,
+        "times": 2,
         "days": 7,
-        "instructions": "식전 30분"
+        "instructions": "아침·저녁 식후 30분"
       },
       {
-        "name": "로사르탄칼륨정 50mg",
+        "name": "삼성오셀타캡슐45mg",
         "dose": 1,
-        "unit": "정",
+        "unit": "캡슐",
         "times": 1,
+        "days": 28,
+        "instructions": "식후 30분"
+      },
+      {
+        "name": "브리바정25밀리그램",
+        "dose": 0.5,
+        "unit": "정",
+        "times": 2,
         "days": 14,
         "instructions": "아침·저녁 식후 30분"
       },
       {
-        "name": "메트포르민염산염정 500mg",
+        "name": "잘레딥캡슐10밀리그램",
         "dose": 1,
-        "unit": "정",
-        "times": 2,
+        "unit": "캡슐",
+        "times": 3,
         "days": 28,
-        "instructions": "필요할 때"
+        "instructions": "취침 전"
       }
     ]
   },
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-07",
+      "value": "2026-06-20",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -56,7 +56,7 @@
       }
     },
     "institution": {
-      "value": "가상내과의원",
+      "value": "시험내과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-07",
+        "value": "2026-06-20",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,7 +83,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "E11.9",
+        "value": "I10",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -101,7 +101,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "판토프라졸나트륨정 40mg",
+            "value": "메다몰정250mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,57 +125,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "클로피도그렐황산수소염정 75mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -191,7 +141,7 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
+            "value": "아침·저녁 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -201,7 +151,7 @@
         },
         {
           "drug_name": {
-            "value": "로사르탄칼륨정 50mg",
+            "value": "삼성오셀타캡슐45mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -217,7 +167,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -226,6 +176,56 @@
           },
           "times_per_day": {
             "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "브리바정25밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 0.5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -251,7 +251,7 @@
         },
         {
           "drug_name": {
-            "value": "메트포르민염산염정 500mg",
+            "value": "잘레딥캡슐10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -267,7 +267,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -275,7 +275,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -291,7 +291,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

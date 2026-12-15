@@ -2,28 +2,28 @@
   "id": "syn-014",
   "split": "test",
   "form": {
-    "patient": "사시험",
-    "rrn": "940817-2515943",
-    "institution": "표본이비인후과의원",
-    "issued": "2026-05-28",
-    "department": "이비인후과",
-    "diagnosisCode": null,
+    "patient": "아표본",
+    "rrn": "831118-2166360",
+    "institution": "모의이비인후과의원",
+    "issued": "2026-02-26",
+    "department": null,
+    "diagnosisCode": "L30.9",
     "items": [
       {
-        "name": "세파클러캡슐 250mg",
+        "name": "쿠에타핀정12.5밀리그램",
+        "dose": 1,
+        "unit": "정",
+        "times": 3,
+        "days": 28,
+        "instructions": "식후 30분"
+      },
+      {
+        "name": "에스졸캡슐40밀리그램",
         "dose": 1,
         "unit": "캡슐",
         "times": 3,
         "days": 30,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "로수바스타틴칼슘정 5mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 2,
-        "days": 3,
-        "instructions": "필요할 때"
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-05-28",
+      "value": "2026-02-26",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "표본이비인후과의원",
+      "value": "모의이비인후과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-05-28",
+        "value": "2026-02-26",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,6 +67,14 @@
         }
       },
       "diagnosis_code": {
+        "value": "L30.9",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "department": {
         "value": null,
         "confidence": 0,
         "source": {
@@ -75,18 +83,60 @@
         },
         "absent_reason": "not_on_document"
       },
-      "department": {
-        "value": "이비인후과",
-        "confidence": 1,
-        "source": {
-          "page": 1,
-          "bbox": null
-        }
-      },
       "items": [
         {
           "drug_name": {
-            "value": "세파클러캡슐 250mg",
+            "value": "쿠에타핀정12.5밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "에스졸캡슐40밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -126,57 +176,7 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "로수바스타틴칼슘정 5mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "필요할 때",
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

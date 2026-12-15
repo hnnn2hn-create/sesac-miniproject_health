@@ -4,13 +4,15 @@
 //
 // ⚠ 검토 전 초안(Q-26): 코드·별칭은 간호사·약사 검토 뒤 확정한다(DEP-2). 심평원 진료과목 코드(hira)는
 // HL7 Korea KR Core CodeSystem hira-medical-department v1.0.2(KR Core IG 2.0.0, 2025-08-29 생성,
-// https://hl7korea.or.kr/fhir/krcore/CodeSystem-hira-medical-department.html, 2026-12-15 대조)와 맞췄다.
+// https://hl7korea.or.kr/fhir/krcore/CodeSystem-hira-medical-department.html, 2026-12-15 대조)와 맞췄고,
+// 공공데이터포털 "건강보험심사평가원_코드테이블"(2024-05-24, 공공누리 제1유형, eval/SOURCES.md)의 진료과목코드와도
+// 2026-12-15에 다시 대조했다(진료과 이름 전부 일치).
 // 치과 세부 과(50~61)는 DEN, 한방 세부 과(80~88)는 KM의 별칭으로 둔다(DEP-1의 2단계는 내과만).
-// 표의 집계·기타 코드(27·28·31·40~44·60·89·90)는 진료과가 아니라서 대응하지 않는다.
+// 한방응급(88·89)은 KM 별칭으로 둔다. 표의 집계·기타 코드(27·28·31·40~44·60·90)는 진료과가 아니라서 대응하지 않는다.
 // 기준표를 바꾸면 DEPARTMENT_TABLE_VERSION을 올리고,
 // 코드는 지우지 않고 active = false로 사용 중지만 한다(DEP-6, 기존 기록 보존).
 
-export const DEPARTMENT_TABLE_VERSION = "d09-draft-2026-12-15.2";
+export const DEPARTMENT_TABLE_VERSION = "d09-draft-2026-12-15.3";
 export const DEPARTMENT_TABLE_STATUS = "검토 전 초안(Q-26)";
 
 export type DepartmentCode = string;
@@ -101,6 +103,7 @@ export const DEPARTMENTS: readonly Department[] = [
     "침구과",
     "한방재활의학과",
     "사상체질과",
+    "한방응급",
   ]),
   d("ETC", "기타", null),
 ];

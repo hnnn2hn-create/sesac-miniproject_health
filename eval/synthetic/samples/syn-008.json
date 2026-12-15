@@ -2,44 +2,44 @@
   "id": "syn-008",
   "split": "test",
   "form": {
-    "patient": "바보람",
-    "rrn": "600321-1128294",
-    "institution": "표본내과의원",
-    "issued": "2026-08-01",
-    "department": "내과",
-    "diagnosisCode": null,
+    "patient": "라표본",
+    "rrn": "730424-1344941",
+    "institution": "모의내과의원",
+    "issued": "2026-06-08",
+    "department": null,
+    "diagnosisCode": "M54.5",
     "items": [
       {
-        "name": "나프록센정 250mg",
-        "dose": 2,
-        "unit": "정",
-        "times": 2,
-        "days": 3,
-        "instructions": "아침·저녁 식후 30분"
-      },
-      {
-        "name": "암로디핀베실산염정 5mg",
+        "name": "네오트린정",
         "dose": 1,
         "unit": "정",
         "times": 1,
-        "days": 3,
-        "instructions": "필요할 때"
+        "days": 7,
+        "instructions": "식후 30분"
       },
       {
-        "name": "펙소페나딘염산염정 120mg",
+        "name": "에빅시아정10밀리그램",
         "dose": 1,
         "unit": "정",
-        "times": 1,
-        "days": 3,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "에소메프라졸마그네슘캡슐 20mg",
-        "dose": 1,
-        "unit": "캡슐",
         "times": 3,
         "days": 3,
         "instructions": "취침 전"
+      },
+      {
+        "name": "프로펙정",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 30,
+        "instructions": "취침 전"
+      },
+      {
+        "name": "카포트리정2.5/160/2.5밀리그램",
+        "dose": 1,
+        "unit": "정",
+        "times": 2,
+        "days": 5,
+        "instructions": "식전 30분"
       }
     ]
   },
@@ -48,7 +48,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-01",
+      "value": "2026-06-08",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -56,7 +56,7 @@
       }
     },
     "institution": {
-      "value": "표본내과의원",
+      "value": "모의내과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -75,7 +75,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-01",
+        "value": "2026-06-08",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,6 +83,14 @@
         }
       },
       "diagnosis_code": {
+        "value": "M54.5",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "department": {
         "value": null,
         "confidence": 0,
         "source": {
@@ -91,68 +99,10 @@
         },
         "absent_reason": "not_on_document"
       },
-      "department": {
-        "value": "내과",
-        "confidence": 1,
-        "source": {
-          "page": 1,
-          "bbox": null
-        }
-      },
       "items": [
         {
           "drug_name": {
-            "value": "나프록센정 250mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "암로디핀베실산염정 5mg",
+            "value": "네오트린정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -184,7 +134,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -192,7 +142,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -202,7 +152,7 @@
         },
         {
           "drug_name": {
-            "value": "펙소페나딘염산염정 120mg",
+            "value": "에빅시아정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -219,56 +169,6 @@
           },
           "dose_unit": {
             "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "에소메프라졸마그네슘캡슐 20mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -293,6 +193,106 @@
           },
           "instructions": {
             "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "프로펙정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 30,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "카포트리정2.5/160/2.5밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,

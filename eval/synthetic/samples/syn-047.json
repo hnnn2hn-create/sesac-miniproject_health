@@ -2,28 +2,28 @@
   "id": "syn-047",
   "split": "test",
   "form": {
-    "patient": "바시험",
-    "rrn": "690624-1920745",
+    "patient": "나상민",
+    "rrn": "810820-2794924",
     "institution": "시험가정의학과의원",
-    "issued": "2026-05-12",
-    "department": "가정의학과",
-    "diagnosisCode": "I10",
+    "issued": "2026-11-10",
+    "department": null,
+    "diagnosisCode": "K21.0",
     "items": [
       {
-        "name": "세티리진염산염정 10mg",
+        "name": "케이터민정",
         "dose": 1,
         "unit": "정",
         "times": 1,
-        "days": 30,
-        "instructions": "식후 30분"
+        "days": 28,
+        "instructions": "필요할 때"
       },
       {
-        "name": "아세트아미노펜정 500mg",
+        "name": "듀오텔미플러스정40/5/10밀리그램",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 28,
-        "instructions": "식후 30분"
+        "days": 7,
+        "instructions": "아침 식후 30분"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-05-12",
+      "value": "2026-11-10",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-05-12",
+        "value": "2026-11-10",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,7 +67,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "I10",
+        "value": "K21.0",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,17 +75,18 @@
         }
       },
       "department": {
-        "value": "가정의학과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "세티리진염산염정 10mg",
+            "value": "케이터민정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -117,7 +118,7 @@
             }
           },
           "total_days": {
-            "value": 30,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,7 +126,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -135,7 +136,7 @@
         },
         {
           "drug_name": {
-            "value": "아세트아미노펜정 500mg",
+            "value": "듀오텔미플러스정40/5/10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -167,7 +168,7 @@
             }
           },
           "total_days": {
-            "value": 28,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -175,7 +176,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "아침 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

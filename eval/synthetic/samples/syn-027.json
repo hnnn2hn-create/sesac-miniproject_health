@@ -2,36 +2,36 @@
   "id": "syn-027",
   "split": "test",
   "form": {
-    "patient": "바시험",
-    "rrn": "960205-1213954",
-    "institution": "예시이비인후과의원",
-    "issued": "2026-01-07",
-    "department": "이비인후과",
-    "diagnosisCode": "L30.9",
+    "patient": "사보람",
+    "rrn": "050208-4581417",
+    "institution": "모의이비인후과의원",
+    "issued": "2026-04-23",
+    "department": null,
+    "diagnosisCode": "I10",
     "items": [
       {
-        "name": "에페리손염산염정 50mg",
-        "dose": 2,
+        "name": "칸택스정",
+        "dose": 1,
+        "unit": "정",
+        "times": 2,
+        "days": 28,
+        "instructions": "식후 30분"
+      },
+      {
+        "name": "콜레스딘정5밀리그램",
+        "dose": 0.5,
+        "unit": "정",
+        "times": 3,
+        "days": 5,
+        "instructions": "아침·저녁 식후 30분"
+      },
+      {
+        "name": "아로스틴정20밀리그램",
+        "dose": 1,
         "unit": "정",
         "times": 2,
         "days": 14,
-        "instructions": "아침·저녁 식후 30분"
-      },
-      {
-        "name": "글리메피리드정 2mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 2,
-        "days": 3,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "아세클로페낙정 100mg",
-        "dose": 0.5,
-        "unit": "정",
-        "times": 1,
-        "days": 3,
-        "instructions": "아침·저녁 식후 30분"
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-07",
+      "value": "2026-04-23",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "예시이비인후과의원",
+      "value": "모의이비인후과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-07",
+        "value": "2026-04-23",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,7 +75,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "L30.9",
+        "value": "I10",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -83,17 +83,18 @@
         }
       },
       "department": {
-        "value": "이비인후과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "에페리손염산염정 50mg",
+            "value": "칸택스정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -101,7 +102,107 @@
             }
           },
           "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
             "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "콜레스딘정5밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 0.5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "아침·저녁 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "아로스틴정20밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -133,107 +234,7 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "글리메피리드정 2mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "아세클로페낙정 100mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

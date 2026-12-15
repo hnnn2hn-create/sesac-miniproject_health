@@ -2,28 +2,28 @@
   "id": "syn-022",
   "split": "test",
   "form": {
-    "patient": "사라온",
-    "rrn": "730504-2354452",
-    "institution": "표본내과의원",
-    "issued": "2026-04-16",
+    "patient": "자가람",
+    "rrn": "790327-2716322",
+    "institution": "모의내과의원",
+    "issued": "2026-03-21",
     "department": "내과",
-    "diagnosisCode": "M54.5",
+    "diagnosisCode": "E11.9",
     "items": [
       {
-        "name": "메트포르민염산염정 500mg",
-        "dose": 1,
+        "name": "리마로스정",
+        "dose": 2,
         "unit": "정",
-        "times": 2,
-        "days": 5,
-        "instructions": "필요할 때"
+        "times": 1,
+        "days": 7,
+        "instructions": "식전 30분"
       },
       {
-        "name": "클래리스로마이신정 250mg",
+        "name": "리카발린캡슐150밀리그램",
         "dose": 1,
-        "unit": "정",
-        "times": 2,
-        "days": 14,
-        "instructions": "식후 30분"
+        "unit": "캡슐",
+        "times": 3,
+        "days": 3,
+        "instructions": "식전 30분"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-04-16",
+      "value": "2026-03-21",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "표본내과의원",
+      "value": "모의내과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-04-16",
+        "value": "2026-03-21",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,7 +67,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "M54.5",
+        "value": "E11.9",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -85,7 +85,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "메트포르민염산염정 500mg",
+            "value": "리마로스정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -93,7 +93,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -109,7 +109,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -117,7 +117,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,7 +125,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -135,7 +135,7 @@
         },
         {
           "drug_name": {
-            "value": "클래리스로마이신정 250mg",
+            "value": "리카발린캡슐150밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -151,7 +151,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -159,7 +159,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -167,7 +167,7 @@
             }
           },
           "total_days": {
-            "value": 14,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -175,7 +175,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "식전 30분",
             "confidence": 1,
             "source": {
               "page": 1,

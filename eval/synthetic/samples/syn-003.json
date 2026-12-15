@@ -2,19 +2,19 @@
   "id": "syn-003",
   "split": "train",
   "form": {
-    "patient": "차새봄",
-    "rrn": "550607-2310724",
-    "institution": "시험의원",
-    "issued": "2026-07-09",
+    "patient": "나상민",
+    "rrn": "441213-2643029",
+    "institution": "표본의원",
+    "issued": "2026-07-10",
     "department": null,
-    "diagnosisCode": "I10",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "펙소페나딘염산염정 120mg",
-        "dose": 1,
+        "name": "씬지록신정50마이크로그램",
+        "dose": 0.5,
         "unit": "정",
-        "times": 3,
-        "days": 5,
+        "times": 1,
+        "days": 7,
         "instructions": "아침 식후 30분"
       }
     ]
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-09",
+      "value": "2026-07-10",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "시험의원",
+      "value": "표본의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-09",
+        "value": "2026-07-10",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,12 +59,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "I10",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": null,
@@ -78,7 +79,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "펙소페나딘염산염정 120mg",
+            "value": "씬지록신정50마이크로그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -86,7 +87,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 0.5,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -102,7 +103,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +111,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,

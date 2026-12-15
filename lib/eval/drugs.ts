@@ -1,5 +1,6 @@
 // 식약처 의약품 제품 허가정보 파일(CSV)에서 약 이름·성분·함량을 읽는다(PRD D-11). 앱 코드는 이 모듈을 쓰지 않는다.
-// 원본 파일은 저장소에 넣지 않고(크기), 경로를 받아 읽는다. 저장소에는 작은 손수 만든 예시(eval/drugs/fixture.csv)만 둔다.
+// 원본 파일은 저장소에 넣지 않고(크기), 경로를 받아 읽는다. 저장소에는 공공데이터 표본(eval/drugs/hira-sample.csv)과
+// 손수 만든 예시(eval/drugs/fixture.csv, 테스트용 대체)만 둔다.
 // 열 이름은 원본 파일 버전마다 다를 수 있어 후보 이름 중 처음 맞는 열을 쓴다.
 
 export type DrugRow = { name: string; ingredient: string; strength: string };

@@ -2,20 +2,20 @@
   "id": "syn-039",
   "split": "test",
   "form": {
-    "patient": "라새봄",
-    "rrn": "630927-1331570",
+    "patient": "나시험",
+    "rrn": "591011-2315174",
     "institution": "시험정형외과의원",
-    "issued": "2026-05-06",
-    "department": null,
-    "diagnosisCode": "L30.9",
+    "issued": "2026-05-09",
+    "department": "정형외과",
+    "diagnosisCode": "J06.9",
     "items": [
       {
-        "name": "에페리손염산염정 50mg",
-        "dose": 2,
+        "name": "아드정",
+        "dose": 1,
         "unit": "정",
         "times": 2,
-        "days": 5,
-        "instructions": "식전 30분"
+        "days": 7,
+        "instructions": "필요할 때"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-05-06",
+      "value": "2026-05-09",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-05-06",
+        "value": "2026-05-09",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,7 +59,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "L30.9",
+        "value": "J06.9",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,18 +67,17 @@
         }
       },
       "department": {
-        "value": null,
-        "confidence": 0,
+        "value": "정형외과",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "items": [
         {
           "drug_name": {
-            "value": "에페리손염산염정 50mg",
+            "value": "아드정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -86,7 +85,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +109,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +117,7 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,

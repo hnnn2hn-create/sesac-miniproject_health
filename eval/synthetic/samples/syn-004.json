@@ -2,36 +2,36 @@
   "id": "syn-004",
   "split": "test",
   "form": {
-    "patient": "자가람",
-    "rrn": "690312-1229502",
-    "institution": "표본가정의학과의원",
-    "issued": "2026-10-18",
-    "department": "가정의학과",
-    "diagnosisCode": "M54.5",
+    "patient": "바표본",
+    "rrn": "820506-1784697",
+    "institution": "시험가정의학과의원",
+    "issued": "2026-07-09",
+    "department": null,
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "시타글립틴정 100mg",
-        "dose": 0.5,
+        "name": "와이투메트정500밀리그램",
+        "dose": 2,
         "unit": "정",
-        "times": 2,
-        "days": 5,
-        "instructions": "아침·저녁 식후 30분"
+        "times": 1,
+        "days": 7,
+        "instructions": "필요할 때"
       },
       {
-        "name": "알프라졸람정 0.25mg",
+        "name": "유니그릴씨알정",
         "dose": 1,
         "unit": "정",
-        "times": 2,
-        "days": 5,
+        "times": 1,
+        "days": 7,
         "instructions": "식후 30분"
       },
       {
-        "name": "펙소페나딘염산염정 120mg",
-        "dose": 1,
+        "name": "보령부스파정15mg",
+        "dose": 2,
         "unit": "정",
-        "times": 2,
-        "days": 5,
-        "instructions": "필요할 때"
+        "times": 3,
+        "days": 28,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-10-18",
+      "value": "2026-07-09",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -48,7 +48,7 @@
       }
     },
     "institution": {
-      "value": "표본가정의학과의원",
+      "value": "시험가정의학과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-10-18",
+        "value": "2026-07-09",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,25 +75,27 @@
         }
       },
       "diagnosis_code": {
-        "value": "M54.5",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
-        "value": "가정의학과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "시타글립틴정 100mg",
+            "value": "와이투메트정500밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -101,7 +103,7 @@
             }
           },
           "dose_per_time": {
-            "value": 0.5,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -117,7 +119,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,7 +127,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -133,7 +135,7 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -143,7 +145,7 @@
         },
         {
           "drug_name": {
-            "value": "알프라졸람정 0.25mg",
+            "value": "유니그릴씨알정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -167,7 +169,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -175,7 +177,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -193,7 +195,7 @@
         },
         {
           "drug_name": {
-            "value": "펙소페나딘염산염정 120mg",
+            "value": "보령부스파정15mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -201,7 +203,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -217,7 +219,7 @@
             }
           },
           "times_per_day": {
-            "value": 2,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -225,7 +227,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -233,7 +235,7 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

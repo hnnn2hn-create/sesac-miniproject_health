@@ -2,28 +2,28 @@
   "id": "syn-009",
   "split": "test",
   "form": {
-    "patient": "가상민",
-    "rrn": "450426-2031746",
-    "institution": "모의피부과의원",
-    "issued": "2026-08-12",
+    "patient": "나새봄",
+    "rrn": "811007-1769051",
+    "institution": "표본피부과의원",
+    "issued": "2026-04-06",
     "department": "피부과",
     "diagnosisCode": null,
     "items": [
       {
-        "name": "모사프리드시트르산염정 5mg",
-        "dose": 0.5,
+        "name": "도네케어정10밀리그램",
+        "dose": 1,
         "unit": "정",
-        "times": 3,
-        "days": 7,
-        "instructions": "식전 30분"
+        "times": 2,
+        "days": 30,
+        "instructions": "식후 30분"
       },
       {
-        "name": "세파클러캡슐 250mg",
-        "dose": 1,
-        "unit": "캡슐",
-        "times": 3,
-        "days": 5,
-        "instructions": "식전 30분"
+        "name": "파모타정",
+        "dose": 2,
+        "unit": "정",
+        "times": 2,
+        "days": 28,
+        "instructions": "필요할 때"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-08-12",
+      "value": "2026-04-06",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "모의피부과의원",
+      "value": "표본피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-08-12",
+        "value": "2026-04-06",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -86,57 +86,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "모사프리드시트르산염정 5mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 0.5,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 7,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "세파클러캡슐 250mg",
+            "value": "도네케어정10밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -152,7 +102,7 @@
             }
           },
           "dose_unit": {
-            "value": "캡슐",
+            "value": "정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -160,7 +110,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -168,7 +118,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 30,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -176,7 +126,57 @@
             }
           },
           "instructions": {
-            "value": "식전 30분",
+            "value": "식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "파모타정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,

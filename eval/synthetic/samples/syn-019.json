@@ -2,28 +2,28 @@
   "id": "syn-019",
   "split": "train",
   "form": {
-    "patient": "가표본",
-    "rrn": "621106-1579438",
-    "institution": "시험피부과의원",
-    "issued": "2026-06-07",
-    "department": "피부과",
-    "diagnosisCode": "L30.9",
+    "patient": "사누리",
+    "rrn": "430520-1138693",
+    "institution": "모의피부과의원",
+    "issued": "2026-06-01",
+    "department": null,
+    "diagnosisCode": "J06.9",
     "items": [
       {
-        "name": "아세클로페낙정 100mg",
+        "name": "리마프로몬정",
         "dose": 1,
         "unit": "정",
         "times": 3,
-        "days": 3,
-        "instructions": "아침·저녁 식후 30분"
+        "days": 7,
+        "instructions": "필요할 때"
       },
       {
-        "name": "나프록센정 250mg",
-        "dose": 2,
-        "unit": "정",
-        "times": 3,
-        "days": 30,
-        "instructions": "아침 식후 30분"
+        "name": "소콘캡슐",
+        "dose": 1,
+        "unit": "캡슐",
+        "times": 2,
+        "days": 28,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-06-07",
+      "value": "2026-06-01",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "시험피부과의원",
+      "value": "모의피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-06-07",
+        "value": "2026-06-01",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,7 +67,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "L30.9",
+        "value": "J06.9",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -75,17 +75,18 @@
         }
       },
       "department": {
-        "value": "피부과",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "items": [
         {
           "drug_name": {
-            "value": "아세클로페낙정 100mg",
+            "value": "리마프로몬정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -117,7 +118,7 @@
             }
           },
           "total_days": {
-            "value": 3,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -125,7 +126,7 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -135,7 +136,7 @@
         },
         {
           "drug_name": {
-            "value": "나프록센정 250mg",
+            "value": "소콘캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -143,7 +144,7 @@
             }
           },
           "dose_per_time": {
-            "value": 2,
+            "value": 1,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -151,7 +152,7 @@
             }
           },
           "dose_unit": {
-            "value": "정",
+            "value": "캡슐",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -159,7 +160,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -167,7 +168,7 @@
             }
           },
           "total_days": {
-            "value": 30,
+            "value": 28,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -175,7 +176,7 @@
             }
           },
           "instructions": {
-            "value": "아침 식후 30분",
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,

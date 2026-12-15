@@ -2,36 +2,36 @@
   "id": "syn-049",
   "split": "test",
   "form": {
-    "patient": "다보람",
-    "rrn": "930328-2067562",
+    "patient": "나보람",
+    "rrn": "000614-3841718",
     "institution": "가상가정의학과의원",
-    "issued": "2026-10-01",
-    "department": null,
+    "issued": "2026-03-12",
+    "department": "가정의학과",
     "diagnosisCode": null,
     "items": [
       {
-        "name": "세파클러캡슐 250mg",
-        "dose": 1,
-        "unit": "캡슐",
-        "times": 2,
-        "days": 3,
-        "instructions": "식전 30분"
-      },
-      {
-        "name": "모사프리드시트르산염정 5mg",
+        "name": "에스졸캡슐40밀리그램",
         "dose": 2,
-        "unit": "정",
-        "times": 3,
-        "days": 30,
+        "unit": "캡슐",
+        "times": 1,
+        "days": 14,
         "instructions": "아침 식후 30분"
       },
       {
-        "name": "클로피도그렐황산수소염정 75mg",
+        "name": "뉴로발린캡슐300밀리그램",
+        "dose": 1,
+        "unit": "캡슐",
+        "times": 3,
+        "days": 14,
+        "instructions": "식후 30분"
+      },
+      {
+        "name": "모스프리에스알서방정15밀리그램",
         "dose": 1,
         "unit": "정",
-        "times": 1,
-        "days": 14,
-        "instructions": "아침·저녁 식후 30분"
+        "times": 2,
+        "days": 3,
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -40,7 +40,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-10-01",
+      "value": "2026-03-12",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -67,7 +67,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-10-01",
+        "value": "2026-03-12",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -84,18 +84,17 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": null,
-        "confidence": 0,
+        "value": "가정의학과",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "items": [
         {
           "drug_name": {
-            "value": "세파클러캡슐 250mg",
+            "value": "에스졸캡슐40밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -103,7 +102,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -112,106 +111,6 @@
           },
           "dose_unit": {
             "value": "캡슐",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "식전 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "모사프리드시트르산염정 5mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 30,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "클로피도그렐황산수소염정 75mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
-            "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -235,7 +134,107 @@
             }
           },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "아침 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "뉴로발린캡슐300밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "캡슐",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "모스프리에스알서방정15밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

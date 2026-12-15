@@ -2,20 +2,20 @@
   "id": "syn-002",
   "split": "test",
   "form": {
-    "patient": "나표본",
-    "rrn": "870719-1688198",
-    "institution": "예시정형외과의원",
-    "issued": "2026-01-10",
-    "department": null,
-    "diagnosisCode": "L30.9",
+    "patient": "라보람",
+    "rrn": "970921-2511780",
+    "institution": "가상정형외과의원",
+    "issued": "2026-07-22",
+    "department": "정형외과",
+    "diagnosisCode": "K21.0",
     "items": [
       {
-        "name": "로수바스타틴칼슘정 5mg",
-        "dose": 1,
+        "name": "올레텐정20밀리그램",
+        "dose": 2,
         "unit": "정",
-        "times": 2,
-        "days": 3,
-        "instructions": "아침·저녁 식후 30분"
+        "times": 3,
+        "days": 30,
+        "instructions": "식후 30분"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-01-10",
+      "value": "2026-07-22",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "예시정형외과의원",
+      "value": "가상정형외과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-01-10",
+        "value": "2026-07-22",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,7 +59,7 @@
         }
       },
       "diagnosis_code": {
-        "value": "L30.9",
+        "value": "K21.0",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,18 +67,17 @@
         }
       },
       "department": {
-        "value": null,
-        "confidence": 0,
+        "value": "정형외과",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "items": [
         {
           "drug_name": {
-            "value": "로수바스타틴칼슘정 5mg",
+            "value": "올레텐정20밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -86,7 +85,7 @@
             }
           },
           "dose_per_time": {
-            "value": 1,
+            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -102,14 +101,6 @@
             }
           },
           "times_per_day": {
-            "value": 2,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
             "value": 3,
             "confidence": 1,
             "source": {
@@ -117,8 +108,16 @@
               "bbox": null
             }
           },
+          "total_days": {
+            "value": 30,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
           "instructions": {
-            "value": "아침·저녁 식후 30분",
+            "value": "식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

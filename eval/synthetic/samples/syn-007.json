@@ -2,20 +2,20 @@
   "id": "syn-007",
   "split": "train",
   "form": {
-    "patient": "아상민",
-    "rrn": "790114-2634978",
+    "patient": "가보람",
+    "rrn": "010422-3949050",
     "institution": "시험피부과의원",
-    "issued": "2026-07-10",
+    "issued": "2026-08-08",
     "department": null,
-    "diagnosisCode": "M54.5",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "로사르탄칼륨정 50mg",
+        "name": "도네펙트정10mg",
         "dose": 1,
         "unit": "정",
         "times": 1,
-        "days": 30,
-        "instructions": "식후 30분"
+        "days": 14,
+        "instructions": "아침 식후 30분"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-07-10",
+      "value": "2026-08-08",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-07-10",
+        "value": "2026-08-08",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -59,12 +59,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "M54.5",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": null,
@@ -78,7 +79,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "로사르탄칼륨정 50mg",
+            "value": "도네펙트정10mg",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,7 +111,7 @@
             }
           },
           "total_days": {
-            "value": 30,
+            "value": 14,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -118,7 +119,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "아침 식후 30분",
             "confidence": 1,
             "source": {
               "page": 1,

@@ -1,9 +1,9 @@
 {
   "note": "가상값 합성 처방전 평가셋(PRD D-11). 이름·주민등록번호·기관은 모두 가상값이다.",
   "seed": 20261215,
-  "drugs_source": "fixture.csv",
-  "drugs_sha256": "b19d705e990c8e364416e91d7dbbff524717af3602a85ba7a8e6a20d2472def0",
-  "drugs_count": 30,
+  "drugs_source": "hira-sample.csv",
+  "drugs_sha256": "4429736b4ccb743deecffbd5215b9d7c7736b5a93eb9969818065db0c00149d6",
+  "drugs_count": 300,
   "total": 60,
   "test": [
     "syn-002",

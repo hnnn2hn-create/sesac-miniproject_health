@@ -2,20 +2,20 @@
   "id": "syn-037",
   "split": "train",
   "form": {
-    "patient": "다다온",
-    "rrn": "510519-2115010",
-    "institution": "모의피부과의원",
-    "issued": "2026-10-16",
-    "department": null,
+    "patient": "바누리",
+    "rrn": "810222-1678005",
+    "institution": "가상피부과의원",
+    "issued": "2026-08-24",
+    "department": "피부과",
     "diagnosisCode": null,
     "items": [
       {
-        "name": "암로디핀베실산염정 5mg",
+        "name": "알리녹실정5밀리그램",
         "dose": 1,
         "unit": "정",
-        "times": 1,
-        "days": 5,
-        "instructions": "식후 30분"
+        "times": 3,
+        "days": 7,
+        "instructions": "필요할 때"
       }
     ]
   },
@@ -24,7 +24,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-10-16",
+      "value": "2026-08-24",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -32,7 +32,7 @@
       }
     },
     "institution": {
-      "value": "모의피부과의원",
+      "value": "가상피부과의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -51,7 +51,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-10-16",
+        "value": "2026-08-24",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -68,18 +68,17 @@
         "absent_reason": "not_on_document"
       },
       "department": {
-        "value": null,
-        "confidence": 0,
+        "value": "피부과",
+        "confidence": 1,
         "source": {
           "page": 1,
           "bbox": null
-        },
-        "absent_reason": "not_on_document"
+        }
       },
       "items": [
         {
           "drug_name": {
-            "value": "암로디핀베실산염정 5mg",
+            "value": "알리녹실정5밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -103,7 +102,7 @@
             }
           },
           "times_per_day": {
-            "value": 1,
+            "value": 3,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -111,7 +110,7 @@
             }
           },
           "total_days": {
-            "value": 5,
+            "value": 7,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -119,7 +118,7 @@
             }
           },
           "instructions": {
-            "value": "식후 30분",
+            "value": "필요할 때",
             "confidence": 1,
             "source": {
               "page": 1,

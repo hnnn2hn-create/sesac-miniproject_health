@@ -2,28 +2,28 @@
   "id": "syn-031",
   "split": "test",
   "form": {
-    "patient": "사시험",
-    "rrn": "680514-1457157",
-    "institution": "시험의원",
-    "issued": "2026-09-20",
+    "patient": "바누리",
+    "rrn": "420202-1798791",
+    "institution": "예시의원",
+    "issued": "2026-04-12",
     "department": null,
-    "diagnosisCode": "L30.9",
+    "diagnosisCode": null,
     "items": [
       {
-        "name": "암브록솔염산염정 30mg",
+        "name": "팜시클정250밀리그램",
         "dose": 0.5,
         "unit": "정",
-        "times": 3,
-        "days": 3,
-        "instructions": "아침·저녁 식후 30분"
+        "times": 1,
+        "days": 30,
+        "instructions": "식전 30분"
       },
       {
-        "name": "클래리스로마이신정 250mg",
-        "dose": 1,
+        "name": "모스프리에스알서방정15밀리그램",
+        "dose": 2,
         "unit": "정",
-        "times": 2,
-        "days": 30,
-        "instructions": "필요할 때"
+        "times": 3,
+        "days": 28,
+        "instructions": "취침 전"
       }
     ]
   },
@@ -32,7 +32,7 @@
     "document_type": "prescription",
     "document_type_confidence": 1,
     "issued_at": {
-      "value": "2026-09-20",
+      "value": "2026-04-12",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -40,7 +40,7 @@
       }
     },
     "institution": {
-      "value": "시험의원",
+      "value": "예시의원",
       "confidence": 1,
       "source": {
         "page": 1,
@@ -59,7 +59,7 @@
     "user_confirmed": false,
     "fields": {
       "prescribed_on": {
-        "value": "2026-09-20",
+        "value": "2026-04-12",
         "confidence": 1,
         "source": {
           "page": 1,
@@ -67,12 +67,13 @@
         }
       },
       "diagnosis_code": {
-        "value": "L30.9",
-        "confidence": 1,
+        "value": null,
+        "confidence": 0,
         "source": {
           "page": 1,
           "bbox": null
-        }
+        },
+        "absent_reason": "not_on_document"
       },
       "department": {
         "value": null,
@@ -86,7 +87,7 @@
       "items": [
         {
           "drug_name": {
-            "value": "암브록솔염산염정 30mg",
+            "value": "팜시클정250밀리그램",
             "confidence": 1,
             "source": {
               "page": 1,
@@ -110,57 +111,7 @@
             }
           },
           "times_per_day": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "total_days": {
-            "value": 3,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "instructions": {
-            "value": "아침·저녁 식후 30분",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          }
-        },
-        {
-          "drug_name": {
-            "value": "클래리스로마이신정 250mg",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_per_time": {
             "value": 1,
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "dose_unit": {
-            "value": "정",
-            "confidence": 1,
-            "source": {
-              "page": 1,
-              "bbox": null
-            }
-          },
-          "times_per_day": {
-            "value": 2,
             "confidence": 1,
             "source": {
               "page": 1,
@@ -176,7 +127,57 @@
             }
           },
           "instructions": {
-            "value": "필요할 때",
+            "value": "식전 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "모스프리에스알서방정15밀리그램",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
             "confidence": 1,
             "source": {
               "page": 1,
