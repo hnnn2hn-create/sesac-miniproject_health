@@ -1,4 +1,5 @@
 // 화면이 쓰는 도메인 타입. 열 이름은 PRD 8.2와 같게 둔다(나중에 Supabase 구현으로 바꿀 때 그대로 쓰기 위함).
+import type { SharedCard } from "@/lib/share/link";
 
 export type UserAccount = { id: string; display_name: string };
 
@@ -224,6 +225,33 @@ export type SelfReport = {
   include_in_card: boolean;
 };
 
+/** 공유 링크(8.2 share_links, S3-2). 토큰 원문은 저장하지 않는다(F-04-R5). */
+export type ShareLink = {
+  id: string;
+  token_hash: string;
+  profile_id: string;
+  created_by: string;
+  /** 생성 순간의 카드(F-04-R12). 만료·폐기 뒤 파기하면 null(F-04-R10). */
+  card_snapshot: SharedCard | null;
+  card_schema_version: string;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  snapshot_purged_at: string | null;
+  /** '소금$해시'. 없으면 PIN 없는 링크. */
+  pin_hash: string | null;
+  pin_fail_count: number;
+  locked_at: string | null;
+  max_views: number | null;
+  view_count: number;
+};
+
+/** 공유 관리 화면용(token_hash·pin_hash·card_snapshot 없음. DB 열 권한과 같다). */
+export type ShareLinkSummary = Omit<ShareLink, "token_hash" | "pin_hash" | "card_snapshot"> & {
+  has_pin: boolean;
+  created_by_name: string;
+};
+
 /** 메모리 저장소의 전체 상태. `npm run seed`가 seed/demo.json에서 만든다. */
 export type DemoStore = {
   format: 1;
@@ -250,6 +278,8 @@ export type DemoStore = {
   ops_alerts?: { id: string; kind: string; document_id: string | null; created_at: string }[];
   /** S2-2에서 추가: 감사 기록(행위·대상만, 값 없음). 시연 저장소는 가명 대신 사용자 ID를 둔다. */
   audit_logs?: { actor_user_id: string; profile_id: string; action: string; target: string | null; created_at: string }[];
+  /** S3-2에서 추가: 공유 링크. 열람 감사의 주체는 사람이 아니라 `share_link:<링크 ID>`로 남긴다. */
+  share_links?: ShareLink[];
 };
 
 /** 확인 화면(SCR-05)이 읽는 서류 1건의 추출 결과와 판정 재료. */

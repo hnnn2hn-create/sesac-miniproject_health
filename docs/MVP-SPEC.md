@@ -201,6 +201,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 링크 생성(`focus_department`는 null만)·폐기(생성자·정보주체 본인·관리자)·잠금 해제(생성자만), `/s/[token]`(GET은 "카드 보기" 버튼만, POST에서 조회. PIN, 상태값 표시, 열람은 모두 `share_link`로 기록. 생성자 구분 R7a는 0b B-5), TR-3, PDF 출력, bearer 경고 문구. QR은 만들지 않는다(Stage 1)
 - 완료 기준: 만료·폐기 링크 차단, PIN 오답 잠금, AC-F04-2·12·14·15·18(앞부분)·19(앞부분)·20 통과
 - 규모: M
+- 이월: TR-6(14세 유예)은 Stage 6에서 `create_share_link`에도 연결. TR-2(권한 철회 시 링크 폐기)는 S4-4. 실제 Supabase 함수·RLS·pg_cron 파기, Vercel 배포의 폰트 포함·PDF·`/s/` 응답 헤더(운영 빌드 Cache-Control 병합) 확인 → 클라우드 연결 증분. 공개 화면 PDF 받기·max_views 고르는 칸은 만들지 않음(필요하면 Stage 1)
 
 #### S3-3 정확도 게이트
 - 읽을 PRD: AC-F01-5, NFR-02, M-03, 12장 3주 완료 기준
@@ -323,7 +324,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S2-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(가짜 추출기로 1차 실행). 사용자 결정(2026-12-15)으로 비용 발생 단계 모두 제외: 실제 모델 평가·S2-1 실제 호출 안 함, `--provider anthropic`은 `--confirm-paid` 없이는 거부. `npm run eval:gen`(시드 20261215, 60장 test 40·train 20)·`npm run eval`. 식약처 원본은 직접 주소 미확인 → 손수 만든 예시 30줄. 새 패키지 없음. 검증 기록 docs/verification/S2-4.md |
 | S3-0 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). S-06 통과: react-pdf `renderToBuffer` + Pretendard 1.3.9 정적 TTF(OFL 1.1, 보통·굵게, `assets/fonts/pretendard`)로 한글 음절 11,172자 글리프·PDF 임베드·글자 추출·pdf.js 래스터화 확인, 인쇄용 HTML 대안 안 씀. `npm run spike:pdf`(`.data/pdf-spike`). 새 패키지 @react-pdf/renderer 4.9.2. Vercel 폰트 포함·줄바꿈은 S3-2로 이월. 검증 기록 docs/verification/S3-0.md |
 | S3-1 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). self_reports·symptoms 표·RLS·TR-5, 카드 집계는 DB `private.card_blocks`(S3-2 스냅샷용)와 앱 `lib/card/aggregate.ts` 두 곳 + 대조 테스트(as_of 5시점 해시 일치). 카드 스키마 1.0.0, 블록 a·확인 필요 약·b~e, 상한 B·C·D 10·E 5. 증상 메모 부위 목록+자유 입력·1,000자·토글, 자가 보고 입력·토글. AC-F04-3·4·5·13은 공유 링크가 필요해 S3-2로. AC-F04-7 시연 30회 중앙값 4ms. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S3-1.md |
-| S3-2 | M | | | | |
+| S3-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). share_links·RLS(select만, 비밀 열 권한 없음)·TR-3·create/resolve/revoke/unlock_share_link·purge_snapshot(pg_cron `15 15 * * *`, 만료·폐기 6일 뒤). 토큰은 SHA-256 해시만 저장, PIN은 소금+해시, 5회 잠금. `/s/[token]` GET은 버튼만·POST(서버 동작)에서 조회, proxy가 헤더 3종. 상태값에 `not_found` 추가, 스냅샷에 머리글용 이름·나이. PDF `/card/pdf`(AC-F04-17 1쪽), 한글 줄바꿈 콜백·Vercel 폰트 추적, S3-0 스파이크 파일 정리, 카드 A블록은 `isTakingNow`. 새 패키지 없음. 검증 기록 docs/verification/S3-2.md |
 | S3-3 | S | | | | |
 | S4-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 사용량 한도로 한 번 끊긴 뒤 이어서). M-06 용법 파서·dose 계획은 순수 함수(`lib/meds`), DB는 `set_medication_schedule`(PRN 여부는 서버가 파서로 재계산)·`extend_doses`·status unknown 정리(pg_cron `5 15 * * *` 2개, jobs 행 없음). 시각 바꾸기도 같은 함수(체크 없는 미래 dose만 다시 만듦). AC-F05-3·4·7·14 때문에 medication_logs 표·RLS·열 권한을 당겨 만듦(TR-7 트리거·폴링은 S4-2). 시드에 미리보기 전 약 2개(1일 3회·통증 시). 새 패키지 없음. 검증 기록 docs/verification/S4-1.md |
 | S4-2 | M | | | | |

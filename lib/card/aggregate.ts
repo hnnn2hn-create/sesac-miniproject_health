@@ -2,15 +2,14 @@
 // DB의 private.card_blocks(supabase/migrations/20261219120000_s3_1_card.sql)와 결과가 같아야 한다
 // (tests/db/card-parity.test.ts가 같은 데이터로 두 결과를 비교한다). 규칙을 바꾸면 두 곳과 CARD_SCHEMA_VERSION을 함께 고친다.
 import { createHash } from "node:crypto";
-import { addDays, daysBetween, kstDate } from "@/lib/date/kst";
+import { addDays, kstDate, kstTimestamp } from "@/lib/date/kst";
 import type { HealthRecord, Medication, SelfReport, SelfReportCategory, Symptom } from "@/lib/data/types";
+import { isTakingNow } from "@/lib/meds/doses";
 
 /** 카드 템플릿 버전(D-27, SemVer). 블록·항목·상한이 바뀌면 올린다(SV-4). */
 export const CARD_SCHEMA_VERSION = "1.0.0";
 /** 블록별 표시 상한(F-04-R15). A블록(복용약)은 생략하지 않는다. */
 export const CARD_LIMITS = { b: 10, c: 10, d: 10, e: 5 } as const;
-/** 재확인 주기(F-05-R7과 같은 경계: 경과 30일부터 재확인 대기). */
-const RECONFIRM_DAYS = 30;
 /** "최근 종료" 범위(F-04-R1: 최근 30일 안에 끝난 약). */
 const RECENT_END_DAYS = 30;
 
@@ -91,7 +90,8 @@ function limited<T>(items: T[], limit: number): Limited<T> {
 function classify(m: Medication, day: string): { bucket: "a" | CardReviewReason | null; ended_on: string | null; confirmed_on: string } {
   const confirmedOn = m.status_confirmed_at ? kstDate(new Date(m.status_confirmed_at)) : m.course_start;
   const pastEnd = m.expected_end_date !== null && m.expected_end_date < day;
-  const elapsed = daysBetween(confirmedOn, day);
+  // "복용 중"(A블록)은 복약 화면과 같은 판정(lib/meds/doses.ts isTakingNow)을 쓴다. 확인 시각이 없는 예전 상태는 처방일로 본다.
+  const takingNow = isTakingNow({ ...m, status_confirmed_at: m.status_confirmed_at ?? kstTimestamp(m.course_start, "00:00") }, day);
   const endedOn =
     m.status === "stopped_by_user"
       ? confirmedOn
@@ -99,7 +99,7 @@ function classify(m: Medication, day: string): { bucket: "a" | CardReviewReason 
         ? (m.expected_end_date ?? confirmedOn)
         : null;
   let bucket: "a" | CardReviewReason | null = null;
-  if (m.status === "active" && !pastEnd && elapsed < RECONFIRM_DAYS) bucket = "a";
+  if (takingNow) bucket = "a";
   else if (m.status === "unknown") bucket = "unknown";
   else if (m.status === "active" && !pastEnd) bucket = "reconfirm";
   else if ((m.status === "stopped_by_user" ? confirmedOn : (m.expected_end_date ?? confirmedOn)) >= addDays(day, -RECENT_END_DAYS)) bucket = "ended";

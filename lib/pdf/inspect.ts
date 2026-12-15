@@ -1,4 +1,4 @@
-// [S3-0 스파이크] 만든 PDF를 pdf.js로 다시 읽어 확인한다(Node 전용, 테스트·`npm run spike:pdf`에서만 씀).
+// 만든 PDF를 pdf.js로 다시 읽어 확인한다(Node 전용, 테스트에서만 씀. S3-0 스파이크에서 만들어 S3-2 카드 PDF 시험에 씀).
 // - 글자 추출: PDF 안 글자 대응표(ToUnicode)가 맞는지
 // - 래스터화: 실제로 글리프가 그려지는지(@napi-rs/canvas, pdfjs-dist가 Node에서 쓰는 캔버스)
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
@@ -28,6 +28,24 @@ export async function extractPdfText(pdf: Buffer): Promise<string[]> {
     for (let n = 1; n <= doc.numPages; n += 1) {
       const content = await (await doc.getPage(n)).getTextContent();
       pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join(""));
+    }
+    return pages;
+  } finally {
+    await task.destroy();
+  }
+}
+
+/** 쪽별 글자 조각의 가로 위치(pt). 글자가 쪽 밖으로 넘치는지 볼 때 쓴다. */
+export async function pdfTextBoxes(pdf: Buffer): Promise<{ pageWidth: number; boxes: { str: string; x: number; width: number }[] }[]> {
+  const task = open(pdf);
+  try {
+    const doc = await task.promise;
+    const pages = [];
+    for (let n = 1; n <= doc.numPages; n += 1) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      const boxes = content.items.flatMap((item) => ("str" in item && item.str.trim() ? [{ str: item.str, x: item.transform[4] as number, width: item.width }] : []));
+      pages.push({ pageWidth: page.getViewport({ scale: 1 }).width, boxes });
     }
     return pages;
   } finally {

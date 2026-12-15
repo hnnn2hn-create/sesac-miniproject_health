@@ -31,6 +31,12 @@ export function kstTimestamp(date: string, time: string): string {
   return `${date}T${time}:00+09:00`;
 }
 
+/** 만 나이(생일이 지나야 한 살 더). today는 KST 날짜(YYYY-MM-DD). */
+export function ageOn(birth: string, today: string): number {
+  const years = Number(today.slice(0, 4)) - Number(birth.slice(0, 4));
+  return today.slice(5) < birth.slice(5) ? years - 1 : years;
+}
+
 /** timestamptz 문자열의 KST 시각(HH:MM). */
 export function kstTime(iso: string): string {
   return new Date(new Date(iso).getTime() + KST_OFFSET_MS).toISOString().slice(11, 16);

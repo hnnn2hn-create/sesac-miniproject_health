@@ -3,6 +3,7 @@
 import type { PreVisitCard } from "@/lib/card/aggregate";
 import type { FieldRow } from "@/lib/extraction/validate";
 import type { ConfirmationPlan } from "@/lib/records/confirm";
+import type { SharedCard, ShareStatus } from "@/lib/share/link";
 import type {
   AccessibleProfile,
   DocumentPage,
@@ -22,6 +23,7 @@ import type {
   TimelineData,
   UploadStatus,
   SelfReport,
+  ShareLinkSummary,
   Symptom,
   UserAccount,
 } from "./types";
@@ -105,6 +107,24 @@ export interface Repository {
    * can_view면 볼 수 있다(F-04-R11 보기 전용도 미리보기). 볼 수 없으면 not_found.
    */
   getCard(profileId: string, asOf: Date): Promise<PreVisitCard>;
+
+  // ── 공유 링크(S3-2, F-04-R5·R6·R7·R14, 8.4) ──
+  /**
+   * create_share_link: can_edit 필요(AC-F04-8). ttlHours는 1·6·24, pin은 숫자 6자리(선택).
+   * 스냅샷은 지금 시각 기준으로 집계해 고정한다(F-04-R12). 토큰 원문은 이때만 돌려준다(저장은 해시만).
+   */
+  createShareLink(profileId: string, input: { ttlHours: number; pin: string | null }): Promise<{ link: ShareLinkSummary; token: string }>;
+  /** 생성자·정보주체 본인·is_manager가 볼 수 있는 이 프로필의 링크(최근 것 먼저). 그 밖에는 빈 배열. */
+  listShareLinks(profileId: string): Promise<ShareLinkSummary[]>;
+  /** revoke_share_link: 생성자·정보주체 본인·is_manager. 그 밖에는 forbidden. 폐기한 사람을 감사에 남긴다. */
+  revokeShareLink(linkId: string): Promise<void>;
+  /** unlock_share_link: 생성자만. locked_at·pin_fail_count만 초기화. */
+  unlockShareLink(linkId: string): Promise<void>;
+  /**
+   * resolve_share_link(F-04-R7): 익명 열람. 현재 사용자와 상관없이 토큰 해시로만 찾는다(열람 주체 구분 R7a는 0b B-5).
+   * 차단·PIN 오답은 예외 없이 상태값으로 돌려주고, ok일 때만 스냅샷을 준다.
+   */
+  resolveShareLink(tokenHash: string, pin: string | null): Promise<{ status: ShareStatus; card: SharedCard | null }>;
 
   // ── 업로드(F-01-R13 순서: 서류 행 → 페이지 이미지·좌표 → enqueueMaskCheck) ──
   /** documents insert(status = uploaded). can_edit 필요(TR-5 동의 검사는 DB에서). */

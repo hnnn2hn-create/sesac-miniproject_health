@@ -7,7 +7,8 @@ import { HomeScreen } from "@/components/demo/screens/home";
 import { MedScheduleScreen, MedsScreen } from "@/components/demo/screens/meds";
 import { SelfReportsScreen, SymptomsScreen } from "@/components/demo/screens/notes";
 import { FamilyScreen, NotificationsScreen, SettingsScreen } from "@/components/demo/screens/people";
-import { RecordDetailScreen, ShareScreen, SummaryCardScreen, TimelineScreen } from "@/components/demo/screens/records";
+import { RecordDetailScreen, SummaryCardScreen, TimelineScreen } from "@/components/demo/screens/records";
+import { ShareScreen } from "@/components/demo/screens/share";
 import { ReviewScreen } from "@/components/demo/screens/review";
 import { UploadScreen } from "@/components/demo/screens/upload";
 import { ko } from "@/lib/copy/ko";
@@ -166,7 +167,20 @@ describe("UI-2 화면별 렌더링", () => {
 
   it("SCR-09 공유 관리: 링크 소지자 경고", async () => {
     const ctx = await setup();
-    expect(html(<ShareScreen selected={ctx.selected} />)).toContain(ko.demo.share.bearer);
+    const out = html(
+      <ShareScreen
+        selected={ctx.selected}
+        meId={ctx.me.id}
+        links={[]}
+        now={new Date()}
+        create={async () => ({ url: null, error: null })}
+        revoke={noop}
+        unlock={noop}
+        ttlOptions={[1, 6, 24]}
+        defaultTtl={24}
+      />,
+    );
+    expect(out).toContain(ko.demo.share.bearer);
   });
 
   it("SCR-10·11 복약: 체크·취소 버튼, 보기 전용이면 비활성, 일정 화면", async () => {

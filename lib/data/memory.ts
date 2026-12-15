@@ -1,9 +1,11 @@
 // [MVP 전용 — 0b B-0에서 삭제] 메모리 저장소. 권한 규칙은 PRD 8.5 RLS와 같게 검사한다.
+import { randomUUID } from "node:crypto";
 import { buildCard, kstIso } from "@/lib/card/aggregate";
-import { kstDate } from "@/lib/date/kst";
+import { ageOn, kstDate } from "@/lib/date/kst";
 import { isPastCourse, planDoses } from "@/lib/meds/doses";
 import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import { isAssignableDepartment } from "@/lib/records/timeline";
+import { decideShareAccess, hashPin, hashShareToken, isShareTtl, isSnapshotPurgeDue, isValidPin, newShareToken } from "@/lib/share/link";
 import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
 import type {
@@ -18,6 +20,8 @@ import type {
   NewSymptom,
   ProfileMember,
   SelfReport,
+  ShareLink,
+  ShareLinkSummary,
   Symptom,
 } from "./types";
 
@@ -98,6 +102,49 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
   };
 
   const userName = (id: string) => store.users.find((u) => u.id === id)?.display_name ?? "알 수 없음";
+
+  const cardFor = (profileId: string, asOf: Date) =>
+    buildCard(
+      {
+        records: store.records.filter((r) => r.profile_id === profileId),
+        medications: store.medications.filter((m) => m.profile_id === profileId),
+        selfReports: (store.self_reports ?? []).filter((r) => r.profile_id === profileId),
+        symptoms: store.symptoms.filter((s) => s.profile_id === profileId),
+      },
+      asOf,
+    );
+
+  const audit = (by: string, profileId: string, action: string, target: string | null) =>
+    (store.audit_logs ??= []).push({ actor_user_id: by, profile_id: profileId, action, target, created_at: now().toISOString() });
+
+  const shareLinks = (): ShareLink[] => (store.share_links ??= []);
+
+  /** share_links select 정책·revoke_share_link 권한(8.5): 생성자, 정보주체 본인, 그 프로필의 is_manager. */
+  const canSeeShareLink = (link: ShareLink): boolean =>
+    link.created_by === actor ||
+    store.profiles.some((p) => p.id === link.profile_id && p.account_user_id === actor) ||
+    store.profile_access.some((a) => a.profile_id === link.profile_id && a.user_id === actor && a.is_manager);
+
+  const shareSummary = (link: ShareLink): ShareLinkSummary => {
+    // 비밀 열(token_hash·pin_hash·card_snapshot)은 넘기지 않는다(DB 열 권한과 같다).
+    const rest = { ...link } as Partial<ShareLink>;
+    delete rest.token_hash;
+    delete rest.pin_hash;
+    delete rest.card_snapshot;
+    return { ...(rest as ShareLinkSummary), has_pin: link.pin_hash !== null, created_by_name: userName(link.created_by) };
+  };
+
+  /** 매일 파기 작업(purge_snapshot)의 시연판: 읽을 때마다 기한이 지난 스냅샷을 지운다(F-04-R10). */
+  const purgeSnapshots = () => {
+    const at = now();
+    for (const link of shareLinks()) {
+      if (isSnapshotPurgeDue(link, at)) {
+        link.card_snapshot = null;
+        link.snapshot_purged_at = at.toISOString();
+        changed();
+      }
+    }
+  };
 
   return {
     async getCurrentUser() {
@@ -422,16 +469,84 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
 
     async getCard(profileId, asOf) {
       viewable(profileId);
-      return buildCard(
-        {
-          records: store.records.filter((r) => r.profile_id === profileId),
-          medications: store.medications.filter((m) => m.profile_id === profileId),
-          selfReports: (store.self_reports ?? []).filter((r) => r.profile_id === profileId),
-          symptoms: store.symptoms.filter((s) => s.profile_id === profileId),
-        },
-        asOf,
-      );
+      return cardFor(profileId, asOf);
     },
+
+    // ── 공유 링크(S3-2). DB 함수(create/resolve/revoke/unlock_share_link)와 같은 규칙 ──
+    async createShareLink(profileId, { ttlHours, pin }) {
+      editable(profileId);
+      if (!isShareTtl(ttlHours)) throw new DataAccessError("invalid", "유효기간은 1·6·24시간 중 하나입니다.");
+      if (pin !== null && !isValidPin(pin)) throw new DataAccessError("invalid", "PIN은 숫자 6자리입니다.");
+      const at = now();
+      const token = newShareToken();
+      const card = cardFor(profileId, at);
+      const profile = viewable(profileId).profile;
+      const link: ShareLink = {
+        id: `share-${randomUUID()}`,
+        token_hash: hashShareToken(token),
+        profile_id: profileId,
+        created_by: actor,
+        card_snapshot: {
+          ...card,
+          generated_at: kstIso(at),
+          subject: { display_name: profile.display_name, age: ageOn(profile.birth_date, kstDate(at)) },
+        },
+        card_schema_version: card.card_schema_version,
+        created_at: at.toISOString(),
+        expires_at: new Date(at.getTime() + ttlHours * 3_600_000).toISOString(),
+        revoked_at: null,
+        snapshot_purged_at: null,
+        pin_hash: pin === null ? null : hashPin(pin),
+        pin_fail_count: 0,
+        locked_at: null,
+        max_views: null,
+        view_count: 0,
+      };
+      shareLinks().push(link);
+      audit(actor, profileId, "share_link.create", `share_link:${link.id}`);
+      changed();
+      return { link: shareSummary(link), token };
+    },
+
+    async listShareLinks(profileId) {
+      purgeSnapshots();
+      return shareLinks()
+        .filter((l) => l.profile_id === profileId && canSeeShareLink(l))
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(shareSummary);
+    },
+
+    async revokeShareLink(linkId) {
+      const link = shareLinks().find((l) => l.id === linkId);
+      if (!link || !canSeeShareLink(link)) throw new DataAccessError("forbidden", "폐기할 수 없는 링크입니다.");
+      if (link.revoked_at) return;
+      link.revoked_at = now().toISOString();
+      audit(actor, link.profile_id, "share_link.revoke", `share_link:${link.id}`);
+      changed();
+    },
+
+    async unlockShareLink(linkId) {
+      const link = shareLinks().find((l) => l.id === linkId);
+      if (!link || link.created_by !== actor) throw new DataAccessError("forbidden", "링크를 만든 사람만 잠금을 풀 수 있습니다.");
+      link.locked_at = null;
+      link.pin_fail_count = 0;
+      audit(actor, link.profile_id, "share_link.unlock", `share_link:${link.id}`);
+      changed();
+    },
+
+    async resolveShareLink(tokenHash, pin) {
+      purgeSnapshots();
+      const link = /^[0-9a-f]{64}$/.test(tokenHash) ? shareLinks().find((l) => l.token_hash === tokenHash) : undefined;
+      if (!link) return { status: "not_found", card: null };
+      const { status, patch } = decideShareAccess(link, pin, now(), false);
+      Object.assign(link, patch);
+      const by = `share_link:${link.id}`;
+      if (status === "ok") audit(by, link.profile_id, "share_link.view", null);
+      else audit(by, link.profile_id, "share_link.blocked", status);
+      changed();
+      return { status, card: status === "ok" ? link.card_snapshot : null };
+    },
+
     async createUploadDocument(profileId, documentType) {
       editable(profileId);
       const doc: HealthDocument = {
