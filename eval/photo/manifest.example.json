@@ -1,0 +1,16 @@
+{
+  "photos": [
+    {
+      "id": "photo-001",
+      "file": "photo-001.jpg",
+      "truth": "syn-001",
+      "phone": "A",
+      "tags": ["구김", "그림자"],
+      "rrn_boxes": [{ "x": 960, "y": 300, "w": 330, "h": 45 }],
+      "mask_regions": [
+        { "kind": "rrn", "x": 930, "y": 270, "w": 400, "h": 110 },
+        { "kind": "name", "x": 260, "y": 270, "w": 430, "h": 110 }
+      ]
+    }
+  ]
+}

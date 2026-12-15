@@ -22,7 +22,9 @@
     "samples": "tsx scripts/make-samples.ts",
     "worker:purge": "tsx scripts/purge-stale.ts",
     "verify:s04": "tsx scripts/verify-s04.ts",
-    "verify:s21": "tsx scripts/verify-s21.ts"
+    "verify:s21": "tsx scripts/verify-s21.ts",
+    "eval:gen": "tsx scripts/eval-generate.ts",
+    "eval": "tsx scripts/eval-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.21.0",

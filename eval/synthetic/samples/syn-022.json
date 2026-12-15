@@ -1,0 +1,189 @@
+{
+  "id": "syn-022",
+  "split": "test",
+  "form": {
+    "patient": "사라온",
+    "rrn": "730504-2354452",
+    "institution": "표본내과의원",
+    "issued": "2026-04-16",
+    "department": "내과",
+    "diagnosisCode": "M54.5",
+    "items": [
+      {
+        "name": "메트포르민염산염정 500mg",
+        "dose": 1,
+        "unit": "정",
+        "times": 2,
+        "days": 5,
+        "instructions": "필요할 때"
+      },
+      {
+        "name": "클래리스로마이신정 250mg",
+        "dose": 1,
+        "unit": "정",
+        "times": 2,
+        "days": 14,
+        "instructions": "식후 30분"
+      }
+    ]
+  },
+  "truth": {
+    "schema_version": "1.3.0",
+    "document_type": "prescription",
+    "document_type_confidence": 1,
+    "issued_at": {
+      "value": "2026-04-16",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "institution": {
+      "value": "표본내과의원",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "patient_name": {
+      "value": null,
+      "confidence": 0,
+      "source": {
+        "page": 1,
+        "bbox": null
+      },
+      "absent_reason": "not_extracted"
+    },
+    "user_confirmed": false,
+    "fields": {
+      "prescribed_on": {
+        "value": "2026-04-16",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "diagnosis_code": {
+        "value": "M54.5",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "department": {
+        "value": "내과",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "items": [
+        {
+          "drug_name": {
+            "value": "메트포르민염산염정 500mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "필요할 때",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "클래리스로마이신정 250mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

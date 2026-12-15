@@ -1,0 +1,132 @@
+{
+  "id": "syn-057",
+  "split": "train",
+  "form": {
+    "patient": "바라온",
+    "rrn": "970703-1425717",
+    "institution": "시험정형외과의원",
+    "issued": "2026-06-03",
+    "department": "정형외과",
+    "diagnosisCode": null,
+    "items": [
+      {
+        "name": "메트포르민염산염정 500mg",
+        "dose": 1,
+        "unit": "정",
+        "times": 1,
+        "days": 28,
+        "instructions": "아침 식후 30분"
+      }
+    ]
+  },
+  "truth": {
+    "schema_version": "1.3.0",
+    "document_type": "prescription",
+    "document_type_confidence": 1,
+    "issued_at": {
+      "value": "2026-06-03",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "institution": {
+      "value": "시험정형외과의원",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "patient_name": {
+      "value": null,
+      "confidence": 0,
+      "source": {
+        "page": 1,
+        "bbox": null
+      },
+      "absent_reason": "not_extracted"
+    },
+    "user_confirmed": false,
+    "fields": {
+      "prescribed_on": {
+        "value": "2026-06-03",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "diagnosis_code": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "page": 1,
+          "bbox": null
+        },
+        "absent_reason": "not_on_document"
+      },
+      "department": {
+        "value": "정형외과",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "items": [
+        {
+          "drug_name": {
+            "value": "메트포르민염산염정 500mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 28,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "아침 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "id": "syn-048",
+  "split": "test",
+  "form": {
+    "patient": "자표본",
+    "rrn": "560807-2502056",
+    "institution": "가상피부과의원",
+    "issued": "2026-01-17",
+    "department": "피부과",
+    "diagnosisCode": null,
+    "items": [
+      {
+        "name": "로수바스타틴칼슘정 5mg",
+        "dose": 1,
+        "unit": "정",
+        "times": 2,
+        "days": 5,
+        "instructions": "아침·저녁 식후 30분"
+      }
+    ]
+  },
+  "truth": {
+    "schema_version": "1.3.0",
+    "document_type": "prescription",
+    "document_type_confidence": 1,
+    "issued_at": {
+      "value": "2026-01-17",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "institution": {
+      "value": "가상피부과의원",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "patient_name": {
+      "value": null,
+      "confidence": 0,
+      "source": {
+        "page": 1,
+        "bbox": null
+      },
+      "absent_reason": "not_extracted"
+    },
+    "user_confirmed": false,
+    "fields": {
+      "prescribed_on": {
+        "value": "2026-01-17",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "diagnosis_code": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "page": 1,
+          "bbox": null
+        },
+        "absent_reason": "not_on_document"
+      },
+      "department": {
+        "value": "피부과",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "items": [
+        {
+          "drug_name": {
+            "value": "로수바스타틴칼슘정 5mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 5,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "아침·저녁 식후 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

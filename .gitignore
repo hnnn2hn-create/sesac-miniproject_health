@@ -22,3 +22,8 @@ supabase/.temp/
 
 # pdf.js 브라우저 파일(npm run dev·build 전에 scripts/copy-pdfjs-assets.mjs가 복사)
 /public/pdfjs/
+
+# [S2-4] 평가 산출물: 다시 만들 수 있는 이미지와 실행 리포트는 올리지 않는다
+/eval/synthetic/images/
+/eval/reports/
+/eval/drugs/*.full.csv

@@ -1,0 +1,189 @@
+{
+  "id": "syn-060",
+  "split": "train",
+  "form": {
+    "patient": "사가람",
+    "rrn": "450401-1823965",
+    "institution": "가상피부과의원",
+    "issued": "2026-08-08",
+    "department": "피부과",
+    "diagnosisCode": "E11.9",
+    "items": [
+      {
+        "name": "텔미사르탄정 40mg",
+        "dose": 1,
+        "unit": "정",
+        "times": 3,
+        "days": 7,
+        "instructions": "취침 전"
+      },
+      {
+        "name": "에페리손염산염정 50mg",
+        "dose": 2,
+        "unit": "정",
+        "times": 3,
+        "days": 7,
+        "instructions": "필요할 때"
+      }
+    ]
+  },
+  "truth": {
+    "schema_version": "1.3.0",
+    "document_type": "prescription",
+    "document_type_confidence": 1,
+    "issued_at": {
+      "value": "2026-08-08",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "institution": {
+      "value": "가상피부과의원",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "patient_name": {
+      "value": null,
+      "confidence": 0,
+      "source": {
+        "page": 1,
+        "bbox": null
+      },
+      "absent_reason": "not_extracted"
+    },
+    "user_confirmed": false,
+    "fields": {
+      "prescribed_on": {
+        "value": "2026-08-08",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "diagnosis_code": {
+        "value": "E11.9",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "department": {
+        "value": "피부과",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "items": [
+        {
+          "drug_name": {
+            "value": "텔미사르탄정 40mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 7,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "취침 전",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        },
+        {
+          "drug_name": {
+            "value": "에페리손염산염정 50mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 7,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "필요할 때",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

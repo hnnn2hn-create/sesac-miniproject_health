@@ -1,0 +1,133 @@
+{
+  "id": "syn-044",
+  "split": "test",
+  "form": {
+    "patient": "마상민",
+    "rrn": "950315-2393093",
+    "institution": "예시정형외과의원",
+    "issued": "2026-07-21",
+    "department": null,
+    "diagnosisCode": null,
+    "items": [
+      {
+        "name": "아세트아미노펜정 500mg",
+        "dose": 2,
+        "unit": "정",
+        "times": 2,
+        "days": 14,
+        "instructions": "식전 30분"
+      }
+    ]
+  },
+  "truth": {
+    "schema_version": "1.3.0",
+    "document_type": "prescription",
+    "document_type_confidence": 1,
+    "issued_at": {
+      "value": "2026-07-21",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "institution": {
+      "value": "예시정형외과의원",
+      "confidence": 1,
+      "source": {
+        "page": 1,
+        "bbox": null
+      }
+    },
+    "patient_name": {
+      "value": null,
+      "confidence": 0,
+      "source": {
+        "page": 1,
+        "bbox": null
+      },
+      "absent_reason": "not_extracted"
+    },
+    "user_confirmed": false,
+    "fields": {
+      "prescribed_on": {
+        "value": "2026-07-21",
+        "confidence": 1,
+        "source": {
+          "page": 1,
+          "bbox": null
+        }
+      },
+      "diagnosis_code": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "page": 1,
+          "bbox": null
+        },
+        "absent_reason": "not_on_document"
+      },
+      "department": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "page": 1,
+          "bbox": null
+        },
+        "absent_reason": "not_on_document"
+      },
+      "items": [
+        {
+          "drug_name": {
+            "value": "아세트아미노펜정 500mg",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_per_time": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "dose_unit": {
+            "value": "정",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "times_per_day": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "total_days": {
+            "value": 14,
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          },
+          "instructions": {
+            "value": "식전 30분",
+            "confidence": 1,
+            "source": {
+              "page": 1,
+              "bbox": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}
