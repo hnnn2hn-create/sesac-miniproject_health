@@ -5,6 +5,7 @@ import { ManualScreen } from "@/components/demo/screens/manual";
 import { ReviewScreen, type SaveResult } from "@/components/demo/screens/review";
 import { UploadFlow } from "@/components/upload/upload-flow";
 import type { FieldRow } from "@/lib/extraction/validate";
+import { itemCount } from "@/lib/extraction/fields";
 import type { DrugCandidate } from "@/lib/meds/drug-candidates";
 import type { UploadTarget } from "@/lib/upload/send";
 
@@ -52,7 +53,9 @@ export function LocalEntry({ id, draft, manual, drugCatalog }: {
   const reviewHref = recordUrl(id);
   if (!draft || manual) {
     return <ManualScreen documentId={id} documentType="prescription" pages={pages} canEdit drugCatalog={drugCatalog}
-      save={(input) => save(id, "draft", input)} reviewHref={reviewHref} homeHref={localHome} />;
+      save={(input) => save(id, "draft", input)} reviewHref={reviewHref} homeHref={localHome}
+      initialValues={Object.fromEntries((draft?.rows ?? []).map((row) => [row.field_path, String(row.value_json ?? "")]))}
+      initialItems={draft ? itemCount("prescription", draft.rows) : 1} />;
   }
   return (
     <>

@@ -13,6 +13,9 @@ export async function proxy(request: NextRequest) {
       response.headers.set("X-Frame-Options", "DENY");
       return response;
     }
+    if (isProtectedPath(path) || isSharePath(path) || path === LOGIN_PATH) {
+      return NextResponse.redirect(new URL("/local", request.url), 303);
+    }
   }
   if (path === GUIDE_PATH || path === "/presentation" || (path === "/" && process.env.PRESENTATION_HOME === "1")) {
     return NextResponse.next();

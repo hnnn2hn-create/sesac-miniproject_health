@@ -22,12 +22,14 @@ type Props = {
   save: (input: { document_id: string; values: Record<string, string>; items: number; source_page: number }) => Promise<SaveResult>;
   reviewHref: string;
   homeHref?: string;
+  initialValues?: Record<string, string>;
+  initialItems?: number;
 };
 
-export function ManualScreen({ documentId, documentType, pages, canEdit, drugCatalog = [], save, reviewHref, homeHref = "/home" }: Props) {
+export function ManualScreen({ documentId, documentType, pages, canEdit, drugCatalog = [], save, reviewHref, homeHref = "/home", initialValues = {}, initialItems = 1 }: Props) {
   const t = TYPE_TEMPLATES[documentType];
-  const [items, setItems] = useState(1);
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [items, setItems] = useState(initialItems);
+  const [values, setValues] = useState<Record<string, string>>(initialValues);
   const [showMore, setShowMore] = useState(false);
   const [page, setPage] = useState(pages[0]?.page_no ?? 1);
   const [state, setState] = useState<{ kind: "idle" | "saving" } | { kind: "error"; message: string }>({ kind: "idle" });
