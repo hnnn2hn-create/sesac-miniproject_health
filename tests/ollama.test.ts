@@ -95,8 +95,7 @@ describe("Ollama 추출기(M-01 로컬, 고정 응답)", () => {
 });
 
 describe("워커 추출기 고르기(2026-12-16 결정)", () => {
-  it("시연은 가짜, 실제 워커는 무료 로컬 Ollama만 사용한다", () => {
-    expect(workerExtractor(env({ MVP_DEMO_MODE: "1", OLLAMA_MODEL: "qwen3.5:4b" })).provider).toBe("fake");
+  it("워커는 무료 로컬 Ollama만 사용한다", () => {
     expect(workerExtractor(env({ OLLAMA_MODEL: "qwen3.5:4b", ANTHROPIC_API_KEY: "k" }))).toMatchObject({ provider: "ollama", modelId: "qwen3.5:4b" });
     expect(workerExtractor(env({ ANTHROPIC_API_KEY: "k", ENABLE_PAID_EXTRACTION: "1" })).modelId).toBe("unconfigured");
     expect(workerExtractor(env({ OLLAMA_MODEL: "m", OLLAMA_URL: "https://external.example" })).modelId).toBe("unconfigured");

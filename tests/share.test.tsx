@@ -3,9 +3,9 @@
 import { violations } from "@/lib/copy/banned-phrases";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { NextRequest } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ShareScreen } from "@/components/demo/screens/share";
 import { PublicCardView } from "@/components/public/card-gate";
 import { buildCard, cardHash } from "@/lib/card/aggregate";
@@ -18,16 +18,19 @@ import { DEFAULT_SHARE_TTL_HOURS, hashShareToken, isTokenShaped, SHARE_RESPONSE_
 
 // 공개 페이지·서버 동작이 부르는 저장소를 시험용 메모리 저장소로 바꾸고, 호출 수를 센다(AC-F04-15).
 const spy = vi.hoisted(() => ({ calls: 0, repo: null as unknown }));
-vi.mock("@/lib/data", async () => {
-  const actual = await import("@/lib/data/repository");
-  return {
-    DataAccessError: actual.DataAccessError,
-    getRepository: () => {
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    rpc: async (name: string, args: { p_token_hash: string; p_pin: string | null }) => {
+      expect(name).toBe("resolve_share_link");
       spy.calls += 1;
-      return spy.repo;
+      const { status, card } = await (spy.repo as Repository).resolveShareLink(args.p_token_hash, args.p_pin);
+      return { data: [{ status, card_snapshot: card }], error: null };
     },
-  };
-});
+  }),
+}));
+vi.mock("@/lib/supabase/proxy", () => ({
+  updateSession: async () => NextResponse.next(),
+}));
 
 const { default: PublicCardPage } = await import("@/app/s/[token]/page");
 const { openSharedCardAction } = await import("@/app/s/[token]/actions");
@@ -70,9 +73,7 @@ const form = (fields: Record<string, string>) => {
 beforeEach(() => {
   spy.calls = 0;
   spy.repo = null;
-  vi.stubEnv("MVP_DEMO_MODE", "1");
 });
-afterEach(() => vi.unstubAllEnvs());
 
 describe("S3-2 공유 링크 만들기(create_share_link)", () => {
   it("AC-F04-8 보기 전용 가족은 링크 생성이 서버에서 거부되고 share_links는 0행", async () => {

@@ -1,23 +1,23 @@
 "use server";
-// PUB-01 열람(F-04-R7·R7b): 버튼을 눌러 보낸 POST(서버 동작)에서만 resolve_share_link를 부른다.
-// 토큰은 해시로만 넘기고, 로그에 토큰·PIN·카드 내용을 남기지 않는다.
+
 import type { PublicCardState } from "@/components/public/card-gate";
-import { getRepository } from "@/lib/data";
-import { isDemoMode } from "@/lib/demo/mode";
-import { DemoStoreMissingError } from "@/lib/demo/store-file";
-import { hashShareToken, isTokenShaped } from "@/lib/share/link";
+import { hashShareToken, isTokenShaped, type SharedCard, type ShareStatus } from "@/lib/share/link";
+import { createClient } from "@/lib/supabase/server";
+
+const statuses: readonly ShareStatus[] = ["ok", "expired", "revoked", "locked", "pin_required", "pin_wrong", "not_found"];
 
 export async function openSharedCardAction(_prev: PublicCardState, formData: FormData): Promise<PublicCardState> {
   const token = formData.get("token");
   const rawPin = formData.get("pin");
-  const pin = typeof rawPin === "string" && rawPin.trim() !== "" ? rawPin.trim() : null;
-  // [MVP 전용 — 0b B-0에서 바꿈] 지금은 시연 저장소만 있다. 시연 모드가 아니면 열 수 있는 링크가 없다.
-  if (typeof token !== "string" || !isTokenShaped(token) || !isDemoMode()) return { status: "not_found", card: null };
-  try {
-    const { status, card } = await getRepository().resolveShareLink(hashShareToken(token), pin);
-    return { status, card };
-  } catch (e) {
-    if (e instanceof DemoStoreMissingError) return { status: "not_found", card: null };
-    throw e;
-  }
+  const pin = typeof rawPin === "string" && rawPin.trim() ? rawPin.trim() : null;
+  const notFound = { status: "not_found", card: null } as const;
+  if (typeof token !== "string" || !isTokenShaped(token)) return notFound;
+
+  // 버튼을 통한 POST에서만 토큰의 해시로 공개 카드 조회를 요청한다.
+  const client = await createClient();
+  const { data, error } = await client.rpc("resolve_share_link", { p_token_hash: hashShareToken(token), p_pin: pin });
+  const row = data?.[0] as { status: ShareStatus; card_snapshot: SharedCard | null } | undefined;
+  if (error || !row || !statuses.includes(row.status)) return notFound;
+  if (row.status === "ok" && !row.card_snapshot) return notFound;
+  return { status: row.status, card: row.status === "ok" ? row.card_snapshot : null };
 }

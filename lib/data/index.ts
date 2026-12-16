@@ -34,7 +34,7 @@ function loadMemoryOnlyStore(): DemoStore {
  */
 export function getRepository(actorUserId?: string): Repository {
   if (!isDemoMode()) {
-    throw new Error("저장소는 지금 시연 모드(MVP_DEMO_MODE=1)에서만 쓸 수 있습니다.");
+    throw new Error("저장소는 지금 시연 모드(시연 스위치)에서만 쓸 수 있습니다.");
   }
   // [MVP 전용 — 0b B-0에서 삭제] actorUserId: 시연에서 두 가족 계정을 나란히 볼 때 고른 사용자(로그인 아님)
   if (process.env.VERCEL) {
@@ -56,7 +56,7 @@ export function getDemoStoreAccess(): {
   save(store: DemoStore): void;
   objects: ObjectStore;
 } {
-  if (!isDemoMode()) throw new Error("시연 워커는 시연 모드(MVP_DEMO_MODE=1)에서만 씁니다.");
+  if (!isDemoMode()) throw new Error("시연 워커는 시연 모드(시연 스위치)에서만 씁니다.");
   if (process.env.VERCEL) {
     return { load: loadMemoryOnlyStore, save: () => undefined, objects: memoryOnlyObjects };
   }

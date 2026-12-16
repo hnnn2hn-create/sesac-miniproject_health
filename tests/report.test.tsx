@@ -2,7 +2,7 @@
 // DB 쪽(RLS 계정 교차·같은 트랜잭션 숨김·직접 쓰기 거부·열 목록)은 supabase/tests/16_report.test.sql이 본다.
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PageOverlay } from "@/components/demo/page-overlay";
 import { RecordDetailScreen } from "@/components/demo/screens/records";
 import { ko } from "@/lib/copy/ko";
@@ -14,10 +14,18 @@ import { buildStore, type SeedInput } from "@/lib/demo/seed";
 // 페이지 URL Route Handler가 부르는 저장소를 시험용 메모리 저장소로 바꾼다.
 const spy = vi.hoisted(() => ({ repo: null as unknown }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/data", async () => {
-  const actual = await import("@/lib/data/repository");
-  return { DataAccessError: actual.DataAccessError, getRepository: () => spy.repo };
-});
+vi.mock("@/lib/supabase/server", () => ({
+  getCurrentClaims: async () => ({
+    claims: { sub: "test-user" },
+    supabase: { rpc: async (_name: string, args: { p_page_id: string }) => ({
+      data: await (spy.repo as Repository).canViewPage(args.p_page_id), error: null,
+    }) },
+  }),
+}));
+vi.mock("@/lib/server/signed-url", () => ({
+  createPageSignedUrl: async () => "https://storage.example.test/signed",
+  SIGNED_URL_TTL_SECONDS: 30,
+}));
 const { GET: pageUrl } = await import("@/app/api/pages/[id]/url/route");
 
 const TODAY = "2026-12-11";
@@ -66,8 +74,6 @@ function world() {
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
-beforeEach(() => vi.stubEnv("MVP_DEMO_MODE", "1"));
-afterEach(() => vi.unstubAllEnvs());
 
 describe("S5-1 신고와 즉시 숨김(report_issue)", () => {
   it("AC-F13-1(0a) 보기 전용 가족의 masking_miss 신고 즉시 숨김: is_manager·본인 포함 누구에게도 페이지 경로 없음", async () => {
