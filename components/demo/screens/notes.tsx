@@ -10,10 +10,11 @@ const field = "h-12 rounded-lg border border-input bg-background px-3 text-base"
 type FormAction = (formData: FormData) => Promise<void>;
 
 /** "요약 카드에 포함" 켜고 끄기(F-02-R2). 자바스크립트 없이 동작하는 폼. */
-function CardToggle({ id, include, canEdit, action, testId }: { id: string; include: boolean; canEdit: boolean; action?: FormAction; testId: string }) {
+function CardToggle({ profileId, id, include, canEdit, action, testId }: { profileId: string; id: string; include: boolean; canEdit: boolean; action?: FormAction; testId: string }) {
   if (!action || !canEdit) return null;
   return (
     <form action={action} data-testid={testId}>
+      <input type="hidden" name="profileId" value={profileId} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="include" value={include ? "0" : "1"} />
       <Button type="submit" size="sm" variant="outline">
@@ -43,6 +44,7 @@ export function SymptomsScreen({ selected, symptoms, today, notice, addSymptom, 
       <ViewOnlyHint canEdit={canEdit} />
 
       <form action={addSymptom} className="flex flex-col gap-3 rounded-lg border p-4">
+        <input type="hidden" name="profileId" value={selected.profile.id} />
         <fieldset disabled={!canEdit} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
             {t.bodyPart}
@@ -95,7 +97,7 @@ export function SymptomsScreen({ selected, symptoms, today, notice, addSymptom, 
                 </p>
                 {s.note && <p className="whitespace-pre-wrap">{s.note}</p>}
                 <p className="text-muted-foreground">{s.started_on}</p>
-                <CardToggle id={s.id} include={s.include_in_card} canEdit={canEdit} action={toggleInCard} testId="symptom-toggle" />
+                <CardToggle profileId={selected.profile.id} id={s.id} include={s.include_in_card} canEdit={canEdit} action={toggleInCard} testId="symptom-toggle" />
               </li>
             ))}
           </ul>
@@ -127,6 +129,7 @@ export function SelfReportsScreen({ selected, reports, notice = null, addReport,
 
       {addReport && (
         <form action={addReport} className="flex flex-col gap-3 rounded-lg border p-4">
+          <input type="hidden" name="profileId" value={selected.profile.id} />
           <fieldset disabled={!canEdit} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
               {t.category}
@@ -163,7 +166,7 @@ export function SelfReportsScreen({ selected, reports, notice = null, addReport,
                 </p>
                 <p>{r.content}</p>
                 <p className="text-muted-foreground">{r.reported_at.slice(0, 10)}</p>
-                <CardToggle id={r.id} include={r.include_in_card} canEdit={canEdit} action={toggleInCard} testId="self-report-toggle" />
+                <CardToggle profileId={selected.profile.id} id={r.id} include={r.include_in_card} canEdit={canEdit} action={toggleInCard} testId="self-report-toggle" />
               </li>
             ))}
           </ul>

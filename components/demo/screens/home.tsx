@@ -120,7 +120,7 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
             )}
           </div>
 
-          {!readOnly && <div className="rounded-2xl border border-primary/15 bg-card p-4 shadow-sm sm:p-5">
+          <div className="rounded-2xl border border-primary/15 bg-card p-4 shadow-sm sm:p-5">
             <Section id="home-more" title={ko.demo.home.more}>
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal">
@@ -131,7 +131,7 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
                 </Button>
               </div>
             </Section>
-          </div>}
+          </div>
         </div>
       </div>
     </>

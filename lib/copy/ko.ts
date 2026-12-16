@@ -106,6 +106,7 @@ export const ko = {
       checked: "복약을 체크했습니다.",
       notify_saved: "알림 설정을 저장했습니다.",
       canceled: "체크를 취소했습니다.",
+      notes_consent_required: "건강정보 처리에 동의한 뒤 저장하거나 요약 카드에 넣을 수 있습니다.",
       symptom_saved: "증상 메모를 저장했습니다.",
       self_report_saved: "자가 보고를 저장했습니다.",
       card_included: "요약 카드에 넣었습니다.",
