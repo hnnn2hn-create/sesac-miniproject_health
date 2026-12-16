@@ -12,6 +12,7 @@ import { ko } from "@/lib/copy/ko";
 import { fieldKind, fieldLeaf, itemCount, TYPE_TEMPLATES, unitOf } from "@/lib/extraction/fields";
 import type { ExtractableDocumentType } from "@/lib/extraction/schema";
 import { canConfirmUnit, type FieldRow, pendingChecks } from "@/lib/extraction/validate";
+import { findDrugCandidates, type DrugCandidate } from "@/lib/meds/drug-candidates";
 import { type ExistingMedication, type LineChoice, type MergeDecision, planConfirmation } from "@/lib/records/confirm";
 import { DEPARTMENT_TABLE_STATUS, DEPARTMENTS, departmentByCode, type SameDayVisit } from "@/lib/records/departments";
 import { departmentFor, deriveReview, type ReviewSubmission } from "@/lib/records/review";
@@ -34,6 +35,7 @@ type Props = {
   /** 테스트용 기준 시각(없으면 지금). */
   now?: string;
   canEdit?: boolean;
+  drugCatalog?: readonly DrugCandidate[];
   /** 저장(Server Action). 없으면 시연 예시라 저장하지 않는다. */
   save?: (submission: ReviewSubmission) => Promise<SaveResult>;
   manualHref?: string;
@@ -53,6 +55,7 @@ export function ReviewScreen({
   visits = [],
   now,
   canEdit = true,
+  drugCatalog = [],
   save,
   manualHref,
   hideMedsAfterSave = false,
@@ -128,6 +131,23 @@ export function ReviewScreen({
       next.delete(u);
       return next;
     });
+  };
+  const applyEdit = (path: string, input: string) => {
+    const nextEdits = { ...edits, [path]: input };
+    if (!deriveReview(documentType, storedRows, nextEdits, nowDate).ok) {
+      setEditing({ path, input, error: true });
+      return;
+    }
+    setEdits(nextEdits);
+    unconfirm(path);
+    if (t.itemKey === "items" && unit !== "doc") {
+      setDecisions((current) => {
+        const next = { ...current };
+        delete next[index];
+        return next;
+      });
+    }
+    setEditing(null);
   };
 
   const openPage = (page: number, el: HTMLElement) => {
@@ -230,6 +250,9 @@ export function ReviewScreen({
             const value = display(values[path]);
             const isEditing = editing?.path === path;
             const kind = fieldKind(path);
+            const canSuggest = canEdit && documentType === "prescription" && fieldLeaf(path) === "drug_name"
+              && drugCatalog.length > 0 && (isEditing || !edited.has(path));
+            const candidates = canSuggest ? findDrugCandidates(isEditing ? editing.input : value ?? "", drugCatalog) : [];
             return (
               <div key={path} className={needs ? "rounded-lg border-2 border-destructive p-2" : "p-2"} data-field={path}>
                 <dt className="flex justify-between gap-2 text-muted-foreground">
@@ -249,14 +272,7 @@ export function ReviewScreen({
                       className="flex w-full flex-col gap-2"
                       onSubmit={(e) => {
                         e.preventDefault();
-                        const trial = deriveReview(documentType, storedRows, { ...edits, [path]: editing.input }, nowDate);
-                        if (!trial.ok) {
-                          setEditing({ ...editing, error: true });
-                          return;
-                        }
-                        setEdits({ ...edits, [path]: editing.input });
-                        unconfirm(path);
-                        setEditing(null);
+                        applyEdit(path, editing.input);
                       }}
                     >
                       <input
@@ -285,6 +301,25 @@ export function ReviewScreen({
                       {edited.has(path) && <span className="text-primary">· {ko.demo.review.edited}</span>}
                       {needs && <span className="text-destructive">{ko.demo.review.needsCheck}</span>}
                     </>
+                  )}
+                  {candidates.length > 0 && (
+                    <div className="flex w-full flex-col gap-2 rounded-lg border p-3">
+                      <p className="font-semibold">{ko.demo.review.drugCandidates}</p>
+                      <p className="text-sm text-muted-foreground">{ko.demo.review.drugCandidateHint}</p>
+                      <ul className="flex flex-wrap gap-2">
+                        {candidates.map(({ name, strength }) => (
+                          <li key={name}>
+                            <Button type="button" variant="outline" onClick={() => applyEdit(path, name)}
+                              className="h-auto whitespace-normal text-left">
+                              {name}{strength && ` · ${ko.demo.review.drugStrength(strength)}`}
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {canSuggest && isEditing && editing.input.trim().length >= 2 && candidates.length === 0 && (
+                    <p className="text-sm text-muted-foreground">{ko.demo.review.drugCandidateEmpty}</p>
                   )}
                 </dd>
                 {!isEditing && canEdit && (

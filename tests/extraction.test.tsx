@@ -17,6 +17,8 @@ import { containsRrn, valueContainsRrn } from "@/lib/extraction/rrn";
 import { EXTRACTABLE_TYPES, extractionSchema, extractionWireSchema } from "@/lib/extraction/schema";
 import { buildFieldRows, canConfirmUnit, findDuplicateDocument, itemIndexOf, pendingChecks } from "@/lib/extraction/validate";
 import { createDemoWorkerBackend } from "@/lib/worker/demo-backend";
+import { parseDrugCsv } from "@/lib/eval/drugs";
+import { findDrugCandidates } from "@/lib/meds/drug-candidates";
 import type { ExtractionBackend } from "@/lib/worker/extract";
 import { runWorker, type WorkerBackend } from "@/lib/worker/run";
 
@@ -192,6 +194,23 @@ describe("M-04 규칙 검증과 필드 행(8.10, 8.3, F-01-R5)", () => {
 
 describe("확인 화면 규칙(F-01-R6)", () => {
   const { rows } = buildFieldRows(fakeExtract("prescription"), NOW);
+
+  it("약가마스터 약 이름과 제품 함량을 편집 가능한 처방전의 약 칸에만 표시한다", () => {
+    const catalog = parseDrugCsv(readFileSync("eval/drugs/hira-sample.csv", "utf8"));
+    const rx = fakeExtract("prescription");
+    rx.fields.items[0].drug_name.value = "디낙스 정";
+    const reviewRows = buildFieldRows(rx, NOW).rows;
+    const out = renderToStaticMarkup(<ReviewScreen documentType="prescription" rows={reviewRows} drugCatalog={catalog} />);
+    expect(out).toContain(ko.demo.review.drugCandidates);
+    expect(out).toContain("디낙스정50밀리그램");
+    expect(out).toContain("제품 함량 50mg");
+    expect(out).toContain("디낙스 정");
+    const readonly = renderToStaticMarkup(<ReviewScreen documentType="prescription" rows={reviewRows} drugCatalog={catalog} canEdit={false} />);
+    expect(readonly).not.toContain(ko.demo.review.drugCandidates);
+    expect(findDrugCandidates("디낙스정50mg", catalog)[0]?.name).toBe("디낙스정50밀리그램");
+    expect(findDrugCandidates("디낙스정5", catalog).map(({ name }) => name)).not.toContain("디낙스정50밀리그램");
+    expect(findDrugCandidates("표본에없는약", catalog)).toEqual([]);
+  });
 
   it("AC-F01-3 모든 필드에 원본 페이지가 있고, 화면은 필드마다 원본 페이지 링크와 강조를 보여 준다", () => {
     expect(rows.every((r) => Number.isInteger(r.source_page) && r.source_page >= 1)).toBe(true);

@@ -8,6 +8,7 @@ import { ko } from "@/lib/copy/ko";
 import { readDocumentContext } from "@/lib/data/document-review";
 import { EXTRACTABLE_TYPES, type ExtractableDocumentType } from "@/lib/extraction/schema";
 import { findDuplicateDocument } from "@/lib/extraction/validate";
+import { readPrescriptionDrugCatalog } from "@/lib/meds/drug-catalog";
 import { existingMedications, visitsOf } from "@/lib/records/review";
 import { confirmReviewAction } from "../actions";
 
@@ -53,6 +54,7 @@ export default async function DocumentReviewPage({ params }: { params: Promise<{
         medications={existingMedications(review.medications, review.prescription_backed)}
         visits={visitsOf(review.records)}
         canEdit={review.can_edit}
+        drugCatalog={type === "prescription" && review.can_edit ? await readPrescriptionDrugCatalog() : undefined}
         save={confirmReviewAction}
         manualHref={manualHref}
       />

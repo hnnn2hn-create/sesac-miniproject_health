@@ -40,3 +40,15 @@ it("B-0 조회 전용 사용자 또는 다른 추출 결과는 저장 호출을 
   expect(await confirmReviewAction(submission)).toEqual({ ok: false, code: "not_found" });
   expect(state.rpc).not.toHaveBeenCalled();
 });
+
+it("B-0 선택한 약 이름이 기존 확인 저장 경로에서 복약 행에 반영된다", async () => {
+  const name = "디낙스정50밀리그램";
+  const edits = { "items[0].drug_name": name };
+  expect(await confirmReviewAction({ ...submission, edits })).toEqual({ ok: true });
+  expect(state.rpc).toHaveBeenCalledWith("confirm_document", expect.objectContaining({
+    p_values: expect.objectContaining(edits),
+    p_medications: expect.arrayContaining([expect.objectContaining({
+      line: expect.objectContaining({ drug_name_raw: name }),
+    })]),
+  }));
+});
