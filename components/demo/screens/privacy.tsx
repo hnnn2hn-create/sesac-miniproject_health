@@ -27,7 +27,9 @@ export function ConsentsScreen({
     <>
       <PageTitle title={t.consentsTitle} back="/settings" />
       <Notice message={notice} />
+      <p>{ko.consent.disclaimer}</p>
       <p>{t.consentsIntro}</p>
+      <p>{ko.consent.retention}</p>
       {consents.length === 0 && <Empty>{t.never}</Empty>}
       <ul className="flex flex-col gap-3">
         {consents.map(({ type, current }) => {

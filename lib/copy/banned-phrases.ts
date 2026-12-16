@@ -1,4 +1,4 @@
-// 앱 문구 금지 표현(PRD 6.4 EXP-1·EXP-2). 문구 파일 전체 검사는 S5-3에서 붙이고, 지금은 알림 템플릿(EXP-4, AC-F15-3)이 쓴다.
+// 앱 문구 금지 표현(PRD 6.4 EXP-1·EXP-2·EXP-4).
 export const BANNED_PHRASES: readonly string[] = [
   // 진단·추정
   "의심",
@@ -29,3 +29,9 @@ export const NOTIFICATION_IMPERATIVE = /(하세요|드세요|세요|십시오|�
 
 /** EXP-4: 알림 템플릿에 약 이름 자리표시자를 두지 않는다. 허용 자리표시자는 이것뿐이다. */
 export const NOTIFICATION_PLACEHOLDERS: readonly string[] = ["name", "time", "slot"];
+
+export function violations(key: string, text: string) {
+  const compact = text.normalize("NFC").replace(/\s/g, "");
+  return BANNED_PHRASES.filter((phrase) => compact.includes(phrase.replaceAll(" ", "")))
+    .map((phrase) => key + " · " + phrase);
+}

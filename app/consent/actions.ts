@@ -13,7 +13,7 @@ export async function grantConsent(formData: FormData) {
   if (!claims) redirect(`${LOGIN_PATH}?error=unauthorized`);
 
   const type = formData.get("type");
-  if (!isMvpConsentType(type)) redirect(`${CONSENT_PATH}?error=invalidInput`);
+  if (!isMvpConsentType(type) || (type === "terms" && formData.get("acknowledged") !== "on")) redirect(`${CONSENT_PATH}?error=invalidInput`);
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")

@@ -1,5 +1,6 @@
 // S3-2 공유 링크(F-04-R5·R6·R7·R7b·R9·R10·R12·R14): 시연 저장소(DB 함수와 같은 규칙), 공개 화면 PUB-01, 공유 관리 SCR-09, 응답 헤더.
 // DB 쪽(RLS 계정 교차·TR-3·직접 쓰기 거부·PIN 잠금)은 supabase/tests/15_share_links.test.sql이 본다.
+import { violations } from "@/lib/copy/banned-phrases";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { NextRequest } from "next/server";
@@ -191,6 +192,7 @@ describe("S3-2 공개 화면 PUB-01(/s/[token])", () => {
     w.store.medications.push(self);
     const { token } = await w.jieun.createShareLink(P, { ttlHours: 24, pin: null });
     const out = html(<PublicCardView state={await w.jieun.resolveShareLink(hashShareToken(token), null)} token={token} />);
+    expect(violations("share", out.replace(/<[^>]*>/g, ""))).toEqual([]);
     expect(count(out, A_FIXED)).toBe(1);
     expect(count(out, DISCLAIMER)).toBe(1);
     expect(out).toContain("가상 영양제");

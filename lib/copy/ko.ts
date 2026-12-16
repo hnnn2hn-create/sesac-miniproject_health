@@ -92,6 +92,7 @@ export const ko = {
       scheduled: "예정",
       done: "완료",
       notYet: "예정 시각 2시간 전부터 체크할 수 있어요.",
+      offline: "연결 후 체크",
       polling: "3초마다 가족의 체크를 다시 불러옵니다.",
     },
     upload: {
@@ -160,6 +161,7 @@ export const ko = {
       openReview: "읽은 내용 확인하기",
     },
     review: {
+      original: "서류 원문",
       title: "읽은 내용 확인",
       source: (type: string, inst: string, date: string) => [type, inst, date].filter(Boolean).join(" · "),
       viewOriginal: (n: number) => `원본 ${n}쪽 보기`,
@@ -427,7 +429,7 @@ export const ko = {
       notFound: "약을 찾을 수 없습니다.",
       previewTitle: "일정 미리보기",
       previewIntro: "아래 시각으로 복약 일정을 만듭니다. 시각은 바꿀 수 있습니다.",
-      fromInstructions: (raw: string) => `처방 용법 "${raw}"에 맞춰 시각을 골랐습니다.`,
+      fromInstructions: "처방 용법에 맞춰 시각을 골랐습니다.",
       fromDefault: "기본 시각(아침 08:00·점심 12:30·저녁 18:30·취침 22:00)으로 골랐습니다.",
       manual: {
         unknown_frequency: "하루 몇 번 먹는지 알 수 없어 일정을 만들지 않았습니다. 시각을 직접 정해 주세요.",
@@ -613,6 +615,9 @@ export const ko = {
   },
   consent: {
     title: "동의 관리",
+    disclaimer: "건강내비는 서류 내용을 기록·정리·전달하는 도구이며 진단이나 치료 권고를 하지 않습니다",
+    acknowledged: "위 안내를 확인했습니다.",
+    retention: "암호화한 데이터베이스 백업은 7일 뒤 삭제합니다. 서류 이미지는 백업하지 않습니다.",
     intro: "항목마다 따로 동의합니다. 동의한 문서 버전과 시각을 기록합니다.",
     items: {
       terms: {

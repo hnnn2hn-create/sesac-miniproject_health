@@ -50,6 +50,8 @@ export default async function ConsentPage({
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col gap-6 px-6 py-10">
       <h1 className="text-2xl font-bold">{t.title}</h1>
+      <p>{t.disclaimer}</p>
+      <p className="text-sm text-slate-700">{t.retention}</p>
       <p className="text-sm text-slate-600">{t.intro}</p>
       <FormMessage
         error={errorMessage(error) ?? (profile ? null : ko.errors.noProfile)}
@@ -78,6 +80,12 @@ export default async function ConsentPage({
                 </>
               ) : (
                 <form action={grantConsent}>
+                  {type === "terms" && (
+                    <label className="flex min-h-11 items-center gap-2">
+                      <input type="checkbox" name="acknowledged" required />
+                      {t.acknowledged}
+                    </label>
+                  )}
                   <input type="hidden" name="type" value={type} />
                   <button
                     disabled={!profile}

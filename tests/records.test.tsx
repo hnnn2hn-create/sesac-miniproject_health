@@ -1,5 +1,6 @@
 // S2-2 행 단위 확인과 수동 입력(F-01-R6·R7, 8.6 매핑, 8.7 MG-1~5, 5.3.3 M-07·DEP-1~6, AC-F01-6·10·11, AC-F03-5).
 // 순수 함수(lib/records, lib/extraction/fields)와 시연 저장소의 확인 저장을 본다. DB 함수·RLS는 supabase/tests/11_records.test.sql.
+import { hashShareToken } from "@/lib/share/link";
 import { readFileSync } from "node:fs";
 import type Anthropic from "@anthropic-ai/sdk";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -408,9 +409,9 @@ describe("확인 화면 값 고치기와 수동 입력(F-01-R7)", () => {
 });
 
 // ── 시연 저장소: 확인 저장(DB confirm_document와 같은 규칙) ──
-function demoStore() {
+function demoStore(day = "2026-12-14") {
   const seed: SeedInput = JSON.parse(readFileSync("seed/demo.json", "utf8"));
-  const built = buildStore(seed, "2026-12-14");
+  const built = buildStore(seed, day);
   if (!built.ok) throw new Error(built.errors.join("\n"));
   const store: DemoStore = built.store;
   const repo = createMemoryRepository(store, { now: () => NOW });
@@ -756,4 +757,44 @@ describe("검토 반영: 병합·선택값·기관명", () => {
     await expect(confirmAll(repo, "d-rx")).rejects.toMatchObject({ code: "invalid" });
     expect([store.records.length, store.medications.length]).toEqual(counts);
   });
+});
+
+it("S5-3 S1→S2→S3 처방전 두 장 확정부터 가족 공유·폐기·중복 체크까지", async () => {
+  const { store, repo } = demoStore(TODAY);
+  const profile = "p-youngsoo";
+  for (const id of ["demo-first", "demo-second"]) {
+    addReviewDoc(store, id, "prescription", rows => {
+      if (id === "demo-second") {
+        for (const row of rows) {
+          if (row.field_path.endsWith(".drug_name")) row.value_json = "가상" + row.value_json;
+        }
+      }
+    });
+    expect((await confirmAll(repo, id)).ok).toBe(true);
+    expect(store.documents.find(d => d.id === id)?.status).toBe("confirmed");
+    const record = (await repo.listTimeline(profile)).records.find(r => r.source_document_id === id);
+    expect(record?.department_code).toBe("IM");
+    expect((await repo.listMedications(profile)).some(m => m.source_record_ids.includes(record!.id))).toBe(true);
+  }
+
+  await repo.addSymptom(profile, {
+    body_part: "무릎", severity: 3, started_on: TODAY, note: "시연용 증상 메모", include_in_card: true,
+  });
+  const { link, token } = await repo.createShareLink(profile, { ttlHours: 24, pin: null });
+  const hash = hashShareToken(token);
+  const opened = await repo.resolveShareLink(hash, null);
+  expect(opened.status).toBe("ok");
+  expect(JSON.stringify(opened.card)).toContain("시연용 증상 메모");
+  expect((await repo.listShareLinks(profile)).find(l => l.id === link.id)?.view_count).toBe(1);
+  await repo.revokeShareLink(link.id);
+  expect(await repo.resolveShareLink(hash, null)).toMatchObject({ status: "revoked", card: null });
+
+  const now = () => new Date("2026-12-16T12:12:00+09:00");
+  const brother = createMemoryRepository(store, { actorUserId: "u-jihun", now });
+  const sister = createMemoryRepository(store, { actorUserId: "u-jieun", now });
+  const pending = (await brother.listDosesOn(profile, TODAY)).find(d => !d.log)!;
+  await brother.checkDose(pending.dose.id);
+  await expect(sister.checkDose(pending.dose.id)).rejects.toMatchObject({ code: "already_checked" });
+  const checked = (await sister.listDosesOn(profile, TODAY)).find(d => d.dose.id === pending.dose.id);
+  expect(checked?.log).toMatchObject({ checked_by_name: "김지훈", taken_at: now().toISOString() });
 });

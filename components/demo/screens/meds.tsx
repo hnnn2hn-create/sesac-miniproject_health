@@ -1,4 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] SCR-10 오늘의 복약(WF-5)과 SCR-11 복약 일정.
+import { DoseCheckButton } from "../dose-check-button";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
@@ -101,9 +102,7 @@ export function MedsScreen({
                   <form action={checkDose} className="flex flex-col gap-1">
                     <input type="hidden" name="doseId" value={dose.id} />
                     <input type="hidden" name="back" value="/meds" />
-                    <Button type="submit" disabled={!canEdit || !open}>
-                      {ko.demo.dose.check}
-                    </Button>
+                    <DoseCheckButton disabled={!canEdit || !open} />
                     {!open && <span className="text-sm text-muted-foreground">{ko.demo.dose.notYet}</span>}
                   </form>
                 )}
@@ -272,7 +271,12 @@ export function MedScheduleScreen({ detail, preview, stage, planned, notice, set
             <>
               <p>{s.previewIntro}</p>
               <p className="text-muted-foreground">
-                {preview.times_from === "instructions" && m.instructions_raw ? s.fromInstructions(m.instructions_raw) : s.fromDefault}
+                {preview.times_from === "instructions" && m.instructions_raw ? (
+                  <>
+                    {s.fromInstructions}
+                    <span className="block">{ko.demo.review.original} · <q>{m.instructions_raw}</q></span>
+                  </>
+                ) : s.fromDefault}
               </p>
               {planned.length > 0 && <p>{s.willCreate(planned.length, planned[0].date)}</p>}
             </>

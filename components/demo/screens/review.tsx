@@ -220,6 +220,7 @@ export function ReviewScreen({
           {unitTitle(unit, index)}
           {confirmed.has(unit) ? ` · ✔ ${ko.demo.review.confirmed}` : ""}
         </h2>
+        <p className="text-muted-foreground">{ko.demo.review.original}</p>
         <dl className="flex flex-col gap-2">
           {unitRows.map((row) => {
             const path = row.field_path;

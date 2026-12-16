@@ -1,5 +1,6 @@
 // S3-1 요약 카드 결정적 집계(F-04-R1·R1a·R2·R3·R13·R15)와 증상 메모·자가 보고(F-02-R1~R4).
 // DB 쪽 집계(private.card_blocks)와 같은 결과인지는 tests/db/card-parity.test.ts가 본다.
+import { violations } from "@/lib/copy/banned-phrases";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -209,6 +210,7 @@ describe("S3-1 카드 화면(SCR-08)", () => {
       med("m-self", { source_kind: "self_report", source_record_ids: [], include_in_card: true, status_confirmed_at: "2026-12-03T09:00:00+09:00" }),
     );
     const out = html(<SummaryCardScreen selected={selected(true)} today={TODAY} card={buildCard(input, AS_OF)} />);
+    expect(violations("card", out.replace(/<[^>]*>/g, ""))).toEqual([]);
     expect(count(out, A_FIXED)).toBe(1);
     expect(count(out, DISCLAIMER)).toBe(1);
     expect(out).toContain("[환자 자가 보고(2026-12-03)]");

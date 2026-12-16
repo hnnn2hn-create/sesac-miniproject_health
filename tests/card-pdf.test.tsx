@@ -1,4 +1,5 @@
 // S3-2 카드 PDF(F-04-R4·R13·R15, AC-F04-9·17)와 S3-0 이월(한글 폰트 글리프, 띄어쓰기 없는 긴 한글 줄바꿈).
+import { violations } from "@/lib/copy/banned-phrases";
 import { Font } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 import { buildCard, type CardInput } from "@/lib/card/aggregate";
@@ -67,6 +68,7 @@ describe("S3-2 카드 PDF", () => {
       symptoms: [],
     });
     const text = noSpace((await extractPdfText(pdf)).join(""));
+    expect(violations("card-pdf", text)).toEqual([]);
     expect(count(text, noSpace(A_FIXED))).toBe(1);
     expect(count(text, noSpace(DISCLAIMER))).toBe(1);
     expect(text).toContain(noSpace("가상정self"));
