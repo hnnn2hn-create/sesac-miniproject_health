@@ -2,7 +2,7 @@
 -- AC-F01-2·13·16·20 DB 쪽과 extraction_fields RLS 계정 3개 교차(NFR-03). 워커 함수는 service_role로 부른다.
 -- 계정: a 본인(sensitive·overseas_transfer), b a의 가족(보기 권한), c 무관, n 본인(sensitive만, 외부 처리 미동의).
 begin;
-select plan(65);
+select plan(69);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.test'),
@@ -277,6 +277,20 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b
 select is((select count(*)::int from public.extraction_fields), 4, 'RLS 보기 권한 가족은 필드를 본다');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
 select is((select count(*)::int from public.extraction_fields), 0, 'RLS 무관 계정은 0건');
+reset role;
+
+-- PRD v1.21: 같은 서류를 로컬 읽기로 전환하면 국외 이전 동의 없이 처리할 수 있다.
+update public.documents set status = 'extracting' where id = '20000000-0000-0000-0000-0000000000e2';
+update public.jobs set status = 'running', locked_until = now() + interval '5 minutes' where id = '30000000-0000-0000-0000-0000000000e2';
+set local role service_role;
+select is((select outcome from public.begin_extraction('30000000-0000-0000-0000-0000000000e2', 'ollama', 'local', 'p1', '1.3.0')),
+  'ok', 'B-0 로컬 AI는 민감정보 동의만으로 시작한다');
+select is((select ok from public.precheck_extraction((select id from public.extractions where job_id = '30000000-0000-0000-0000-0000000000e2'))),
+  true, 'B-0 로컬 AI 사전 동의 확인 통과');
+select ok((select locked_until >= now() + interval '20 minutes' from public.jobs where id = '30000000-0000-0000-0000-0000000000e2'),
+  'B-0 CPU 요청 시간 동안 재선점 방지');
+select throws_ok($case$select public.begin_extraction('30000000-0000-0000-0000-0000000000e2', 'anthropic', 'external', 'p1', '1.3.0')$case$,
+  '22023', null, 'B-0 재시도 시 동의 검사 제공자와 실제 제공자가 달라질 수 없다');
 reset role;
 
 select * from finish();
