@@ -1,4 +1,4 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-19 동의 상태·철회와 계정·프로필 삭제 요청·진행 상태(S5-2, F-11-R1·R3·R4·R5).
+// SCR-19 동의와 삭제 요청 화면 부품(S5-2, F-11-R1·R3·R4·R5).
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";

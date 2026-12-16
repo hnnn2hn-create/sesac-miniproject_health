@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { CONSENT_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { CONSENT_PATH, START_PATH } from "@/lib/auth/routes";
 import { CONSENT_VERSIONS, isMvpConsentType } from "@/lib/consent";
 import { getCurrentClaims } from "@/lib/supabase/server";
 
@@ -10,7 +10,7 @@ import { getCurrentClaims } from "@/lib/supabase/server";
 export async function grantConsent(formData: FormData) {
   // Server Action 안에서도 인가를 다시 검사한다(NFR-04). RLS(consents_insert)도 본인만 허용한다.
   const { supabase, claims } = await getCurrentClaims();
-  if (!claims) redirect(`${LOGIN_PATH}?error=unauthorized`);
+  if (!claims) redirect(START_PATH);
 
   const type = formData.get("type");
   if (!isMvpConsentType(type) || (type === "terms" && formData.get("acknowledged") !== "on")) redirect(`${CONSENT_PATH}?error=invalidInput`);
@@ -52,7 +52,7 @@ export async function grantConsent(formData: FormData) {
 // 감사·링크 폐기·초대 무효화는 DB 트리거(consent_withdrawn)가 한다. 이용약관은 계정 삭제로 철회한다.
 export async function withdrawConsent(formData: FormData) {
   const { supabase, claims } = await getCurrentClaims();
-  if (!claims) redirect(`${LOGIN_PATH}?error=unauthorized`);
+  if (!claims) redirect(START_PATH);
 
   const type = formData.get("type");
   if (!isMvpConsentType(type) || type === "terms") redirect(`${CONSENT_PATH}?error=invalidInput`);

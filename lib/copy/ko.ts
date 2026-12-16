@@ -630,7 +630,7 @@ export const ko = {
       toDeletion: "계정·프로필 삭제 요청으로",
       deletionTitle: "계정·프로필 삭제 요청",
       deletionIntro:
-        "요청하면 바로 그 기록이 누구에게도 보이지 않습니다. 30일 동안 보관한 뒤 완전히 지웁니다. 백업에 남은 사본은 백업 보관 기간이 지나면 사라집니다.",
+        "삭제를 요청하면 해당 기록이 바로 보이지 않습니다. 완전 삭제 예정일은 접수일로부터 30일 뒤입니다. 백업에 남은 사본은 백업 보관 기간이 지나면 사라집니다.",
       exportFirst: "지우기 전에 내 데이터 내보내기(PDF)는 준비 중입니다.",
       statusTitle: "진행 상태",
       noRequests: "접수된 삭제 요청이 없습니다.",
@@ -776,6 +776,7 @@ export const ko = {
     consentFailed: "동의를 저장하지 못했습니다. 다시 시도해 주세요.",
     withdrawFailed: "동의를 철회하지 못했습니다. 다시 시도해 주세요.",
     deletionConfirm: "삭제 요청 전에 확인란을 체크해 주세요.",
+    profileDeletionFailed: "내 기록 삭제를 요청하지 못했습니다. 삭제 진행 상태를 확인해 주세요.",
     deletionFailed: "삭제를 요청하지 못했습니다. 관리하는 프로필이 있다면 관리자를 먼저 넘겨 주세요.",
   },
 } as const;
