@@ -1,3 +1,4 @@
+export const GUIDE_PATH = "/guide";
 export const START_PATH = "/start";
 export const LOGIN_PATH = "/login";
 export const HOME_PATH = "/home";

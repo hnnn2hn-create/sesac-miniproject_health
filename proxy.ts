@@ -1,10 +1,11 @@
+import { GUIDE_PATH } from "@/lib/auth/routes";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSharePath, SHARE_RESPONSE_HEADERS } from "@/lib/share/link";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (path === "/presentation" || (path === "/" && process.env.PRESENTATION_HOME === "1")) {
+  if (path === GUIDE_PATH || path === "/presentation" || (path === "/" && process.env.PRESENTATION_HOME === "1")) {
     return NextResponse.next();
   }
   const response = await updateSession(request);

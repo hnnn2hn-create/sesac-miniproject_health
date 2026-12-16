@@ -1,5 +1,5 @@
-// 발표 전용 고정 가상 환자. 사용자 저장소와 연결하지 않는다.
-export const presentationPatient = {
+// 사용설명서용 가상 환자. 사용자 저장소와 연결하지 않는다.
+export const examplePatient = {
   name: "김영수",
   age: 70,
   sex: "남성",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FormMessage } from "@/app/form-message";
 import { Button } from "@/components/ui/button";
-import { LOGIN_PATH } from "@/lib/auth/routes";
+import { GUIDE_PATH, LOGIN_PATH } from "@/lib/auth/routes";
 import { ko } from "@/lib/copy/ko";
 import { startWithoutAccount } from "./actions";
 
@@ -18,7 +18,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         <Button type="submit" className="w-full">{t.continue}</Button>
       </form>
       <Link href={LOGIN_PATH} className="text-primary underline">{t.existing}</Link>
-      <Link href="/presentation" className="text-primary underline">{ko.presentation.open}</Link>
+      <Link href={GUIDE_PATH} className="text-primary underline">{ko.guide.title}</Link>
     </main>
   );
 }
