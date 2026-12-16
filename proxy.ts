@@ -4,7 +4,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
   const response = await updateSession(request);
-  // 공개 카드(/s/[token])의 GET·POST 응답에는 헤더 3종을 붙인다(F-04-R5, AC-F04-5).
+  // 공개 카드(/s/[token])·가족 초대(/invite/[token])의 GET·POST 응답에는 헤더 3종을 붙인다(F-04-R5, AC-F04-5).
   if (isSharePath(request.nextUrl.pathname)) {
     for (const [name, value] of Object.entries(SHARE_RESPONSE_HEADERS)) response.headers.set(name, value);
   }

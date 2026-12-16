@@ -6,6 +6,11 @@ import type { ConfirmationPlan } from "@/lib/records/confirm";
 import type { SharedCard, ShareStatus } from "@/lib/share/link";
 import type {
   AccessibleProfile,
+  AccessPreset,
+  InvitationSummary,
+  InvitationView,
+  PendingConsentRequest,
+  SubjectConsent,
   DocumentPage,
   DocumentType,
   DoseWithLog,
@@ -137,6 +142,35 @@ export interface Repository {
    * 차단·PIN 오답은 예외 없이 상태값으로 돌려주고, ok일 때만 스냅샷을 준다.
    */
   resolveShareLink(tokenHash: string, pin: string | null): Promise<{ status: ShareStatus; card: SharedCard | null }>;
+
+  // ── 가족 초대·권한(S4-4, F-07-R1·R2·R4·R5·R9, 8.4·8.5, TR-1·TR-2) ──
+  /** create_invitation: 그 프로필의 is_manager만(아니면 forbidden). 72시간 만료. 토큰 원문은 이때만 돌려준다(저장은 해시만). */
+  createInvitation(profileId: string, preset: AccessPreset): Promise<{ invitation: InvitationSummary; token: string }>;
+  /** 이 프로필의 대기 중 초대(수락·거절 전, 최근 것 먼저). is_manager가 아니면 빈 배열. */
+  listInvitations(profileId: string): Promise<InvitationSummary[]>;
+  /** 대기 중 초대 지우기(is_manager만). */
+  cancelInvitation(invitationId: string): Promise<void>;
+  /** get_invitation(SCR-18): 토큰으로 초대 내용을 본다. 없으면 status = not_found. */
+  getInvitation(token: string): Promise<InvitationView>;
+  /**
+   * accept_invitation(AC-F07-1): 만료·수락·무효 초대는 invalid, 없는 토큰은 not_found, 정보주체 본인·이미 가족이면 invalid.
+   * 철회된 권한 행이 있으면 살린다. 반환: 프로필 ID.
+   */
+  acceptInvitation(token: string): Promise<string>;
+  /** 프리셋 바꾸기(is_manager만, 관리자 행·정보주체는 invalid). 편집을 잃으면 TR-2로 그 사람의 링크를 폐기한다. */
+  setMemberPreset(profileId: string, userId: string, preset: AccessPreset): Promise<void>;
+  /** 권한 철회(is_manager만). 마지막 관리자는 invalid(TR-1, AC-F07-4). TR-2로 그 사람의 링크를 폐기한다(AC-F07-3). */
+  revokeMember(profileId: string, userId: string): Promise<void>;
+  /** 정보주체 본인 동의 상태(F-07-R9). 볼 수 있는 프로필만. */
+  getSubjectConsent(profileId: string): Promise<SubjectConsent>;
+  /** 정보주체 본인이 자기 프로필에 동의(consents insert, granted_by = 본인). 본인이 아니면 forbidden. sensitive 없이 overseas만은 invalid. */
+  grantSubjectConsent(profileId: string, input: SubjectConsent): Promise<void>;
+  /** consent_requests insert: 편집 가능한 남의 본인 계정 프로필에 없는 동의 항목을 요청. 대기 중 요청이 있으면 그대로 둔다. */
+  requestSubjectConsent(profileId: string): Promise<void>;
+  /** 내가 정보주체인 프로필에 온 대기 중 동의 요청. */
+  listMyConsentRequests(): Promise<PendingConsentRequest[]>;
+  /** resolve_consent_request(AC-F07-15): 정보주체 본인만. 고른 항목만 동의, 하나도 없으면 거절. */
+  resolveConsentRequest(requestId: string, input: SubjectConsent): Promise<"granted" | "declined">;
 
   // ── 업로드(F-01-R13 순서: 서류 행 → 페이지 이미지·좌표 → enqueueMaskCheck) ──
   /** documents insert(status = uploaded). can_edit 필요(TR-5 동의 검사는 DB에서). */

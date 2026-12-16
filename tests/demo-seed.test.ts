@@ -21,7 +21,7 @@ describe("UI-1 시드 파일 검증", () => {
     if (!r.ok) return;
     const me = r.store.users.find((u) => u.id === r.store.current_user_id);
     expect(me?.display_name).toBe("김지은");
-    expect(r.store.profiles.map((p) => p.display_name)).toEqual(["김영수", "김지은", "김지훈"]);
+    expect(r.store.profiles.map((p) => p.display_name)).toEqual(["김영수", "김지은", "김지훈", "박수진"]);
     // 김영수 프로필에 딸·아들이 보기+편집 권한
     const grants = r.store.profile_access.filter((a) => a.profile_id === "p-youngsoo" && !a.is_manager);
     expect(grants.map((g) => [g.relation_label, g.can_edit])).toEqual([

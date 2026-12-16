@@ -4,7 +4,8 @@
   "people": [
     { "key": "youngsoo", "name": "김영수", "birth_date": "1953-04-12" },
     { "key": "jieun", "name": "김지은", "birth_date": "1984-09-03" },
-    { "key": "jihun", "name": "김지훈", "birth_date": "1987-02-20" }
+    { "key": "jihun", "name": "김지훈", "birth_date": "1987-02-20" },
+    { "key": "sujin", "name": "박수진", "birth_date": "1988-06-15" }
   ],
   "family": [
     { "profile": "youngsoo", "member": "jieun", "relation": "딸", "preset": "view_edit" },

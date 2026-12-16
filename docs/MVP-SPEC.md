@@ -235,6 +235,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 성인 가족 초대(프리셋 2개), TR-2, 정보주체 동의 요청과 초대 수락 화면의 본인 동의(F-07-R9). invitations 테이블은 PRD 8.2 컬럼 그대로 만들되(kind enum 포함) 0a에서는 `access`만 쓴다. 보호자 관리 요청·온보딩 선택(F-07-R11·R12)은 0b B-2, 돌봄 분담 보기(F-07-R10)는 Stage 1, 관리 프로필·연결용 초대·14세 안내(TR-6, F-07-R3·R6·R8)는 Stage 6
 - 완료 기준: 위 AC 통과
 - 규모: S
+- 이월: AC-F07-15는 0a에 관리 요청이 없어 SCR-18 형식 동의 칸을 정보주체의 가족·권한 화면(초대할 때)과 consent_requests 처리에 쓴다(검증 기록 참고). 홈 "동의 요청" 배지·업로드 거부 때 자동 요청(F-01-R10)과 Supabase 저장소·실제 DB 확인 → 클라우드 연결 증분. 초대 거절 버튼 → 0b B-2
 
 #### S4-5 웹 푸시 알림(F-15)
 - 읽을 PRD: F-15 절, 5.3.5 M-09, 8.2·8.5 push_subscriptions·notification_prefs·notification_deliveries, 9장 웹 푸시 행, 9.2 S-07(S1-5 결과), NFR-20, 6.4 EXP-4, AC-F15-1~8
@@ -331,7 +332,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S4-1 | L | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 사용량 한도로 한 번 끊긴 뒤 이어서). M-06 용법 파서·dose 계획은 순수 함수(`lib/meds`), DB는 `set_medication_schedule`(PRN 여부는 서버가 파서로 재계산)·`extend_doses`·status unknown 정리(pg_cron `5 15 * * *` 2개, jobs 행 없음). 시각 바꾸기도 같은 함수(체크 없는 미래 dose만 다시 만듦). AC-F05-3·4·7·14 때문에 medication_logs 표·RLS·열 권한을 당겨 만듦(TR-7 트리거·폴링은 S4-2). 시드에 미리보기 전 약 2개(1일 3회·통증 시). 새 패키지 없음. 검증 기록 docs/verification/S4-1.md |
 | S4-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). 3초 폴링(router.refresh, 화면 보일 때만), 놓침은 조회 때 계산, 체크는 예정 2시간 전부터·active 약만, 취소는 본인 30분·canceled_at = now()(TR-7). 범용 TR-7 트리거 1개(invoker) 5개 표. answer_medication_recheck·stop_medication(미래 dose 정리, 감사). S4-1 검토 6건 반영(schedules 직접 쓰기 회수, 취소만 된 미래 dose 삭제, PRN은 확정 때 저장·불일치 거부, extend_doses 약별 예외+ops_alerts). 시연 두 계정은 /meds "지금 사용하는 사람"(쿠키, 로그인 아님), 실제 브라우저 2개 5회 최대 1.99초. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S4-2.md |
 | S4-3 | — | | | | 결번: 최소 MVP 조정으로 F-12 Stage 1(2026-12-11) |
-| S4-4 | S | | | | v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S |
+| S4-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S. invitations(kind enum, 0a는 access만, 토큰 해시·72시간·1회)·consent_requests·RLS, create/get/accept_invitation·resolve_consent_request, TR-2 트리거(링크 폐기·감사), S3-2 이월(편집 잃은 생성자 링크 조회·해제 차단), S4-2 검토(편집 잃은 사람의 체크 취소 차단). `/family` 초대·프리셋·거두기·동의, `/invite/[token]` 수락(시연 사용자 바꾸기, 시드에 박수진 추가). card-parity 준비 시간 제한 120초. 새 패키지 없음. 검증 기록 docs/verification/S4-4.md |
 | S4-5 | M | | | | v1.12 신규: F-15 웹 푸시 |
 | S5-1 | S | | | | |
 | S5-2 | M | | | | |

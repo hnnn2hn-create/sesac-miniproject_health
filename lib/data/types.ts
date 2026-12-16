@@ -18,7 +18,75 @@ export type ProfileAccess = {
   is_manager: boolean;
   /** 시연 데이터의 호칭(딸, 아들 등). PRD 8.2에는 없고 화면 표시용이다. */
   relation_label: string | null;
+  /** 권한 철회 시각(S4-4). 설정되면 이 권한은 없는 것으로 보고, 다시 초대를 수락하면 null로 살린다. */
+  revoked_at?: string | null;
+  /** 권한을 준 사람(초대한 관리자). */
+  granted_by?: string | null;
 };
+
+/** 권한 프리셋 2개(F-07-R2): 보기 = can_view, 보기+편집 = can_view·can_edit. */
+export type AccessPreset = "view" | "view_edit";
+
+/** PRD 8.2 invitations(0a는 kind = access만). 토큰 원문은 저장하지 않는다(F-07-R1). */
+export type Invitation = {
+  id: string;
+  token_hash: string;
+  profile_id: string;
+  kind: "access";
+  preset: AccessPreset;
+  created_by: string;
+  created_at: string;
+  expires_at: string;
+  accepted_at: string | null;
+  rejected_at: string | null;
+};
+
+/** 가족·권한 화면용(token_hash 없음. DB 열 권한과 같다). */
+export type InvitationSummary = Omit<Invitation, "token_hash">;
+
+/** get_invitation 상태(SCR-18). invalid = 만든 사람이 더는 관리자가 아님. */
+export type InvitationStatus = "ok" | "expired" | "accepted" | "rejected" | "invalid" | "not_found";
+
+/** 정보주체 본인이 준 유효 동의(TR-5 기준). */
+export type SubjectConsent = { sensitive: boolean; overseas_transfer: boolean };
+
+/** 초대 수락 화면(SCR-18) 재료. 건강정보는 없다. */
+export type InvitationView = {
+  status: InvitationStatus;
+  inviter_name: string | null;
+  profile_display_name: string | null;
+  preset: AccessPreset | null;
+  expires_at: string | null;
+  /** 정보주체 본인 동의 상태(F-07-R9). */
+  subject_consent: SubjectConsent | null;
+};
+
+export type SubjectConsentType = "sensitive" | "overseas_transfer";
+
+/** PRD 8.2 consents(시연 저장소). */
+export type DemoConsent = {
+  id: string;
+  profile_id: string;
+  granted_by_user_id: string;
+  type: SubjectConsentType | "terms";
+  version: string;
+  granted_at: string;
+  withdrawn_at: string | null;
+};
+
+/** PRD 8.2 consent_requests: 편집자가 정보주체 본인에게 보낸 동의 요청(F-01-R10, F-07-R9). */
+export type ConsentRequest = {
+  id: string;
+  profile_id: string;
+  requested_by: string;
+  types: SubjectConsentType[];
+  created_at: string;
+  resolved_at: string | null;
+  result: "granted" | "declined" | null;
+};
+
+/** 정보주체 화면용: 요청한 사람 이름을 붙인 대기 중 요청. */
+export type PendingConsentRequest = ConsentRequest & { requested_by_name: string };
 
 export type DocumentType =
   | "medical_receipt"
@@ -280,6 +348,10 @@ export type DemoStore = {
   audit_logs?: { actor_user_id: string; profile_id: string; action: string; target: string | null; created_at: string }[];
   /** S3-2에서 추가: 공유 링크. 열람 감사의 주체는 사람이 아니라 `share_link:<링크 ID>`로 남긴다. */
   share_links?: ShareLink[];
+  /** S4-4에서 추가: 가족 초대·정보주체 동의·동의 요청. */
+  invitations?: Invitation[];
+  consents?: DemoConsent[];
+  consent_requests?: ConsentRequest[];
 };
 
 /** 확인 화면(SCR-05)이 읽는 서류 1건의 추출 결과와 판정 재료. */
@@ -319,6 +391,8 @@ export type ProfileMember = {
   display_name: string;
   is_subject: boolean;
   can_edit: boolean;
+  /** 이 프로필의 관리자(S4-4). 마지막 관리자는 철회할 수 없다(TR-1). */
+  is_manager: boolean;
   relation_label: string | null;
 };
 

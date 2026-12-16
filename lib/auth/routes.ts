@@ -15,6 +15,8 @@ const PROTECTED_PREFIXES = [
   "/symptoms",
   "/self-reports",
   "/family",
+  // 초대 수락(SCR-18)은 계정이 있어야 한다(get/accept_invitation은 authenticated만)
+  "/invite",
   "/notifications",
 ] as const;
 

@@ -239,7 +239,28 @@ describe("UI-2 화면별 렌더링", () => {
   it("SCR-17 가족·권한: 본인과 가족, 권한 표시", async () => {
     const ctx = await setup();
     const members = await ctx.repo.listProfileMembers("p-youngsoo");
-    const out = html(<FamilyScreen selected={ctx.selected} members={members} />);
+    const out = html(
+      <FamilyScreen
+        selected={ctx.selected}
+        members={members}
+        userId={ctx.me.id}
+        isManager={false}
+        invitations={[]}
+        consent={{ sensitive: true, overseas_transfer: true }}
+        requests={[]}
+        notice={null}
+        now="2026-12-11T03:00:00Z"
+        actions={{
+          createInvitation: async () => ({ url: null, error: null }),
+          cancelInvitation: noop,
+          setPreset: noop,
+          revoke: noop,
+          grantConsent: noop,
+          requestConsent: noop,
+          resolveRequest: noop,
+        }}
+      />,
+    );
     expect(out).toContain("김영수 · 본인");
     expect(out).toContain("김지은 · 딸");
     expect(out).toContain("김지훈 · 아들");

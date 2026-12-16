@@ -62,7 +62,8 @@ beforeAll(async () => {
     `('${uuid("60", i)}', '${PROFILE}', '부위${i}', ${i % 11}, '${new Date(Date.UTC(2026, 11, 1) + Math.floor(i / 2) * 86_400_000).toISOString().slice(0, 10)}', '메모 ${i}', ${i % 4 !== 3})`,
   );
   await db.exec(`insert into public.symptoms (id, profile_id, body_part, severity, started_on, note, include_in_card) values ${notes.join(",\n")};`);
-});
+  // 마이그레이션이 늘어 전체 실행(병렬) 중에는 기본 10초를 넘을 수 있다(timeline-perf와 같은 여유).
+}, 120_000);
 
 afterAll(async () => {
   await db?.close();

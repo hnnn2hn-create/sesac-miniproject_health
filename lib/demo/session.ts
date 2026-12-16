@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { HOME_PATH } from "@/lib/auth/routes";
-import { getRepository, type Repository } from "@/lib/data";
+import { getDemoStoreAccess, getRepository, type Repository } from "@/lib/data";
 import type { AccessibleProfile, UserAccount } from "@/lib/data/types";
 import { isDemoMode } from "./mode";
 import { DemoStoreMissingError } from "./store-file";
@@ -20,6 +20,11 @@ export type DemoContext = {
   profiles: AccessibleProfile[];
   selected: AccessibleProfile;
 };
+
+/** 시연 데이터의 모든 사람(초대 화면에서 아직 권한이 없는 사람으로 바꿔 수락해 보려고). */
+export function listDemoUsers(): UserAccount[] {
+  return getDemoStoreAccess().load().users;
+}
 
 /** 시연 모드가 아니면 /home으로 보낸다(새 화면은 지금 시연 모드에서만 동작). */
 export function requireDemo(): void {

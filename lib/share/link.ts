@@ -29,8 +29,11 @@ export const SHARE_RESPONSE_HEADERS = {
 
 export const SHARE_PATH_PREFIX = "/s/";
 
+/** 가족 초대 링크(SCR-18, S4-4). 토큰이 주소에 있으므로 공유 링크와 같은 응답 헤더를 붙인다. */
+export const INVITE_PATH_PREFIX = "/invite/";
+
 export function isSharePath(pathname: string): boolean {
-  return pathname.startsWith(SHARE_PATH_PREFIX);
+  return pathname.startsWith(SHARE_PATH_PREFIX) || pathname.startsWith(INVITE_PATH_PREFIX);
 }
 
 /** 32바이트(256비트) 난수 토큰, base64url 43자(F-04-R5 128비트 이상). */

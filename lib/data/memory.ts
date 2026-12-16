@@ -5,11 +5,28 @@ import { ageOn, kstDate } from "@/lib/date/kst";
 import { canCancelLog, isCheckOpen, isPastCourse, planDoses } from "@/lib/meds/doses";
 import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import { isAssignableDepartment } from "@/lib/records/timeline";
-import { decideShareAccess, hashPin, hashShareToken, isShareTtl, isSnapshotPurgeDue, isValidPin, newShareToken } from "@/lib/share/link";
+import { CONSENT_VERSIONS } from "@/lib/consent";
+import {
+  decideShareAccess,
+  hashPin,
+  hashShareToken,
+  isShareTtl,
+  isSnapshotPurgeDue,
+  isTokenShaped,
+  isValidPin,
+  newShareToken,
+} from "@/lib/share/link";
 import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
 import type {
   AccessibleProfile,
+  ConsentRequest,
+  DemoConsent,
+  Invitation,
+  InvitationStatus,
+  InvitationSummary,
+  SubjectConsent,
+  SubjectConsentType,
   DemoExtraction,
   DemoStore,
   DocumentPage,
@@ -26,6 +43,8 @@ import type {
 } from "./types";
 
 const SELF_REPORT_CATEGORIES = new Set(["allergy", "past_history", "surgery_history", "other"]);
+/** 초대 만료 72시간(F-07-R1). */
+const INVITATION_TTL_MS = 72 * 3_600_000;
 
 export { documentObjectPath };
 
@@ -78,11 +97,17 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
     return doc;
   };
 
+  /** 철회되지 않은 권한 행(헬퍼 viewable/editable_profile_ids·is_manager와 같은 기준). */
+  const activeGrant = (profileId: string, userId: string) =>
+    store.profile_access.find((a) => a.profile_id === profileId && a.user_id === userId && !a.revoked_at);
+
+  const isManager = (profileId: string, userId: string = actor) => Boolean(activeGrant(profileId, userId)?.is_manager);
+
   const access = (profileId: string): AccessibleProfile | null => {
     const profile = store.profiles.find((p) => p.id === profileId);
     if (!profile) return null;
     const isSelf = profile.account_user_id === actor;
-    const grant = store.profile_access.find((a) => a.profile_id === profileId && a.user_id === actor);
+    const grant = activeGrant(profileId, actor);
     if (!isSelf && !grant?.can_view) return null;
     return {
       profile,
@@ -122,11 +147,88 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
 
   const shareLinks = (): ShareLink[] => (store.share_links ??= []);
 
-  /** share_links select 정책·revoke_share_link 권한(8.5): 생성자, 정보주체 본인, 그 프로필의 is_manager. */
+  /** 지금 편집할 수 있는 프로필인지(editable_profile_ids). */
+  const canEditNow = (profileId: string) => Boolean(access(profileId)?.can_edit);
+
+  /**
+   * share_links select 정책·revoke_share_link 권한(8.5): 생성자, 정보주체 본인, 그 프로필의 is_manager.
+   * 생성자는 지금도 편집 권한이 있을 때만(S4-4, S3-2 이월).
+   */
   const canSeeShareLink = (link: ShareLink): boolean =>
-    link.created_by === actor ||
+    (link.created_by === actor && canEditNow(link.profile_id)) ||
     store.profiles.some((p) => p.id === link.profile_id && p.account_user_id === actor) ||
-    store.profile_access.some((a) => a.profile_id === link.profile_id && a.user_id === actor && a.is_manager);
+    isManager(link.profile_id);
+
+  /** TR-2(8.9): 그 사용자가 그 프로필로 만든 유효 링크를 모두 폐기하고 링크마다 감사 1건(AC-F07-3). */
+  const revokeLinksOf = (profileId: string, userId: string) => {
+    const subject = store.profiles.find((p) => p.id === profileId)?.account_user_id;
+    if (subject === userId) return;
+    for (const link of shareLinks()) {
+      if (link.profile_id === profileId && link.created_by === userId && link.revoked_at === null) {
+        link.revoked_at = now().toISOString();
+        audit(actor, profileId, "share_link.revoke_auto", `share_link:${link.id}`);
+      }
+    }
+  };
+
+  /** profile_access 쓰기 정책(8.5): 그 프로필의 is_manager만. 바꿀 대상은 정보주체가 아닌 철회되지 않은 권한 행. */
+  const managedGrant = (profileId: string, userId: string) => {
+    viewable(profileId);
+    if (!isManager(profileId)) throw new DataAccessError("forbidden", "관리자만 가족 권한을 바꿀 수 있습니다.");
+    const grant = activeGrant(profileId, userId);
+    if (!grant) throw new DataAccessError("not_found", "가족을 찾을 수 없습니다.");
+    return grant;
+  };
+
+  const invitations = (): Invitation[] => (store.invitations ??= []);
+  const consents = (): DemoConsent[] => (store.consents ??= []);
+  const consentRequests = (): ConsentRequest[] => (store.consent_requests ??= []);
+
+  /** private.has_subject_consent: 본인 계정 프로필의 정보주체 본인이 준 유효 동의. */
+  const hasSubjectConsent = (profileId: string, type: SubjectConsentType): boolean => {
+    const subject = store.profiles.find((p) => p.id === profileId)?.account_user_id;
+    return Boolean(subject) &&
+      consents().some((c) => c.profile_id === profileId && c.type === type && c.granted_by_user_id === subject && c.withdrawn_at === null);
+  };
+
+  const subjectConsentOf = (profileId: string): SubjectConsent => ({
+    sensitive: hasSubjectConsent(profileId, "sensitive"),
+    overseas_transfer: hasSubjectConsent(profileId, "overseas_transfer"),
+  });
+
+  /** 정보주체 본인 명의 동의 넣기(이미 유효하면 건너뜀). */
+  const grantAsSubject = (profileId: string, input: SubjectConsent) => {
+    for (const type of ["sensitive", "overseas_transfer"] as const) {
+      if (!input[type] || hasSubjectConsent(profileId, type)) continue;
+      consents().push({
+        id: `consent-${randomUUID()}`,
+        profile_id: profileId,
+        granted_by_user_id: actor,
+        type,
+        version: CONSENT_VERSIONS[type],
+        granted_at: now().toISOString(),
+        withdrawn_at: null,
+      });
+    }
+  };
+
+  /** private.invitation_status와 같은 판정. */
+  const invitationStatus = (inv: Invitation): InvitationStatus => {
+    if (inv.accepted_at) return "accepted";
+    if (inv.rejected_at) return "rejected";
+    if (Date.parse(inv.expires_at) <= now().getTime()) return "expired";
+    if (!isManager(inv.profile_id, inv.created_by)) return "invalid";
+    return "ok";
+  };
+
+  const findInvitation = (token: string): Invitation | undefined =>
+    isTokenShaped(token) ? invitations().find((i) => i.token_hash === hashShareToken(token)) : undefined;
+
+  const invitationSummary = (inv: Invitation): InvitationSummary => {
+    const rest = { ...inv } as Partial<Invitation>;
+    delete rest.token_hash;
+    return rest as InvitationSummary;
+  };
 
   const shareSummary = (link: ShareLink): ShareLinkSummary => {
     // 비밀 열(token_hash·pin_hash·card_snapshot)은 넘기지 않는다(DB 열 권한과 같다).
@@ -399,16 +501,18 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
           display_name: userName(profile.account_user_id),
           is_subject: true,
           can_edit: true,
+          is_manager: isManager(profileId, profile.account_user_id),
           relation_label: null,
         });
       }
       for (const a of store.profile_access) {
-        if (a.profile_id !== profileId || !a.can_view || a.user_id === profile.account_user_id) continue;
+        if (a.profile_id !== profileId || !a.can_view || a.revoked_at || a.user_id === profile.account_user_id) continue;
         members.push({
           user_id: a.user_id,
           display_name: userName(a.user_id),
           is_subject: false,
           can_edit: a.can_edit,
+          is_manager: a.is_manager,
           relation_label: a.relation_label,
         });
       }
@@ -607,7 +711,10 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
 
     async unlockShareLink(linkId) {
       const link = shareLinks().find((l) => l.id === linkId);
-      if (!link || link.created_by !== actor) throw new DataAccessError("forbidden", "링크를 만든 사람만 잠금을 풀 수 있습니다.");
+      // 생성자이고 지금도 편집 권한이 있을 때만(S4-4, S3-2 이월)
+      if (!link || link.created_by !== actor || !canEditNow(link.profile_id)) {
+        throw new DataAccessError("forbidden", "링크를 만든 사람만 잠금을 풀 수 있습니다.");
+      }
       link.locked_at = null;
       link.pin_fail_count = 0;
       audit(actor, link.profile_id, "share_link.unlock", `share_link:${link.id}`);
@@ -625,6 +732,173 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       else audit(by, link.profile_id, "share_link.blocked", status);
       changed();
       return { status, card: status === "ok" ? link.card_snapshot : null };
+    },
+
+    async createInvitation(profileId, preset) {
+      viewable(profileId);
+      if (!isManager(profileId)) throw new DataAccessError("forbidden", "이 프로필에 가족을 초대할 권한이 없습니다.");
+      if (preset !== "view" && preset !== "view_edit") throw new DataAccessError("invalid", "권한을 골라 주세요.");
+      const at = now();
+      const token = newShareToken();
+      const inv: Invitation = {
+        id: `inv-${randomUUID()}`,
+        token_hash: hashShareToken(token),
+        profile_id: profileId,
+        kind: "access",
+        preset,
+        created_by: actor,
+        created_at: at.toISOString(),
+        expires_at: new Date(at.getTime() + INVITATION_TTL_MS).toISOString(),
+        accepted_at: null,
+        rejected_at: null,
+      };
+      invitations().push(inv);
+      audit(actor, profileId, "invitation.create", `invitation:${inv.id}`);
+      changed();
+      return { invitation: invitationSummary(inv), token };
+    },
+
+    async listInvitations(profileId) {
+      if (!access(profileId) || !isManager(profileId)) return [];
+      return invitations()
+        .filter((i) => i.profile_id === profileId && i.accepted_at === null && i.rejected_at === null)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(invitationSummary);
+    },
+
+    async cancelInvitation(invitationId) {
+      const inv = invitations().find((i) => i.id === invitationId);
+      if (!inv || !isManager(inv.profile_id)) throw new DataAccessError("not_found", "초대를 찾을 수 없습니다.");
+      invitations().splice(invitations().indexOf(inv), 1);
+      changed();
+    },
+
+    async getInvitation(token) {
+      const inv = findInvitation(token);
+      if (!inv) {
+        return { status: "not_found", inviter_name: null, profile_display_name: null, preset: null, expires_at: null, subject_consent: null };
+      }
+      return {
+        status: invitationStatus(inv),
+        inviter_name: userName(inv.created_by),
+        profile_display_name: store.profiles.find((p) => p.id === inv.profile_id)?.display_name ?? null,
+        preset: inv.preset,
+        expires_at: inv.expires_at,
+        subject_consent: subjectConsentOf(inv.profile_id),
+      };
+    },
+
+    async acceptInvitation(token) {
+      const inv = findInvitation(token);
+      if (!inv) throw new DataAccessError("not_found", "초대를 찾을 수 없습니다.");
+      if (invitationStatus(inv) !== "ok") throw new DataAccessError("invalid", "수락할 수 없는 초대입니다.");
+      if (store.profiles.some((p) => p.id === inv.profile_id && p.account_user_id === actor)) {
+        throw new DataAccessError("invalid", "내 프로필의 초대는 수락할 수 없습니다.");
+      }
+      if (activeGrant(inv.profile_id, actor)?.can_view) throw new DataAccessError("invalid", "이미 이 프로필의 가족입니다.");
+      const canEdit = inv.preset === "view_edit";
+      const old = store.profile_access.find((a) => a.profile_id === inv.profile_id && a.user_id === actor);
+      if (old) {
+        Object.assign(old, { can_view: true, can_edit: canEdit, is_manager: false, revoked_at: null, granted_by: inv.created_by });
+      } else {
+        store.profile_access.push({
+          profile_id: inv.profile_id,
+          user_id: actor,
+          can_view: true,
+          can_edit: canEdit,
+          is_manager: false,
+          relation_label: null,
+          revoked_at: null,
+          granted_by: inv.created_by,
+        });
+      }
+      inv.accepted_at = now().toISOString();
+      audit(actor, inv.profile_id, "invitation.accept", `invitation:${inv.id}`);
+      changed();
+      return inv.profile_id;
+    },
+
+    async setMemberPreset(profileId, userId, preset) {
+      const grant = managedGrant(profileId, userId);
+      if (grant.is_manager) throw new DataAccessError("invalid", "관리자의 권한은 바꿀 수 없습니다.");
+      const canEdit = preset === "view_edit";
+      if (grant.can_edit === canEdit) return;
+      grant.can_edit = canEdit;
+      audit(actor, profileId, "profile_access.update", `user:${userId}`);
+      if (!canEdit) revokeLinksOf(profileId, userId);
+      changed();
+    },
+
+    async revokeMember(profileId, userId) {
+      const grant = managedGrant(profileId, userId);
+      // TR-1(AC-F07-4): 마지막 유효 관리자는 제거할 수 없다
+      if (grant.is_manager && !store.profile_access.some((a) => a !== grant && a.profile_id === profileId && a.is_manager && !a.revoked_at)) {
+        throw new DataAccessError("invalid", "마지막 관리자는 철회할 수 없습니다.");
+      }
+      grant.revoked_at = now().toISOString();
+      audit(actor, profileId, "profile_access.revoke", `user:${userId}`);
+      revokeLinksOf(profileId, userId);
+      changed();
+    },
+
+    async getSubjectConsent(profileId) {
+      viewable(profileId);
+      return subjectConsentOf(profileId);
+    },
+
+    async grantSubjectConsent(profileId, input) {
+      const { is_self } = viewable(profileId);
+      if (!is_self) throw new DataAccessError("forbidden", "정보주체 본인만 동의할 수 있습니다.");
+      if (input.overseas_transfer && !input.sensitive && !hasSubjectConsent(profileId, "sensitive")) {
+        throw new DataAccessError("invalid", "민감정보 처리 동의가 먼저입니다.");
+      }
+      grantAsSubject(profileId, input);
+      changed();
+    },
+
+    async requestSubjectConsent(profileId) {
+      const { is_self, profile } = editable(profileId);
+      if (is_self || !profile.account_user_id) throw new DataAccessError("invalid", "본인 계정이 있는 가족에게만 요청할 수 있습니다.");
+      const types = (["sensitive", "overseas_transfer"] as const).filter((t) => !hasSubjectConsent(profileId, t));
+      if (types.length === 0) throw new DataAccessError("invalid", "이미 동의를 받았습니다.");
+      const pending = consentRequests().some((r) => r.profile_id === profileId && r.requested_by === actor && r.resolved_at === null);
+      if (pending) return;
+      consentRequests().push({
+        id: `creq-${randomUUID()}`,
+        profile_id: profileId,
+        requested_by: actor,
+        types,
+        created_at: now().toISOString(),
+        resolved_at: null,
+        result: null,
+      });
+      changed();
+    },
+
+    async listMyConsentRequests() {
+      const mine = new Set(store.profiles.filter((p) => p.account_user_id === actor).map((p) => p.id));
+      return consentRequests()
+        .filter((r) => mine.has(r.profile_id) && r.resolved_at === null)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map((r) => ({ ...r, requested_by_name: userName(r.requested_by) }));
+    },
+
+    async resolveConsentRequest(requestId, input) {
+      const req = consentRequests().find((r) => r.id === requestId);
+      const isSubject = req && store.profiles.some((p) => p.id === req.profile_id && p.account_user_id === actor);
+      if (!req || !isSubject) throw new DataAccessError("forbidden", "정보주체 본인만 처리할 수 있습니다.");
+      if (req.resolved_at) throw new DataAccessError("invalid", "이미 처리한 요청입니다.");
+      if (input.overseas_transfer && !input.sensitive && req.types.includes("sensitive")) {
+        throw new DataAccessError("invalid", "민감정보 처리 동의가 먼저입니다.");
+      }
+      const chosen = { sensitive: input.sensitive && req.types.includes("sensitive"), overseas_transfer: input.overseas_transfer && req.types.includes("overseas_transfer") };
+      const result = chosen.sensitive || chosen.overseas_transfer ? "granted" : "declined";
+      grantAsSubject(req.profile_id, chosen);
+      req.resolved_at = now().toISOString();
+      req.result = result;
+      audit(actor, req.profile_id, `consent_request.${result}`, `consent_request:${req.id}`);
+      changed();
+      return result;
     },
 
     async createUploadDocument(profileId, documentType) {
