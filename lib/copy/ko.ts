@@ -55,6 +55,7 @@ export const ko = {
     continue: "가입 없이 시작",
     existing: "기존 계정으로 로그인",
     sessionFailed: "기록을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+    storageUnavailable: "건강 기록 저장을 준비 중입니다. 사용 안내에서 가상 인물의 기록과 기능을 먼저 살펴볼 수 있습니다.",
   },
   login: {
     title: "로그인",

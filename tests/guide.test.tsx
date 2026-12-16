@@ -27,6 +27,8 @@ it("사용설명서는 다섯 가지 사용 단계와 여섯 가지 가상 건�
 });
 
 it("가이드와 이전 주소는 로그인 없이 열리고 실제 홈의 세션 검사는 유지된다", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "test-anon-key");
   vi.stubEnv("PRESENTATION_HOME", "1");
   expect(() => Index()).toThrow(/NEXT_REDIRECT/);
   try { Index(); } catch (error) {
@@ -47,5 +49,10 @@ it("가이드와 이전 주소는 로그인 없이 열리고 실제 홈의 세�
   vi.stubEnv("PRESENTATION_HOME", "");
   try { Index(); } catch (error) {
     expect(error).toMatchObject({ digest: expect.stringContaining(";/home;") });
+  }
+
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+  try { Index(); } catch (error) {
+    expect(error).toMatchObject({ digest: expect.stringContaining(";/guide;") });
   }
 });

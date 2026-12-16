@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type CookieAdapter = {
   getAll: () => { name: string; value: string }[];
@@ -32,18 +32,21 @@ vi.mock("@supabase/ssr", () => ({
 }));
 
 const { updateSession } = await import("@/lib/supabase/proxy");
+const { proxy } = await import("../proxy");
 
 function request(path: string) {
   return new NextRequest(new URL(path, "http://localhost:3000"));
 }
 
 beforeEach(() => {
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "http://127.0.0.1:54321";
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test-anon-key";
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "test-anon-key");
   state.claims = null;
   state.refreshCookie = false;
   state.getSessionCalls = 0;
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("proxy.ts 세션 갱신과 보호 경로(S1-0)", () => {
   it("비로그인으로 보호 경로 /home에 오면 /start로 이동", async () => {
@@ -98,4 +101,17 @@ describe("proxy.ts 세션 갱신과 보호 경로(S1-0)", () => {
     expect(res.cookies.get("sb-test-auth-token")?.value).toBe("refreshed");
     expect(res.headers.get("cache-control")).toContain("no-store");
   });
+});
+
+it("저장소가 없으면 사용 안내와 시작 화면은 통과하고 보호 및 공유 주소는 시작 화면으로 보낸다", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+  for (const path of ["/", "/guide", "/start"]) {
+    expect((await proxy(request(path))).headers.get("x-middleware-next")).toBe("1");
+  }
+  const home = await proxy(request("/home"));
+  expect(home.headers.get("location")).toBe("http://localhost:3000/start");
+  const shared = await proxy(new NextRequest("http://localhost:3000/s/test-token?x=1", { method: "POST" }));
+  expect(shared.status).toBe(303);
+  expect(shared.headers.get("location")).toBe("http://localhost:3000/start");
+  expect(shared.headers.get("referrer-policy")).toBe("no-referrer");
 });

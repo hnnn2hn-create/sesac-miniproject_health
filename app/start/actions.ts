@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
+import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { getCurrentClaims } from "@/lib/supabase/server";
 
 export async function startWithoutAccount() {
+  if (!hasSupabaseEnv()) redirect(START_PATH);
   const { supabase, claims } = await getCurrentClaims();
   if (claims) redirect(HOME_PATH);
 

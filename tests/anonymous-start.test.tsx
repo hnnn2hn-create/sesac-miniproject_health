@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import StartPage from "@/app/start/page";
 import { startWithoutAccount } from "@/app/start/actions";
 
@@ -16,9 +16,13 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "test-anon-key");
   state.claims = null;
   state.signInAnonymously.mockReset();
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 it("시작 화면을 열면 가입 없는 버튼이 보이고 세션 생성은 제출할 때만 한다", async () => {
   const html = renderToStaticMarkup(await StartPage({ searchParams: Promise.resolve({}) }));
@@ -42,4 +46,14 @@ it("기존 세션을 보존하고, 신규 익명 세션이 실패하면 시작 �
   await expect(startWithoutAccount()).rejects.toMatchObject({ digest: expect.stringContaining(";/start?error=session;") });
   const html = renderToStaticMarkup(await StartPage({ searchParams: Promise.resolve({ error: "session" }) }));
   expect(html).toContain('role="alert"');
+});
+
+it("저장소가 연결되지 않았으면 사용 안내를 보여 주고 세션 생성도 막는다", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+  const html = renderToStaticMarkup(await StartPage({ searchParams: Promise.resolve({}) }));
+  expect(html).toContain("건강 기록 저장을 준비 중입니다");
+  expect(html).toContain('href="/guide"');
+  expect(html).not.toContain("가입 없이 시작");
+  await expect(startWithoutAccount()).rejects.toMatchObject({ digest: expect.stringContaining(";/start;") });
+  expect(state.signInAnonymously).not.toHaveBeenCalled();
 });

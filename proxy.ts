@@ -1,6 +1,7 @@
-import { GUIDE_PATH } from "@/lib/auth/routes";
+import { GUIDE_PATH, LOGIN_PATH, START_PATH, isProtectedPath } from "@/lib/auth/routes";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSharePath, SHARE_RESPONSE_HEADERS } from "@/lib/share/link";
+import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
@@ -8,9 +9,17 @@ export async function proxy(request: NextRequest) {
   if (path === GUIDE_PATH || path === "/presentation" || (path === "/" && process.env.PRESENTATION_HOME === "1")) {
     return NextResponse.next();
   }
-  const response = await updateSession(request);
+  const sharePath = isSharePath(path);
+  let response: NextResponse;
+  if (hasSupabaseEnv()) {
+    response = await updateSession(request);
+  } else if (sharePath || isProtectedPath(path) || path === LOGIN_PATH || path.startsWith(LOGIN_PATH + "/")) {
+    response = NextResponse.redirect(new URL(START_PATH, request.url), 303);
+  } else {
+    response = NextResponse.next();
+  }
   // 공개 카드(/s/[token])·가족 초대(/invite/[token])의 GET·POST 응답에는 헤더 3종을 붙인다(F-04-R5, AC-F04-5).
-  if (isSharePath(request.nextUrl.pathname)) {
+  if (sharePath) {
     for (const [name, value] of Object.entries(SHARE_RESPONSE_HEADERS)) response.headers.set(name, value);
   }
   return response;
