@@ -129,6 +129,7 @@ export const ko = {
       consent_granted: "본인 동의를 저장했습니다.",
       consent_declined: "동의 요청을 거절했습니다.",
       consent_requested: "본인 동의 요청을 보냈습니다.",
+      family_already_processed: "이미 처리된 가족 초대 또는 동의 요청입니다.",
       invite_accepted: "초대를 수락했습니다. 이제 가족 기록을 볼 수 있어요.",
       consent_withdrawn: "동의를 철회했습니다. 지금부터 새 처리를 멈춥니다.",
       deletion_profile: "삭제 요청을 접수했습니다. 이 기록은 지금부터 누구에게도 보이지 않습니다.",
@@ -549,6 +550,7 @@ export const ko = {
     },
     family: {
       title: "가족·권한",
+      memberFallback: (index: number) => "가족 " + index,
       members: (name: string) => `${name}의 기록을 보는 사람`,
       subject: "본인",
       manager: "관리자",
@@ -572,6 +574,7 @@ export const ko = {
       revoke: "권한 거두기",
       revokeHint: "권한을 거두거나 보기로 낮추면 그 사람이 만든 공유 링크는 바로 폐기됩니다.",
       consentTitle: (name: string) => `${name} 님 본인의 동의`,
+      sensitiveState: (agreed: boolean) => agreed ? "민감정보 처리에 동의했습니다." : "민감정보 처리 동의가 필요합니다.",
       consentState: (sensitive: boolean, overseas: boolean) =>
         `민감정보 처리 ${sensitive ? "동의함" : "아직 없음"} · 외부 AI 처리 ${overseas ? "동의함" : "아직 없음"}`,
       consentNeeded: "본인 동의가 있어야 가족이 서류를 올릴 수 있습니다.",
@@ -600,6 +603,7 @@ export const ko = {
     },
     /** F-07-R9 정보주체 본인 동의(SCR-18 형식, AC-F07-15). */
     subjectConsent: {
+      localIntro: "서류나 건강 기록을 저장하려면 정보주체 본인의 민감정보 처리 동의가 필요합니다.",
       intro: "항목마다 따로 동의합니다. 민감정보 처리에 동의해야 진행할 수 있어요.",
       sensitive: "민감정보(건강정보) 처리에 동의합니다(필수)",
       overseas: "외부 AI 서비스 처리(국외 이전)에 동의합니다(선택)",

@@ -11,12 +11,15 @@ export type CreateInviteAction = (prev: CreateInviteState, formData: FormData) =
 const INITIAL: CreateInviteState = { url: null, error: null };
 const PRESETS = ["view_edit", "view"] as const;
 
-export function InviteCreateForm({ action }: { action: CreateInviteAction }) {
+export function InviteCreateForm({ action, profileId }: { action: CreateInviteAction; profileId?: string }) {
   const t = ko.demo.family;
   const [state, formAction, pending] = useActionState(action, INITIAL);
   const [copied, setCopied] = useState(false);
+  const inviteUrl = state.url?.startsWith("/") && typeof window !== "undefined"
+    ? new URL(state.url, window.location.origin).href : state.url;
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-lg border p-4" data-testid="invite-create">
+      <input type="hidden" name="profileId" value={profileId} />
       <p className="text-muted-foreground">{t.inviteIntro}</p>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-semibold">{t.presetLabel}</legend>
@@ -43,7 +46,7 @@ export function InviteCreateForm({ action }: { action: CreateInviteAction }) {
           <p>{t.inviteCreated}</p>
           <input
             readOnly
-            value={state.url}
+            value={inviteUrl ?? ""}
             aria-label={t.inviteLinkLabel}
             className="h-10 rounded-md border bg-background px-2 font-mono text-sm"
             onFocus={(e) => e.currentTarget.select()}
@@ -52,7 +55,7 @@ export function InviteCreateForm({ action }: { action: CreateInviteAction }) {
             type="button"
             variant="outline"
             onClick={() => {
-              void navigator.clipboard?.writeText(state.url ?? "").then(() => setCopied(true));
+              void navigator.clipboard?.writeText(inviteUrl ?? "").then(() => setCopied(true));
             }}
           >
             {copied ? t.copied : t.copy}

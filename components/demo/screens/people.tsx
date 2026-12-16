@@ -37,6 +37,7 @@ export function FamilyScreen({
   notice,
   now,
   actions,
+  localOnly = false,
 }: {
   selected: AccessibleProfile;
   members: ProfileMember[];
@@ -49,11 +50,12 @@ export function FamilyScreen({
   /** 지금 시각(ISO). 초대 만료 표시용. */
   now: string;
   actions: FamilyActions;
+  localOnly?: boolean;
 }) {
   const t = ko.demo.family;
   const name = selected.profile.display_name;
   const nowMs = Date.parse(now);
-  const consentMissing = !consent.sensitive || !consent.overseas_transfer;
+  const consentMissing = !consent.sensitive || (!localOnly && !consent.overseas_transfer);
   return (
     <>
       <PageTitle title={t.title} />
@@ -64,7 +66,7 @@ export function FamilyScreen({
           {requests.map((r) => (
             <Card key={r.id}>
               <p className="font-semibold">{t.requestFrom(r.requested_by_name)}</p>
-              <SubjectConsentForm action={actions.resolveRequest} current={consent} hidden={{ requestId: r.id }} declinable />
+              <SubjectConsentForm action={actions.resolveRequest} current={consent} hidden={{ requestId: r.id, profileId: selected.profile.id }} allowOverseas={!localOnly && r.types.includes("overseas_transfer")} declinable />
             </Card>
           ))}
         </Section>
@@ -87,6 +89,7 @@ export function FamilyScreen({
               {isManager && !m.is_subject && !m.is_manager && m.user_id !== userId && (
                 <div className="flex flex-wrap gap-2">
                   <form action={actions.setPreset}>
+                    <input type="hidden" name="profileId" value={selected.profile.id} />
                     <input type="hidden" name="userId" value={m.user_id} />
                     <input type="hidden" name="preset" value={m.can_edit ? "view" : "view_edit"} />
                     <Button type="submit" size="sm" variant="outline">
@@ -94,6 +97,7 @@ export function FamilyScreen({
                     </Button>
                   </form>
                   <form action={actions.revoke}>
+                    <input type="hidden" name="profileId" value={selected.profile.id} />
                     <input type="hidden" name="userId" value={m.user_id} />
                     <Button type="submit" size="sm" variant="outline">
                       {t.revoke}
@@ -108,13 +112,14 @@ export function FamilyScreen({
       </Section>
 
       <Section id="family-consent" title={t.consentTitle(name)}>
-        <p>{t.consentState(consent.sensitive, consent.overseas_transfer)}</p>
-        {selected.is_self && consentMissing && <SubjectConsentForm action={actions.grantConsent} current={consent} />}
+        <p>{localOnly ? t.sensitiveState(consent.sensitive) : t.consentState(consent.sensitive, consent.overseas_transfer)}</p>
+        {selected.is_self && consentMissing && <SubjectConsentForm action={actions.grantConsent} current={consent} hidden={{ profileId: selected.profile.id }} allowOverseas={!localOnly} />}
         {!selected.is_self && !consent.sensitive && (
           <>
             <p className="text-muted-foreground">{t.consentNeeded}</p>
             {selected.can_edit && (
               <form action={actions.requestConsent}>
+                <input type="hidden" name="profileId" value={selected.profile.id} />
                 <Button type="submit" variant="outline" className="w-full">
                   {t.requestConsent}
                 </Button>
@@ -125,7 +130,7 @@ export function FamilyScreen({
       </Section>
 
       <Section id="family-invite" title={t.inviteTitle}>
-        {isManager ? <InviteCreateForm action={actions.createInvitation} /> : <p className="text-muted-foreground">{t.onlyManager}</p>}
+        {isManager ? <InviteCreateForm action={actions.createInvitation} profileId={selected.profile.id} /> : <p className="text-muted-foreground">{t.onlyManager}</p>}
         {isManager && invitations.length > 0 && (
           <>
             <h3 className="font-semibold">{t.pendingTitle}</h3>
@@ -138,6 +143,7 @@ export function FamilyScreen({
                       : t.pendingItem(t.presets[inv.preset], dateTime.format(new Date(inv.expires_at)))}
                   </span>
                   <form action={actions.cancelInvitation}>
+                    <input type="hidden" name="profileId" value={selected.profile.id} />
                     <input type="hidden" name="invitationId" value={inv.id} />
                     <Button type="submit" size="sm" variant="outline">
                       {t.cancelInvite}

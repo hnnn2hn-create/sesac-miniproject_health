@@ -13,6 +13,7 @@ export function SubjectConsentForm({
   current,
   hidden = {},
   declinable = false,
+  allowOverseas = true,
 }: {
   action: Action;
   /** 이미 받은 동의(그 항목은 체크된 채 바꿀 수 없음). */
@@ -20,6 +21,7 @@ export function SubjectConsentForm({
   hidden?: Record<string, string>;
   /** 동의 요청 처리면 "거절" 버튼을 보인다. */
   declinable?: boolean;
+  allowOverseas?: boolean;
 }) {
   const t = ko.demo.subjectConsent;
   const [sensitive, setSensitive] = useState(current.sensitive);
@@ -29,7 +31,7 @@ export function SubjectConsentForm({
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <p className="text-muted-foreground">{t.intro}</p>
+      <p className="text-muted-foreground">{allowOverseas ? t.intro : t.localIntro}</p>
       <label className={box}>
         <input
           type="checkbox"
@@ -41,7 +43,7 @@ export function SubjectConsentForm({
         />
         <span>{t.sensitive}</span>
       </label>
-      <label className={box}>
+      {allowOverseas && <label className={box}>
         <input
           type="checkbox"
           name="overseas_transfer"
@@ -50,7 +52,7 @@ export function SubjectConsentForm({
           disabled={current.overseas_transfer}
         />
         <span>{t.overseas}</span>
-      </label>
+      </label>}
       {/* 이미 받은 sensitive는 체크 칸이 꺼져 전송되지 않으므로 값을 따로 보낸다 */}
       {current.sensitive && <input type="hidden" name="sensitive" value="on" />}
       <Button type="submit" disabled={!sensitive}>

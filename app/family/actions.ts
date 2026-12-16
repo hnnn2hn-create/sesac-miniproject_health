@@ -1,132 +1,154 @@
 "use server";
-// [MVP 전용 — 0b B-0에서 삭제] SCR-17 가족·권한, SCR-18 초대 수락·동의 요청 처리 동작(S4-4).
-// 권한은 저장소(create/accept_invitation, profile_access 정책, TR-1·TR-2, resolve_consent_request와 같은 규칙)가 다시 검사한다.
-// 초대 토큰 원문은 만든 응답에만 담고 로그·쿠키·저장소에 남기지 않는다(DB에는 해시만, F-07-R1).
-import { cookies, headers } from "next/headers";
+
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { CreateInviteState } from "@/components/demo/invite-create-form";
+import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
+import { CONSENT_VERSIONS } from "@/lib/consent";
 import { ko, type NoticeCode } from "@/lib/copy/ko";
-import { DataAccessError, getRepository } from "@/lib/data";
-import type { AccessPreset, SubjectConsent } from "@/lib/data/types";
-import { PROFILE_COOKIE, USER_COOKIE, loadDemo, requireDemo } from "@/lib/demo/session";
+import { ACTIVE_PROFILE_COOKIE, readProfileContext } from "@/lib/data/home";
 import { INVITE_PATH_PREFIX, isTokenShaped } from "@/lib/share/link";
+import { getCurrentClaims } from "@/lib/supabase/server";
 
-async function context() {
-  const ctx = await loadDemo();
-  if (!ctx) redirect("/home");
-  return ctx;
+const familyPath = "/family";
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
+function finish(notice: NoticeCode, back = familyPath): never {
+  revalidatePath(familyPath);
+  redirect(back + "?notice=" + notice);
 }
 
-async function origin(): Promise<string> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
+function idFrom(form: FormData, field: string) {
+  const id = form.get(field);
+  return typeof id === "string" && uuid.test(id) ? id : null;
 }
 
-const presetOf = (formData: FormData): AccessPreset => (formData.get("preset") === "view_edit" ? "view_edit" : "view");
+function noticeFor(error: { code: string }): NoticeCode {
+  if (error.code === "42501") return "forbidden";
+  if (error.code === "P0002") return "not_found";
+  if (error.code === "23505") return "family_already_processed";
+  return "invalid";
+}
 
-const consentOf = (formData: FormData): SubjectConsent => ({
-  sensitive: formData.get("sensitive") === "on",
-  overseas_transfer: formData.get("overseas_transfer") === "on",
-});
+async function context(form: FormData) {
+  const ctx = await readProfileContext();
+  if (!ctx) redirect(START_PATH);
+  if (!ctx.selected) redirect(HOME_PATH);
+  if (form.get("profileId") !== ctx.selected.profile.id) finish("forbidden");
+  return { ...ctx, selected: ctx.selected };
+}
 
-/** 실행하고 /family로 알림과 함께 돌아간다. 저장소 오류는 알림 코드로 바꾼다. */
-async function run(done: NoticeCode, work: () => Promise<NoticeCode | void>, back = "/family"): Promise<never> {
-  let notice: NoticeCode = done;
-  try {
-    notice = (await work()) ?? done;
-  } catch (e) {
-    if (!(e instanceof DataAccessError)) throw e;
-    notice = e.code;
+function inviteToken(form: FormData) {
+  const token = form.get("token");
+  if (typeof token !== "string" || !isTokenShaped(token)) finish("not_found");
+  return token;
+}
+
+export async function createInvitationAction(_prev: CreateInviteState, form: FormData): Promise<CreateInviteState> {
+  const ctx = await context(form);
+  const preset = form.get("preset");
+  if (preset !== "view" && preset !== "view_edit") return { url: null, error: ko.demo.notices.invalid };
+  const { data, error } = await ctx.supabase.rpc("create_invitation", { p_profile_id: ctx.selected.profile.id, p_preset: preset });
+  const token = data?.[0]?.token;
+  if (error || typeof token !== "string" || !isTokenShaped(token)) {
+    return { url: null, error: error?.code === "42501" ? ko.demo.family.onlyManager : ko.demo.notices.invalid };
   }
-  revalidatePath("/", "layout");
-  redirect(`${back}?notice=${notice}`);
+  revalidatePath(familyPath);
+  return { url: INVITE_PATH_PREFIX + token, error: null };
 }
 
-export async function createInvitationAction(_prev: CreateInviteState, formData: FormData): Promise<CreateInviteState> {
-  const ctx = await context();
-  try {
-    const { token } = await ctx.repo.createInvitation(ctx.selected.profile.id, presetOf(formData));
-    revalidatePath("/family");
-    return { url: `${await origin()}${INVITE_PATH_PREFIX}${token}`, error: null };
-  } catch (e) {
-    if (e instanceof DataAccessError) return { url: null, error: e.code === "forbidden" ? ko.demo.family.onlyManager : ko.demo.notices[e.code] };
-    throw e;
+export async function cancelInvitationAction(form: FormData) {
+  const ctx = await context(form);
+  const id = idFrom(form, "invitationId");
+  if (!id) finish("invalid");
+  const { data, error } = await ctx.supabase.from("invitations").delete()
+    .eq("id", id).eq("profile_id", ctx.selected.profile.id).eq("kind", "access")
+    .is("accepted_at", null).is("rejected_at", null).select("id").maybeSingle();
+  finish(error ? noticeFor(error) : data ? "invite_canceled" : "forbidden");
+}
+
+async function changeMember(form: FormData, revoke: boolean) {
+  const ctx = await context(form);
+  const id = idFrom(form, "userId");
+  const preset = form.get("preset");
+  if (!id || id === ctx.claims.sub || id === ctx.selected.profile.account_user_id ||
+      (!revoke && preset !== "view" && preset !== "view_edit")) finish("invalid");
+  const update = revoke ? { revoked_at: new Date().toISOString() } : { can_edit: preset === "view_edit" };
+  const { data, error } = await ctx.supabase.from("profile_access").update(update)
+    .eq("profile_id", ctx.selected.profile.id).eq("user_id", id).eq("is_manager", false)
+    .is("revoked_at", null).select("id").maybeSingle();
+  finish(error ? noticeFor(error) : data ? (revoke ? "member_revoked" : "preset_changed") : "forbidden");
+}
+
+export async function setMemberPresetAction(form: FormData) {
+  await changeMember(form, false);
+}
+
+export async function revokeMemberAction(form: FormData) {
+  await changeMember(form, true);
+}
+
+export async function grantSubjectConsentAction(form: FormData) {
+  const { supabase, selected, claims } = await context(form);
+  if (!selected.is_self) finish("forbidden");
+  const types = (["sensitive", "overseas_transfer"] as const).filter(type => form.get(type) === "on");
+  if (!types.length) finish("invalid");
+  const { data, error } = await supabase.from("consents").select("type")
+    .eq("profile_id", selected.profile.id).eq("granted_by_user_id", claims.sub).is("withdrawn_at", null);
+  if (error) finish(noticeFor(error));
+  const active = new Set((data ?? []).map(row => row.type));
+  if (types.includes("overseas_transfer") && !types.includes("sensitive") && !active.has("sensitive")) finish("invalid");
+  const rows = types.filter(type => !active.has(type)).map(type => ({
+    profile_id: selected.profile.id, granted_by_user_id: claims.sub, type, version: CONSENT_VERSIONS[type],
+  }));
+  if (rows.length) {
+    const inserted = await supabase.from("consents").insert(rows);
+    if (inserted.error) finish(noticeFor(inserted.error));
   }
+  finish("consent_granted");
 }
 
-export async function cancelInvitationAction(formData: FormData): Promise<void> {
-  const ctx = await context();
-  await run("invite_canceled", () => ctx.repo.cancelInvitation(String(formData.get("invitationId") ?? "")));
+export async function requestSubjectConsentAction(form: FormData) {
+  const { selected, supabase } = await context(form);
+  if (selected.is_self || !selected.can_edit) finish("forbidden");
+  const { error } = await supabase.from("consent_requests").insert({ profile_id: selected.profile.id, types: ["sensitive"] });
+  finish(error ? noticeFor(error) : "consent_requested");
 }
 
-export async function setMemberPresetAction(formData: FormData): Promise<void> {
-  const ctx = await context();
-  await run("preset_changed", () =>
-    ctx.repo.setMemberPreset(ctx.selected.profile.id, String(formData.get("userId") ?? ""), presetOf(formData)),
-  );
-}
-
-export async function revokeMemberAction(formData: FormData): Promise<void> {
-  const ctx = await context();
-  await run("member_revoked", () => ctx.repo.revokeMember(ctx.selected.profile.id, String(formData.get("userId") ?? "")));
-}
-
-/** 정보주체 본인 동의(F-07-R9). 본인 프로필에만. */
-export async function grantSubjectConsentAction(formData: FormData): Promise<void> {
-  const ctx = await context();
-  await run("consent_granted", () => ctx.repo.grantSubjectConsent(ctx.selected.profile.id, consentOf(formData)));
-}
-
-export async function requestSubjectConsentAction(): Promise<void> {
-  const ctx = await context();
-  await run("consent_requested", () => ctx.repo.requestSubjectConsent(ctx.selected.profile.id));
-}
-
-/** 동의 요청 처리(AC-F07-15). "거절" 버튼은 decline=1로 두 항목 모두 false. */
-export async function resolveConsentRequestAction(formData: FormData): Promise<void> {
-  const ctx = await context();
-  const decline = formData.get("decline") === "1";
-  await run("consent_granted", async () => {
-    const input = decline ? { sensitive: false, overseas_transfer: false } : consentOf(formData);
-    const result = await ctx.repo.resolveConsentRequest(String(formData.get("requestId") ?? ""), input);
-    return result === "granted" ? "consent_granted" : "consent_declined";
+export async function resolveConsentRequestAction(form: FormData) {
+  const { selected, supabase } = await context(form);
+  const id = idFrom(form, "requestId");
+  if (!selected.is_self || !id) finish("forbidden");
+  const decline = form.get("decline") === "1";
+  const { data, error } = await supabase.rpc("resolve_consent_request", {
+    p_request_id: id, p_sensitive: !decline && form.get("sensitive") === "on",
+    p_overseas: !decline && form.get("overseas_transfer") === "on", p_version: CONSENT_VERSIONS.sensitive,
   });
+  finish(error ? noticeFor(error) : data === "granted" ? "consent_granted" : "consent_declined");
 }
 
-/** SCR-18 초대 수락. 성공하면 그 프로필을 골라 /family로 간다. 실패하면 같은 초대 화면에 알린다. */
-export async function acceptInvitationAction(formData: FormData): Promise<void> {
-  const ctx = await context();
-  const token = String(formData.get("token") ?? "");
-  if (!isTokenShaped(token)) redirect("/family?notice=not_found");
-  let profileId: string | null = null;
-  let notice: NoticeCode = "invite_accepted";
-  try {
-    profileId = await ctx.repo.acceptInvitation(token);
-  } catch (e) {
-    if (!(e instanceof DataAccessError)) throw e;
-    notice = e.code;
+export async function startForInvitationAction(form: FormData) {
+  const token = inviteToken(form);
+  const path = INVITE_PATH_PREFIX + token;
+  const { supabase, claims } = await getCurrentClaims();
+  if (!claims) {
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error || !data.session) redirect(path + "?error=session");
   }
-  revalidatePath("/", "layout");
-  if (!profileId) redirect(`${INVITE_PATH_PREFIX}${token}?notice=${notice}`);
-  (await cookies()).set(PROFILE_COOKIE, profileId, { path: "/", httpOnly: true, sameSite: "lax" });
-  redirect(`/family?notice=${notice}`);
+  revalidatePath(path);
+  redirect(path);
 }
 
-/**
- * [MVP 전용] 초대 화면의 "지금 사용하는 사람(시연)" 바꾸기. 초대받는 사람은 아직 권한이 없으므로
- * 시연 데이터의 모든 사람 중에서 고른다(로그인 아님). 모르는 사용자 ID는 무시한다.
- */
-export async function switchInviteUserAction(formData: FormData): Promise<void> {
-  requireDemo();
-  const id = formData.get("userId");
-  const token = String(formData.get("token") ?? "");
-  if (typeof id === "string") {
-    const user = await getRepository(id).getCurrentUser();
-    if (user.id === id) (await cookies()).set(USER_COOKIE, id, { path: "/", httpOnly: true, sameSite: "lax" });
-  }
-  revalidatePath("/", "layout");
-  redirect(isTokenShaped(token) ? `${INVITE_PATH_PREFIX}${token}` : "/family");
+export async function acceptInvitationAction(form: FormData) {
+  const token = inviteToken(form);
+  const path = INVITE_PATH_PREFIX + token;
+  const { supabase, claims } = await getCurrentClaims();
+  if (!claims) redirect(path);
+  const { data: profileId, error } = await supabase.rpc("accept_invitation", { p_token: token });
+  if (error || typeof profileId !== "string") finish(error ? noticeFor(error) : "invalid", path);
+  (await cookies()).set(ACTIVE_PROFILE_COOKIE, profileId, {
+    path: "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+  });
+  finish("invite_accepted");
 }
