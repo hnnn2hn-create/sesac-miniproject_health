@@ -1,5 +1,5 @@
 // [MVP 전용 — 0b B-0에서 삭제] SCR-07 기록 상세(시연 뼈대).
-import { switchProfileAction } from "@/app/demo-actions";
+import { reportPageIssueAction, switchProfileAction } from "@/app/demo-actions";
 import { AppShell } from "@/components/demo/app-shell";
 import { RecordDetailScreen } from "@/components/demo/screens/records";
 import { MissingStore } from "@/components/demo/ui";
@@ -18,7 +18,7 @@ export default async function RecordPage({ params }: Props) {
   });
   return (
     <AppShell {...ctx} active="timeline" path="/timeline" switchProfile={switchProfileAction}>
-      <RecordDetailScreen detail={detail} />
+      <RecordDetailScreen detail={detail} report={reportPageIssueAction} />
     </AppShell>
   );
 }

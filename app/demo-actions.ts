@@ -9,6 +9,8 @@ import { kstDate } from "@/lib/date/kst";
 import { PROFILE_COOKIE, USER_COOKIE, loadDemo, requireDemo } from "@/lib/demo/session";
 import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import type { NoticeCode } from "@/lib/copy/ko";
+import type { DataErrorCode } from "@/lib/data/repository";
+import type { IssueKind } from "@/lib/data/types";
 
 function backPath(formData: FormData, fallback: string): string {
   const back = formData.get("back");
@@ -219,4 +221,21 @@ export async function setRecordDepartmentAction(formData: FormData): Promise<voi
   }
   revalidatePath("/", "layout");
   redirect(withNotice(backPath(formData, "/timeline"), notice));
+}
+
+/**
+ * 원본 뷰어(SCR-07)의 신고(F-13-R1). 권한은 저장소(DB: report_issue)가 다시 검사한다(볼 수 있으면 보기 전용도 신고 가능).
+ * masking_miss는 그 쪽을 바로 숨긴다(F-13-R2). 결과 코드만 돌려주고 값은 받지도 남기지도 않는다.
+ */
+export async function reportPageIssueAction(pageId: string, kind: IssueKind): Promise<"reported" | DataErrorCode> {
+  const ctx = await context();
+  if (kind !== "masking_miss" && kind !== "extraction_error") return "invalid";
+  try {
+    await ctx.repo.reportIssue(String(pageId), kind);
+  } catch (e) {
+    if (e instanceof DataAccessError) return e.code;
+    throw e;
+  }
+  revalidatePath("/", "layout");
+  return "reported";
 }

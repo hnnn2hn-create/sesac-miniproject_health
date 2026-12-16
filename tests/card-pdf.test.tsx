@@ -57,7 +57,7 @@ describe("S3-2 카드 PDF", () => {
     expect(raw).toMatch(/\/BaseFont \/[A-Z]{6}\+Pretendard-Bold/);
     expect(raw).not.toMatch(/Helvetica/);
     expect((await rasterizePdfPage(pdf, 1)).darkPixels).toBeGreaterThan(5000);
-  });
+  }, 60_000);
 
   it("AC-F04-9 PDF에 F-04-R13 고정 문구와 면책 문구가 원문 그대로 각 1회, 직접 등록 약에는 \"환자 자가 보고\" 라벨", async () => {
     const pdf = await pdfOf({

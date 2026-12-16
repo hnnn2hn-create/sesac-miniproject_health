@@ -16,6 +16,7 @@ import type {
   DoseWithLog,
   HealthDocument,
   HealthRecord,
+  IssueKind,
   Medication,
   MedicationDetail,
   MedicationLog,
@@ -186,6 +187,12 @@ export interface Repository {
   getUploadStatus(documentId: string): Promise<UploadStatus>;
   /** can_view_page(8.5): 볼 수 있고 숨김이 아니며 가림 확인이 끝난 페이지의 storage_path, 아니면 null. */
   canViewPage(pageId: string): Promise<string | null>;
+  /**
+   * report_issue(8.4, F-13): 볼 수 있는 프로필의 페이지를 신고한다(보기 전용도 가능). 신고·감사·운영자 경보 각 1건(값 없음).
+   * masking_miss면 같은 쓰기에서 hidden_at = 지금 → 그 뒤 canViewPage는 누구에게도 null(0a, 재가리기는 Stage 1).
+   * 볼 수 없거나 없는 페이지면 not_found.
+   */
+  reportIssue(pageId: string, kind: IssueKind): Promise<void>;
 
   // ── 확인과 수동 입력(S2-2, F-01-R6·R7, 8.6·8.7) ──
   /** 확인 화면 재료. 볼 수 없으면 not_found. */

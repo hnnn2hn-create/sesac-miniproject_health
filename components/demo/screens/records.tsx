@@ -1,6 +1,6 @@
 // [MVP 전용 — 0b B-0에서 삭제] SCR-06 타임라인, SCR-07 기록 상세, SCR-08 요약 카드(WF-3, S3-1 결정적 집계). SCR-09 공유 관리는 share.tsx.
 import Link from "next/link";
-import { OriginalPageLinks } from "@/components/demo/page-overlay";
+import { OriginalPageLinks, type ReportIssue } from "@/components/demo/page-overlay";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 import type { PreVisitCard } from "@/lib/card/aggregate";
@@ -17,7 +17,7 @@ import {
   timelineQuery,
   UNCLASSIFIED,
 } from "@/lib/records/timeline";
-import { Card, Empty, Notice, PageTitle, Section, SoonButton, ViewOnlyHint } from "../ui";
+import { Card, Empty, Notice, PageTitle, Section, ViewOnlyHint } from "../ui";
 import { CardView } from "./card-view";
 
 function deptOf(r: HealthRecord): string {
@@ -202,7 +202,8 @@ export function TimelineScreen({
   );
 }
 
-export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) {
+/** report: 원본 뷰어의 신고 동작(F-13-R1). 볼 수 있으면 보기 전용도 신고할 수 있다. */
+export function RecordDetailScreen({ detail, report }: { detail: RecordDetail | null; report?: ReportIssue }) {
   if (!detail) {
     return (
       <>
@@ -237,7 +238,8 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
         {document && <p className="mt-2 text-primary">[{ko.demo.record.sourceLabel(document.issued_at ?? "", document.institution_name ?? "")}]</p>}
       </Card>
       <Section id="record-original" title={ko.demo.record.original}>
-        <OriginalPageLinks pages={pages} />
+        {report && pages.length > 0 && <p className="mb-2 text-muted-foreground">{ko.demo.record.reportWhere}</p>}
+        <OriginalPageLinks pages={pages} report={report} />
       </Section>
       <Section id="record-meds" title={ko.demo.record.meds}>
         {medications.length === 0 ? (
@@ -254,10 +256,6 @@ export function RecordDetailScreen({ detail }: { detail: RecordDetail | null }) 
           </ul>
         )}
       </Section>
-      <div className="flex flex-col gap-2">
-        <SoonButton label={ko.demo.record.reportPrivacy} />
-        <SoonButton label={ko.demo.record.reportValue} />
-      </div>
     </>
   );
 }

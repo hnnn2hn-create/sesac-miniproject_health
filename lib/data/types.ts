@@ -142,6 +142,20 @@ export type DocumentPage = {
   created_at: string;
 };
 
+/** F-13 신고 유형(8.2 issue_kind). */
+export type IssueKind = "masking_miss" | "extraction_error";
+
+/** F-13-R3 신고: 유형·서류·쪽·신고자·시각만(값·자유 텍스트 없음). */
+export type IssueReport = {
+  id: string;
+  document_id: string;
+  page_no: number;
+  kind: IssueKind;
+  reported_by: string;
+  created_at: string;
+  resolved_at: string | null;
+};
+
 export type NewDocumentPage = Pick<
   DocumentPage,
   "page_no" | "mask_regions" | "template_id" | "no_identifier_confirmed" | "sha256" | "width_px" | "height_px"
@@ -352,6 +366,8 @@ export type DemoStore = {
   invitations?: Invitation[];
   consents?: DemoConsent[];
   consent_requests?: ConsentRequest[];
+  /** S5-1에서 추가: 신고(F-13). */
+  issue_reports?: IssueReport[];
 };
 
 /** 확인 화면(SCR-05)이 읽는 서류 1건의 추출 결과와 판정 재료. */

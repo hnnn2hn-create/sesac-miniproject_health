@@ -996,6 +996,34 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       return (await objects.has(page.storage_path)) ? page.storage_path : null;
     },
 
+    async reportIssue(pageId, kind) {
+      const page = pages().find((p) => p.id === pageId);
+      const doc = page && store.documents.find((d) => d.id === page.document_id);
+      if (!page || !doc || !access(doc.profile_id)) throw new DataAccessError("not_found", "페이지를 찾을 수 없습니다.");
+      if (kind !== "masking_miss" && kind !== "extraction_error") throw new DataAccessError("invalid", "신고 유형이 없습니다.");
+      const t = now().toISOString();
+      const id = randomUUID();
+      (store.issue_reports ??= []).push({
+        id,
+        document_id: doc.id,
+        page_no: page.page_no,
+        kind,
+        reported_by: actor,
+        created_at: t,
+        resolved_at: null,
+      });
+      if (kind === "masking_miss" && page.hidden_at === null) page.hidden_at = t;
+      (store.audit_logs ??= []).push({
+        actor_user_id: actor,
+        profile_id: doc.profile_id,
+        action: "issue_reported",
+        target: `issue_report:${id}`,
+        created_at: t,
+      });
+      (store.ops_alerts ??= []).push({ id: `alert-${id}`, kind: "issue_reported", document_id: doc.id, created_at: t });
+      changed();
+    },
+
     async getReview(documentId) {
       const doc = store.documents.find((d) => d.id === documentId);
       const a = doc && access(doc.profile_id);

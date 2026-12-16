@@ -334,7 +334,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S4-3 | — | | | | 결번: 최소 MVP 조정으로 F-12 Stage 1(2026-12-11) |
 | S4-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S. invitations(kind enum, 0a는 access만, 토큰 해시·72시간·1회)·consent_requests·RLS, create/get/accept_invitation·resolve_consent_request, TR-2 트리거(링크 폐기·감사), S3-2 이월(편집 잃은 생성자 링크 조회·해제 차단), S4-2 검토(편집 잃은 사람의 체크 취소 차단). `/family` 초대·프리셋·거두기·동의, `/invite/[token]` 수락(시연 사용자 바꾸기, 시드에 박수진 추가). card-parity 준비 시간 제한 120초. 새 패키지 없음. 검증 기록 docs/verification/S4-4.md |
 | S4-5 | M | | | | v1.12 신규: F-15 웹 푸시 |
-| S5-1 | S | | | | |
+| S5-1 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). issue_reports(값 열 없음)·RLS(select만)·`report_issue`(viewable이면 보기 전용도, masking_miss면 같은 트랜잭션 hidden_at, 감사·ops_alerts 1건). 숨긴 페이지는 기존 can_view_page가 본인·is_manager 포함 누구에게도 안 줌. 신고 버튼은 SCR-07 원본 창 안(준비 중 버튼 제거), SCR-04 버튼은 이월. card-parity 준비 시간 한도 120초. 새 패키지 없음. 검증 기록 docs/verification/S5-1.md |
 | S5-2 | M | | | | |
 | S5-3 | M | | | | |
 | S5-4 | — | | | | 결번: 0b B-4로 이동(2026-12-11) |
