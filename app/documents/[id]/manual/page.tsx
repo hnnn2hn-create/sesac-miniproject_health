@@ -6,6 +6,7 @@ import { Empty, PageTitle, ViewOnlyHint } from "@/components/demo/ui";
 import { ko } from "@/lib/copy/ko";
 import { readDocumentContext } from "@/lib/data/document-review";
 import { EXTRACTABLE_TYPES, type ExtractableDocumentType } from "@/lib/extraction/schema";
+import { readPrescriptionDrugCatalog } from "@/lib/meds/drug-catalog";
 import { saveManualAction } from "../actions";
 
 export default async function ManualEntryPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,6 +35,7 @@ export default async function ManualEntryPage({ params }: { params: Promise<{ id
             documentType={type as ExtractableDocumentType}
             pages={review.pages}
             canEdit={review.can_edit}
+            drugCatalog={type === "prescription" && review.can_edit ? await readPrescriptionDrugCatalog() : undefined}
             save={saveManualAction}
             reviewHref={`/documents/${encodeURIComponent(id)}/review`}
           />

@@ -1,13 +1,16 @@
 "use client";
-// [MVP 전용 — 0b B-0에서 삭제] 수동 입력(F-01-R7, E2·E3): AI 추출과 같은 스키마 칸을 사람이 채운다.
+// 수동 입력(F-01-R7, E2·E3): AI 추출과 같은 스키마 칸을 사람이 채운다.
 // 처음에는 꼭 필요한 칸(8.3 critical + 기관·항목명)만 보이고 "더 입력하기"로 나머지를 펼친다(사용자 결정 ③).
 // 저장하면 서버가 M-04를 계산해 provider = manual 행으로 저장하고(외부 LLM 호출 없음), 확인 화면으로 넘어간다.
 import Link from "next/link";
 import { useState } from "react";
+import { DrugCandidateOptions } from "@/components/demo/drug-candidate-options";
+import { OriginalPageLinks } from "@/components/demo/page-overlay";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 import { fieldKind, fieldLeaf, manualFieldGroups, parseFieldInput, TYPE_TEMPLATES, unitOf } from "@/lib/extraction/fields";
 import type { ExtractableDocumentType } from "@/lib/extraction/schema";
+import { findDrugCandidates, type DrugCandidate } from "@/lib/meds/drug-candidates";
 import type { SaveResult } from "./review";
 
 type Props = {
@@ -15,11 +18,12 @@ type Props = {
   documentType: ExtractableDocumentType;
   pages: { id: string; page_no: number }[];
   canEdit: boolean;
+  drugCatalog?: readonly DrugCandidate[];
   save: (input: { document_id: string; values: Record<string, string>; items: number; source_page: number }) => Promise<SaveResult>;
   reviewHref: string;
 };
 
-export function ManualScreen({ documentId, documentType, pages, canEdit, save, reviewHref }: Props) {
+export function ManualScreen({ documentId, documentType, pages, canEdit, drugCatalog = [], save, reviewHref }: Props) {
   const t = TYPE_TEMPLATES[documentType];
   const [items, setItems] = useState(1);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -30,6 +34,7 @@ export function ManualScreen({ documentId, documentType, pages, canEdit, save, r
   const visible = new Set(showMore ? [...primary, ...more] : primary);
   const allPaths = [...primary, ...more];
   const groups = [...new Set(allPaths.map(unitOf))];
+  const selectedPage = pages.find((entry) => entry.page_no === page);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,21 +53,30 @@ export function ManualScreen({ documentId, documentType, pages, canEdit, save, r
 
   const field = (path: string) => {
     const kind = fieldKind(path);
+    const value = values[path] ?? "";
     const invalid = values[path] !== undefined && !parseFieldInput(path, values[path]).ok;
+    const candidates = canEdit && documentType === "prescription" && fieldLeaf(path) === "drug_name"
+      ? findDrugCandidates(value, drugCatalog)
+      : [];
     return (
-      <label key={path} className="flex flex-col gap-1" data-field={path}>
-        <span className="font-semibold">{ko.demo.review.fields[fieldLeaf(path)] ?? fieldLeaf(path)}</span>
-        <input
-          className="rounded-md border px-3 py-2 text-lg"
-          name={path}
-          type={kind === "date" ? "date" : "text"}
-          inputMode={kind === "text" || kind === "date" ? undefined : "decimal"}
-          value={values[path] ?? ""}
-          disabled={!canEdit}
-          onChange={(e) => setValues({ ...values, [path]: e.target.value })}
-        />
-        {invalid && <span className="text-destructive">{ko.demo.review.invalidNumber}</span>}
-      </label>
+      <div key={path} className="flex flex-col gap-1" data-field={path}>
+        <label className="flex flex-col gap-1">
+          <span className="font-semibold">{ko.demo.review.fields[fieldLeaf(path)] ?? fieldLeaf(path)}</span>
+          <input
+            className="rounded-md border px-3 py-2 text-lg"
+            name={path}
+            type={kind === "date" ? "date" : "text"}
+            inputMode={kind === "text" || kind === "date" ? undefined : "decimal"}
+            value={value}
+            disabled={!canEdit}
+            onChange={(e) => setValues({ ...values, [path]: e.target.value })}
+          />
+          {invalid && <span className="text-destructive">{ko.demo.review.invalidNumber}</span>}
+        </label>
+        {!candidates.some(({ name }) => name === value) && (
+          <DrugCandidateOptions candidates={candidates} onSelect={(name) => setValues((current) => ({ ...current, [path]: name }))} />
+        )}
+      </div>
     );
   };
 
@@ -78,23 +92,19 @@ export function ManualScreen({ documentId, documentType, pages, canEdit, save, r
       <p>{ko.demo.manual.intro}</p>
 
       {pages.length > 0 && (
-        <label className="flex flex-col gap-1">
-          <span className="font-semibold">{ko.demo.manual.page}</span>
-          <select className="rounded-md border px-3 py-2" value={page} onChange={(e) => setPage(Number(e.target.value))}>
-            {pages.map((p) => (
-              <option key={p.id} value={p.page_no}>
-                {ko.demo.review.sourcePage(p.page_no)}
-              </option>
-            ))}
-          </select>
-          {/* eslint-disable-next-line @next/next/no-img-element -- 시연 이미지 경로(서명 URL 대신) */}
-          <img
-            src={`/api/demo/pages/${encodeURIComponent(pages.find((p) => p.page_no === page)?.id ?? "")}/image`}
-            alt={ko.demo.review.overlay.title(page)}
-            className="w-full rounded-lg border"
-            style={{ touchAction: "pinch-zoom pan-x pan-y" }}
-          />
-        </label>
+        <div className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1">
+            <span className="font-semibold">{ko.demo.manual.page}</span>
+            <select className="rounded-md border px-3 py-2" value={page} onChange={(e) => setPage(Number(e.target.value))}>
+              {pages.map((p) => (
+                <option key={p.id} value={p.page_no}>
+                  {ko.demo.review.sourcePage(p.page_no)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {selectedPage && <OriginalPageLinks pages={[selectedPage]} />}
+        </div>
       )}
 
       <form onSubmit={submit} className="flex flex-col gap-4" data-testid="manual-form">

@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { PageOverlay } from "@/components/demo/page-overlay";
+import { DrugCandidateOptions } from "@/components/demo/drug-candidate-options";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 import { fieldKind, fieldLeaf, itemCount, TYPE_TEMPLATES, unitOf } from "@/lib/extraction/fields";
@@ -302,22 +303,7 @@ export function ReviewScreen({
                       {needs && <span className="text-destructive">{ko.demo.review.needsCheck}</span>}
                     </>
                   )}
-                  {candidates.length > 0 && (
-                    <div className="flex w-full flex-col gap-2 rounded-lg border p-3">
-                      <p className="font-semibold">{ko.demo.review.drugCandidates}</p>
-                      <p className="text-sm text-muted-foreground">{ko.demo.review.drugCandidateHint}</p>
-                      <ul className="flex flex-wrap gap-2">
-                        {candidates.map(({ name, strength }) => (
-                          <li key={name}>
-                            <Button type="button" variant="outline" onClick={() => applyEdit(path, name)}
-                              className="h-auto whitespace-normal text-left">
-                              {name}{strength && ` · ${ko.demo.review.drugStrength(strength)}`}
-                            </Button>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  <DrugCandidateOptions candidates={candidates} onSelect={(name) => applyEdit(path, name)} />
                   {canSuggest && isEditing && editing.input.trim().length >= 2 && candidates.length === 0 && (
                     <p className="text-sm text-muted-foreground">{ko.demo.review.drugCandidateEmpty}</p>
                   )}

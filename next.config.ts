@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/card/pdf": ["./assets/fonts/pretendard/*.ttf"],
     "/documents/*/review": ["./eval/drugs/hira-sample.csv"],
+    "/documents/*/manual": ["./eval/drugs/hira-sample.csv"],
   },
 };
 
