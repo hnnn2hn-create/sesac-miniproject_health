@@ -37,7 +37,7 @@ type Props = {
   /** 저장(Server Action). 없으면 시연 예시라 저장하지 않는다. */
   save?: (submission: ReviewSubmission) => Promise<SaveResult>;
   manualHref?: string;
-  homeAfterSave?: boolean;
+  hideMedsAfterSave?: boolean;
 };
 
 const display = (v: unknown) => (v === null || v === undefined || v === "" ? null : String(v));
@@ -55,7 +55,7 @@ export function ReviewScreen({
   canEdit = true,
   save,
   manualHref,
-  homeAfterSave = false,
+  hideMedsAfterSave = false,
 }: Props) {
   const nowDate = useMemo(() => (now ? new Date(now) : new Date()), [now]);
   const t = TYPE_TEMPLATES[documentType];
@@ -167,9 +167,9 @@ export function ReviewScreen({
       <div role="status" className="flex flex-col gap-3 rounded-lg bg-secondary p-4 text-secondary-foreground" data-testid="review-saved">
         <p className="font-semibold">{ko.demo.review.saved}</p>
         <Button asChild>
-          <Link href={homeAfterSave ? "/home" : "/timeline"}>{homeAfterSave ? ko.demo.tabs.home : ko.demo.review.toTimeline}</Link>
+          <Link href="/timeline">{ko.demo.review.toTimeline}</Link>
         </Button>
-        {!homeAfterSave && <Button asChild variant="outline">
+        {!hideMedsAfterSave && <Button asChild variant="outline">
           <Link href="/meds">{ko.demo.review.toMeds}</Link>
         </Button>}
       </div>

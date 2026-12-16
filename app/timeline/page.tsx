@@ -1,35 +1,33 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-06 진료과별 타임라인(F-03, S2-3).
-// 필터는 주소의 검색 매개변수(dept·inst·from·to)로 받고, 거르기·묶기는 lib/records/timeline.ts 순수 함수가 한다.
-import { setRecordDepartmentAction, switchProfileAction } from "@/app/demo-actions";
+import { redirect } from "next/navigation";
+import { selectHomeProfile } from "@/app/home/actions";
+import { FormMessage } from "@/app/form-message";
 import { AppShell } from "@/components/demo/app-shell";
 import { TimelineScreen } from "@/components/demo/screens/records";
-import { MissingStore } from "@/components/demo/ui";
-import { noticeMessage } from "@/lib/copy/ko";
-import { loadDemo } from "@/lib/demo/session";
+import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
+import { ko, noticeMessage } from "@/lib/copy/ko";
+import { readTimeline, readTimelineContext, TIMELINE_PATH } from "@/lib/data/timeline";
 import { buildTimeline, parseTimelineFilter } from "@/lib/records/timeline";
+import { assignTimelineDepartment } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function TimelinePage({ searchParams }: Props) {
-  const ctx = await loadDemo();
-  if (!ctx) return <MissingStore />;
-  const params = await searchParams;
+  const ctx = await readTimelineContext();
+  if (!ctx) redirect(START_PATH);
+  if (!ctx.selected) redirect(HOME_PATH);
+  const [params, data] = await Promise.all([
+    searchParams, readTimeline(ctx.supabase, ctx.selected.profile.id).catch(() => null),
+  ]);
   const filter = parseTimelineFilter(params);
-  const data = await ctx.repo.listTimeline(ctx.selected.profile.id);
-  const view = buildTimeline(data, filter);
+  const view = data ? buildTimeline(data, filter) : null;
   const notice = noticeMessage(typeof params.notice === "string" ? params.notice : undefined);
   return (
-    <AppShell {...ctx} active="timeline" path="/timeline" switchProfile={switchProfileAction}>
-      <TimelineScreen
-        selected={ctx.selected}
-        filter={filter}
-        groups={view.groups}
-        departments={view.departments}
-        institutions={view.institutions}
-        total={view.total}
-        notice={notice}
-        assign={ctx.selected.can_edit ? setRecordDepartmentAction : undefined}
-      />
+    <AppShell profiles={ctx.profiles} selected={ctx.selected} active="timeline"
+      path={TIMELINE_PATH} switchProfile={selectHomeProfile} coreOnly>
+      {view ? (
+        <TimelineScreen selected={ctx.selected} filter={filter} {...view} notice={notice}
+          assign={ctx.selected.can_edit ? assignTimelineDepartment : undefined} />
+      ) : <FormMessage error={ko.home.loadFailed} />}
     </AppShell>
   );
 }

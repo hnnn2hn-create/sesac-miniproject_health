@@ -26,10 +26,10 @@ type Props = {
   path: string;
   switchProfile: (formData: FormData) => Promise<void>;
   children: ReactNode;
-  homeOnly?: boolean;
+  coreOnly?: boolean;
 };
 
-export function AppShell({ profiles, selected, active, path, switchProfile, children, homeOnly = false }: Props) {
+export function AppShell({ profiles, selected, active, path, switchProfile, children, coreOnly = false }: Props) {
   return (
     <div className="flex min-h-dvh flex-col bg-[#f4f6f2]">
       <header className="border-b border-primary/15 bg-card">
@@ -41,7 +41,7 @@ export function AppShell({ profiles, selected, active, path, switchProfile, chil
               </span>
               {ko.appName}
             </Link>
-            {!homeOnly && <p className="text-sm text-muted-foreground">{ko.demo.banner}</p>}
+            {!coreOnly && <p className="text-sm text-muted-foreground">{ko.demo.banner}</p>}
           </div>
           <div className="flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
             <details className="relative z-20 max-w-full">
@@ -69,7 +69,7 @@ export function AppShell({ profiles, selected, active, path, switchProfile, chil
               </div>
             </details>
             <nav aria-label="메뉴" className="flex gap-0.5">
-              {!homeOnly && <Button asChild variant="ghost" size="icon" aria-label={ko.demo.menu.notifications}>
+              {!coreOnly && <Button asChild variant="ghost" size="icon" aria-label={ko.demo.menu.notifications}>
                 <Link href="/notifications"><Bell aria-hidden="true" /></Link>
               </Button>}
               <Button asChild variant="ghost" size="icon" aria-label={ko.demo.menu.settings}>
@@ -86,7 +86,7 @@ export function AppShell({ profiles, selected, active, path, switchProfile, chil
 
       <nav aria-label="하단 탭" className="sticky bottom-0 z-10 border-t border-primary/15 bg-card pb-[env(safe-area-inset-bottom)]">
         <div className="mx-auto grid max-w-3xl grid-cols-4 gap-1 px-2 py-1.5 sm:px-7">
-          {TABS.map(({ key, href, icon: Icon }) => homeOnly && key !== "home" ? (
+          {TABS.map(({ key, href, icon: Icon }) => coreOnly && key !== "home" && key !== "timeline" ? (
             <span key={key} aria-disabled="true" className="flex min-h-12 flex-col items-center justify-center gap-0.5 text-sm font-semibold text-muted-foreground">
               <Icon aria-hidden="true" className="size-4.5" />
               {ko.demo.tabs[key]}

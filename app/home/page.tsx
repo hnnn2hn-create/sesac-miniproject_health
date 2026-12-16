@@ -51,7 +51,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   const records = await readHomeRecords(supabase, selected, profiles, today).catch(() => null);
   return (
-    <AppShell profiles={profiles} selected={selected} active="home" path="/home" switchProfile={selectHomeProfile} homeOnly>
+    <AppShell profiles={profiles} selected={selected} active="home" path="/home" switchProfile={selectHomeProfile} coreOnly>
       <Link href={CONSENT_PATH} className="self-start rounded-lg px-2 py-1 font-semibold text-primary underline">{ko.home.consent}</Link>
       {records ? (
         <HomeScreen

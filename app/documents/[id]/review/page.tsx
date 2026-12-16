@@ -55,13 +55,13 @@ export default async function DocumentReviewPage({ params }: { params: Promise<{
         canEdit={review.can_edit}
         save={confirmReviewAction}
         manualHref={manualHref}
-        homeAfterSave
+        hideMedsAfterSave
       />
     );
   }
 
   return (
-    <AppShell {...ctx} active="home" path={path} switchProfile={selectHomeProfile} homeOnly>
+    <AppShell {...ctx} active="home" path={path} switchProfile={selectHomeProfile} coreOnly>
       {isScreen ? null : <PageTitle title={ko.demo.review.title} back="/home" />}
       {body}
     </AppShell>

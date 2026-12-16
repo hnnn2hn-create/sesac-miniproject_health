@@ -1,24 +1,21 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-07 기록 상세(시연 뼈대).
-import { reportPageIssueAction, switchProfileAction } from "@/app/demo-actions";
+import { notFound, redirect } from "next/navigation";
+import { selectHomeProfile } from "@/app/home/actions";
 import { AppShell } from "@/components/demo/app-shell";
 import { RecordDetailScreen } from "@/components/demo/screens/records";
-import { MissingStore } from "@/components/demo/ui";
-import { DataAccessError } from "@/lib/data";
-import { loadDemo } from "@/lib/demo/session";
+import { START_PATH } from "@/lib/auth/routes";
+import { readTimelineContext, readTimelineRecord, TIMELINE_PATH } from "@/lib/data/timeline";
+import { reportTimelinePage } from "../actions";
 
-type Props = { params: Promise<{ id: string }> };
-
-export default async function RecordPage({ params }: Props) {
-  const ctx = await loadDemo();
-  if (!ctx) return <MissingStore />;
-  const { id } = await params;
-  const detail = await ctx.repo.getRecord(decodeURIComponent(id)).catch((e: unknown) => {
-    if (e instanceof DataAccessError) return null;
-    throw e;
-  });
+export default async function RecordPage({ params }: { params: Promise<{ id: string }> }) {
+  const ctx = await readTimelineContext();
+  if (!ctx) redirect(START_PATH);
+  const detail = await readTimelineRecord(ctx.supabase, (await params).id);
+  const selected = detail && ctx.profiles.find(p => p.profile.id === detail.record.profile_id);
+  if (!detail || !selected) notFound();
   return (
-    <AppShell {...ctx} active="timeline" path="/timeline" switchProfile={switchProfileAction}>
-      <RecordDetailScreen detail={detail} report={reportPageIssueAction} />
+    <AppShell profiles={ctx.profiles} selected={selected} active="timeline"
+      path={TIMELINE_PATH} switchProfile={selectHomeProfile} coreOnly>
+      <RecordDetailScreen detail={detail} report={reportTimelinePage} />
     </AppShell>
   );
 }

@@ -20,7 +20,7 @@ export default async function ManualEntryPage({ params }: { params: Promise<{ id
   const type = doc.document_type;
 
   return (
-    <AppShell {...ctx} active="home" path={path} switchProfile={selectHomeProfile} homeOnly>
+    <AppShell {...ctx} active="home" path={path} switchProfile={selectHomeProfile} coreOnly>
       {!allowed || !EXTRACTABLE_TYPES.includes(type as ExtractableDocumentType) ? (
         <>
           <PageTitle title={ko.demo.manual.title} back="/home" />
