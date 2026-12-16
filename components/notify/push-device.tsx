@@ -1,8 +1,8 @@
 "use client";
 // SCR-21 "이 기기에서 받기"(F-15-R1, Q-34): 권한 요청 → 서비스 워커(/sw.js) 등록 → 웹 푸시 구독 → 서버에 저장.
 // 차단됨이면 브라우저 설정에서 허용하는 방법을, 아이폰 브라우저 탭이면 홈 화면 설치 방법을 보여 준다.
-import { useCallback, useEffect, useState } from "react";
-import { subscribePushAction, unsubscribePushAction } from "@/app/notifications/actions";
+import { useEffect, useState } from "react";
+import { isPushSubscribedAction, subscribePushAction, unsubscribePushAction } from "@/app/notifications/actions";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 
@@ -32,7 +32,8 @@ async function readState(): Promise<DeviceState> {
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   const reg = supported ? await navigator.serviceWorker.getRegistration("/") : undefined;
-  const subscribed = Boolean(await reg?.pushManager.getSubscription());
+  const subscription = await reg?.pushManager.getSubscription();
+  const subscribed = subscription ? await isPushSubscribedAction(subscription.endpoint) : false;
   return { supported, standalone, ios, permission: "Notification" in window ? Notification.permission : "unsupported", subscribed };
 }
 
@@ -41,13 +42,12 @@ export function PushDevice({ publicKey }: { publicKey: string | null }) {
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const refresh = useCallback(async () => setState(await readState()), []);
-
   useEffect(() => {
     let stopped = false;
-    void readState().then((s) => {
-      if (!stopped) setState(s);
-    });
+    void readState().then(
+      (s) => { if (!stopped) setState(s); },
+      () => { if (!stopped) setMessage(t.failed); },
+    );
     return () => {
       stopped = true;
     };
@@ -56,12 +56,13 @@ export function PushDevice({ publicKey }: { publicKey: string | null }) {
   async function run(task: () => Promise<string>) {
     setBusy(true);
     try {
-      setMessage(await task());
+      const result = await task();
+      setState(await readState());
+      setMessage(result);
     } catch {
       setMessage(t.failed);
     } finally {
       setBusy(false);
-      await refresh();
     }
   }
 
@@ -73,10 +74,11 @@ export function PushDevice({ publicKey }: { publicKey: string | null }) {
       if (permission !== "granted") return t.blocked;
       await navigator.serviceWorker.register(SW_URL, { scope: "/" });
       const reg = await navigator.serviceWorker.ready;
-      const sub =
-        (await reg.pushManager.getSubscription()) ??
+      const existing = await reg.pushManager.getSubscription();
+      const sub = existing ??
         (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(publicKey) }));
       const result = await subscribePushAction(sub.toJSON());
+      if (!result.ok && !existing) await sub.unsubscribe();
       return result.ok ? t.deviceOn : t.failed;
     });
 
@@ -85,13 +87,14 @@ export function PushDevice({ publicKey }: { publicKey: string | null }) {
       const reg = await navigator.serviceWorker.getRegistration("/");
       const sub = await reg?.pushManager.getSubscription();
       if (sub) {
-        await unsubscribePushAction(sub.endpoint);
-        await sub.unsubscribe();
+        const result = await unsubscribePushAction(sub.endpoint);
+        if (!result.ok) return t.failed;
+        await sub.unsubscribe().catch(() => false);
       }
       return t.deviceOff;
     });
 
-  if (!state) return null;
+  if (!state) return message ? <p role="status">{message}</p> : null;
   return (
     <div className="flex flex-col gap-3" data-testid="push-device">
       {state.standalone && <p className="text-muted-foreground">{t.installed}</p>}
@@ -123,31 +126,3 @@ export function PushDevice({ publicKey }: { publicKey: string | null }) {
   );
 }
 
-/** [MVP 전용 — 0b B-0에서 삭제] 시연 모드 알림 판정 버튼(매분 예약 작업 대신). */
-export function DemoNotifyRun({ run }: { run: (mode: "now" | "missed") => Promise<{ sent: number; gone: number } | null> }) {
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const go = async (mode: "now" | "missed") => {
-    setBusy(true);
-    try {
-      const result = await run(mode);
-      setMessage(result ? t.demoRunResult(result.sent, result.gone) : t.notConfigured);
-    } catch {
-      setMessage(t.failed);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-muted-foreground">{t.demoRunHint}</p>
-      <Button variant="outline" onClick={() => void go("now")} disabled={busy}>
-        {t.demoRunNow}
-      </Button>
-      <Button variant="outline" onClick={() => void go("missed")} disabled={busy}>
-        {t.demoRunMissed}
-      </Button>
-      {message && <p role="status">{message}</p>}
-    </div>
-  );
-}

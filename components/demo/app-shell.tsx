@@ -69,9 +69,9 @@ export function AppShell({ profiles, selected, active, path, switchProfile, chil
               </div>
             </details>
             <nav aria-label="메뉴" className="flex gap-0.5">
-              {!coreOnly && <Button asChild variant="ghost" size="icon" aria-label={ko.demo.menu.notifications}>
+              <Button asChild variant="ghost" size="icon" aria-label={ko.demo.menu.notifications}>
                 <Link href="/notifications"><Bell aria-hidden="true" /></Link>
-              </Button>}
+              </Button>
               <Button asChild variant="ghost" size="icon" aria-label={ko.demo.menu.settings}>
                 <Link href="/settings"><Settings aria-hidden="true" /></Link>
               </Button>

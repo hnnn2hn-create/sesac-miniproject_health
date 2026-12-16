@@ -192,7 +192,6 @@ export function NotificationsScreen({
   notice,
   save,
   device,
-  demoRun,
 }: {
   settings: NotificationSettings;
   publicKey: string | null;
@@ -200,7 +199,6 @@ export function NotificationsScreen({
   save: (formData: FormData) => Promise<void>;
   /** 이 기기 구독(클라이언트 부품). 화면 테스트에서는 비울 수 있다. */
   device?: ReactNode;
-  demoRun?: ReactNode;
 }) {
   const t = ko.demo.notifications;
   return (
@@ -256,11 +254,6 @@ export function NotificationsScreen({
         <p className="text-muted-foreground">{t.subscriptionCount(settings.subscription_count)}</p>
         {device ?? (!publicKey && <p className="rounded-lg bg-warning p-4 text-warning-foreground">{t.notConfigured}</p>)}
       </Section>
-      {demoRun && (
-        <Section id="notify-demo" title={t.demoRun}>
-          {demoRun}
-        </Section>
-      )}
     </>
   );
 }
