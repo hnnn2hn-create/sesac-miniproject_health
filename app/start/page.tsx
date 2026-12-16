@@ -18,6 +18,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
         <Button type="submit" className="w-full">{t.continue}</Button>
       </form>
       <Link href={LOGIN_PATH} className="text-primary underline">{t.existing}</Link>
+      <Link href="/presentation" className="text-primary underline">{ko.presentation.open}</Link>
     </main>
   );
 }

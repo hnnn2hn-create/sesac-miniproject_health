@@ -9,6 +9,7 @@
   "scripts": {
     "predev": "node scripts/copy-pdfjs-assets.mjs",
     "dev": "next dev",
+    "dev:presentation": "node scripts/start-presentation.mjs",
     "prebuild": "node scripts/copy-pdfjs-assets.mjs",
     "build": "next build",
     "start": "next start",

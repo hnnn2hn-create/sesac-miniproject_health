@@ -2,6 +2,20 @@
 export const ko = {
   appName: "건강내비",
   appDescription: "처방전과 진료 기록을 정리하고 가족과 함께 복약을 챙기는 도구",
+  presentation: {
+    fixture: "발표용 가상 인물",
+    open: "발표용 가상 화면 보기",
+    age: (years: number) => years + "세",
+    context: "진료 전에 함께 확인할 건강 이력",
+    sections: {
+      medical: "과거력",
+      surgery: "수술력·입원력",
+      medication: "투약력",
+      allergy: "알레르기력",
+      family: "가족력",
+      social: "사회력",
+    },
+  },
   start: {
     intro: "이메일이나 비밀번호 없이 시작할 수 있습니다.",
     browserHint: "이 브라우저에서 기록을 이어서 볼 수 있습니다. 쿠키를 지우거나 다른 기기로 옮기면 이전 기록에 다시 접근할 수 없습니다.",
