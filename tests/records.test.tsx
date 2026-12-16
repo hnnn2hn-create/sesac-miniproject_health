@@ -640,7 +640,7 @@ describe("AC-F01-10·11 추출 호출 순서와 작업 등록", () => {
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const started = Date.now();
     for (let n = 1; n <= 10; n += 1) {
-      const page: NewDocumentPage = { page_no: n, mask_regions: [{ kind: "rrn", x: 0, y: 0, w: 1, h: 1 }], template_id: null, no_identifier_confirmed: false, sha256: "0".repeat(64), width_px: 10, height_px: 10 };
+      const page: NewDocumentPage = { page_no: n, mask_regions: [{ kind: "rrn", x: 0, y: 0, w: 1, h: 1 }], template_id: null, no_identifier_confirmed: false, mask_confirmed_at: "2026-12-16T00:00:00Z", sha256: "0".repeat(64), width_px: 10, height_px: 10 };
       await repo.putDocumentPage(doc.id, page, jpeg);
     }
     await repo.enqueueMaskCheck(doc.id, 10);

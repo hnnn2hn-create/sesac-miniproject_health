@@ -136,6 +136,12 @@ export type DocumentPage = {
   sha256: string;
   width_px: number;
   height_px: number;
+  /**
+   * 업로더의 가린 곳 확인 시각·확인한 사람(직접 가리기 확인 필수, 2026-12-16). 저장소가 서버 시각·로그인 사용자로 적는다.
+   * 이 결정 전에 만든 시연 상태 파일·고정 데이터에는 없을 수 있다.
+   */
+  mask_confirmed_at?: string | null;
+  mask_confirmed_by?: string | null;
   /** 워커 가림 확인 통과 시각(S1-4). */
   masked_at: string | null;
   hidden_at: string | null;
@@ -158,7 +164,7 @@ export type IssueReport = {
 
 export type NewDocumentPage = Pick<
   DocumentPage,
-  "page_no" | "mask_regions" | "template_id" | "no_identifier_confirmed" | "sha256" | "width_px" | "height_px"
+  "page_no" | "mask_regions" | "template_id" | "no_identifier_confirmed" | "mask_confirmed_at" | "sha256" | "width_px" | "height_px"
 >;
 
 /** PRD 8.2 jobs(값·본문 없음). 시연 저장소가 넣고 lib/worker가 처리한다. S1-3 상태 파일에는 뒤 4개 열이 없을 수 있다. */

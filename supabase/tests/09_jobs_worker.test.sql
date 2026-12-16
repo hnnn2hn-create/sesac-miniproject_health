@@ -21,9 +21,9 @@ insert into public.documents (id, profile_id, uploaded_by, document_type, docume
   ('20000000-0000-0000-0000-0000000000d5', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'prescription', 'user', now() - interval '25 hours'),
   ('20000000-0000-0000-0000-0000000000d6', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'prescription', 'user', now() - interval '1 hour');
 
-insert into public.document_pages (document_id, page_no, storage_path, mask_regions, template_id)
+insert into public.document_pages (document_id, page_no, storage_path, mask_regions, template_id, mask_confirmed_at)
 select d.id, g.n, '10000000-0000-0000-0000-00000000000a/' || d.id || '/' || g.n || '.jpg',
-  '[{"x":10,"y":20,"w":100,"h":30,"kind":"rrn"}]'::jsonb, 'kr-prescription-v1'
+  '[{"x":10,"y":20,"w":100,"h":30,"kind":"rrn"}]'::jsonb, 'kr-prescription-v1', now()
 from (values
   ('20000000-0000-0000-0000-0000000000d1'::uuid, 2),
   ('20000000-0000-0000-0000-0000000000d2'::uuid, 3),

@@ -12,6 +12,8 @@ export const pageMetaSchema = z
       .max(50),
     templateId: z.string().min(1).max(64).nullable(),
     noIdentifierConfirmed: z.boolean(),
+    /** 가린 곳 확인(MASK_CONFIRM_REQUIRED). 서버는 이 값으로 시각·확인한 사람을 직접 기록한다. */
+    maskConfirmed: z.boolean(),
     width: px.min(1),
     height: px.min(1),
   })

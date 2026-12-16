@@ -50,6 +50,8 @@ export async function PUT(request: Request, ctx: { params: Promise<{ documentId:
         mask_regions: meta.regions,
         template_id: meta.templateId,
         no_identifier_confirmed: meta.noIdentifierConfirmed,
+        // 확인했다는 신호만 넘긴다. 시각·확인한 사람은 저장소가 직접 적는다(DB 트리거와 같음).
+        mask_confirmed_at: meta.maskConfirmed ? new Date().toISOString() : null,
         sha256,
         width_px: meta.width,
         height_px: meta.height,

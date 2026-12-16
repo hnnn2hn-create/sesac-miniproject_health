@@ -18,7 +18,7 @@ import {
   isValidPin,
   newShareToken,
 } from "@/lib/share/link";
-import { documentObjectPath, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
+import { documentObjectPath, MASK_CONFIRM_REQUIRED, MAX_FILE_BYTES, MAX_PAGES, sniffKind } from "@/lib/upload/limits";
 import { DataAccessError, type ObjectStore, type Repository } from "./repository";
 import type {
   AccessibleProfile,
@@ -941,8 +941,12 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       }
       const storagePath = documentObjectPath(doc.profile_id, doc.id, page.page_no);
       await objects.put(storagePath, jpeg);
+      const confirmed = Boolean(page.mask_confirmed_at);
       const row: DocumentPage = {
         ...page,
+        // DB 트리거 stamp_mask_confirmation과 같음: 보낸 시각은 버리고 서버 시각·로그인 사용자로 적는다.
+        mask_confirmed_at: confirmed ? now().toISOString() : null,
+        mask_confirmed_by: confirmed ? actor : null,
         id: `${doc.id}-p${page.page_no}`,
         document_id: doc.id,
         storage_path: storagePath,
@@ -970,6 +974,9 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (docPages.length !== pageCount) throw new DataAccessError("invalid", "페이지 수가 맞지 않습니다.");
       if (docPages.some((p) => p.mask_regions.length === 0 && !p.no_identifier_confirmed)) {
         throw new DataAccessError("invalid", "가린 곳이 없는 페이지는 \"번호 없음\" 확인이 필요합니다.");
+      }
+      if (MASK_CONFIRM_REQUIRED && docPages.some((p) => !p.mask_confirmed_at)) {
+        throw new DataAccessError("invalid", "모든 페이지에서 가린 곳 확인이 필요합니다.");
       }
       const jobs = (store.jobs ??= []);
       for (let n = 1; n <= pageCount; n += 1) {

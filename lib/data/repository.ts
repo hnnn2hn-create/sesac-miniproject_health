@@ -184,7 +184,10 @@ export interface Repository {
    * Storage 정책(8.5)과 같은 조건: 올린 사람 본인, 서류가 uploaded, 페이지 1~10. 버킷 제한: JPEG, 20MB 이하.
    */
   putDocumentPage(documentId: string, page: NewDocumentPage, jpeg: Uint8Array): Promise<DocumentPage>;
-  /** enqueue_mask_check(8.4): 페이지가 빠짐없고 가린 곳 0개 페이지는 "번호 없음" 확인(E1). status = verifying. */
+  /**
+   * enqueue_mask_check(8.4): 페이지가 빠짐없고 가린 곳 0개 페이지는 "번호 없음" 확인(E1).
+   * 확인 필수 동안(MASK_CONFIRM_REQUIRED)은 모든 페이지에 가린 곳 확인 기록(mask_confirmed_at)이 있어야 한다. status = verifying.
+   */
   enqueueMaskCheck(documentId: string, pageCount: number): Promise<HealthDocument>;
   /** 업로드한 서류의 상태와 실패 사유(볼 수 있는 프로필만). 화면이 가림 확인 결과를 기다릴 때 쓴다. */
   getUploadStatus(documentId: string): Promise<UploadStatus>;

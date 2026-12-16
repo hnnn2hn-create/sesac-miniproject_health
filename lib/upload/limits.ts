@@ -9,6 +9,13 @@ export const MAX_PAGES = 10;
 export const MAX_LONG_EDGE = 2400;
 /** 정규화 JPEG 품질. */
 export const JPEG_QUALITY = 0.9;
+/**
+ * 직접 가리기 확인 필수(사용자 결정 2026-12-16). true인 동안 모든 페이지에서 "가린 곳이 식별자를 모두 덮었다"를
+ * 확인해야 보낼 수 있고, 서버(시연 저장소 enqueueMaskCheck)도 확인 없는 페이지를 거부한다.
+ * 실촬영 식별자 영역 100개(D-12b) 누락 0건이 나오면 false로 바꾼다. 실제 DB는 private.mask_confirm_required()를
+ * 새 마이그레이션에서 false로 바꾼다(supabase/migrations/20261226120000_mask_confirm.sql 머리말).
+ */
+export const MASK_CONFIRM_REQUIRED = true;
 
 export type InputKind = "jpeg" | "png" | "pdf" | "heic";
 

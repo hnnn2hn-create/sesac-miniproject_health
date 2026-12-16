@@ -10,7 +10,7 @@ import { createMemoryObjectStore, createMemoryRepository, documentObjectPath } f
 import { DataAccessError } from "@/lib/data/repository";
 import type { DemoStore, NewDocumentPage } from "@/lib/data/types";
 import { buildStore, type SeedInput } from "@/lib/demo/seed";
-import { fitSize, hasApp1Segment, MAX_FILE_BYTES, sniffKind } from "@/lib/upload/limits";
+import { fitSize, hasApp1Segment, MASK_CONFIRM_REQUIRED, MAX_FILE_BYTES, sniffKind } from "@/lib/upload/limits";
 import type { NormalizedPage } from "@/lib/upload/normalize";
 import { parsePageUploadForm } from "@/lib/upload/page-meta";
 import {
@@ -77,12 +77,55 @@ describe("S1-3 가림 영역 규칙(F-01-R2a, E1)", () => {
 
   it("AC-F01-19·E1 가린 곳 0개이고 '번호 없음' 확인도 없으면 보낼 수 없다(유형과 상관없이)", () => {
     expect(canSend([])).toBe(false);
-    expect(canSend([{ regions: [], noIdentifierConfirmed: false }])).toBe(false);
-    expect(canSend([{ regions: [], noIdentifierConfirmed: true }])).toBe(true);
-    expect(canSend([{ regions: [rrn], noIdentifierConfirmed: false }, { regions: [], noIdentifierConfirmed: false }])).toBe(false);
+    // 이 규칙만 보려고 가린 곳 확인은 해 둔 상태로 둔다(확인 필수는 아래 MASK-CONFIRM 묶음).
+    const c = { maskConfirmed: true };
+    expect(canSend([{ regions: [], noIdentifierConfirmed: false, ...c }])).toBe(false);
+    expect(canSend([{ regions: [], noIdentifierConfirmed: true, ...c }])).toBe(true);
+    expect(canSend([{ regions: [rrn], noIdentifierConfirmed: false, ...c }, { regions: [], noIdentifierConfirmed: false, ...c }])).toBe(false);
     const added = addManualRegion([], A4.width, A4.height, "m2");
     expect(added).toHaveLength(1);
-    expect(canSend([{ regions: added, noIdentifierConfirmed: false }])).toBe(true);
+    expect(canSend([{ regions: added, noIdentifierConfirmed: false, ...c }])).toBe(true);
+  });
+});
+
+describe("MASK-CONFIRM 직접 가리기 확인 필수(사용자 결정 2026-12-16, F-01-R2a ③, NFR-02 D-12b, Q-23)", () => {
+  const confirmed = { regions: [rrn], noIdentifierConfirmed: false, maskConfirmed: true };
+  const unconfirmed = { ...confirmed, maskConfirmed: false };
+
+  it("MASK-CONFIRM D-12b 통과 전에는 스위치가 켜져 있다", () => {
+    expect(MASK_CONFIRM_REQUIRED).toBe(true);
+  });
+
+  it("MASK-CONFIRM 템플릿이 미리 가려도 확인 전에는 보낼 수 없다", () => {
+    const page = { canvas: {} as HTMLCanvasElement, ...A4 } satisfies NormalizedPage;
+    const [rx] = initialPages([page], "prescription");
+    expect(rx.mask.regions).toHaveLength(2);
+    expect(rx.mask.maskConfirmed).toBe(false);
+    expect(canSend([rx.mask])).toBe(false);
+    expect(canSend([{ ...rx.mask, maskConfirmed: true }])).toBe(true);
+  });
+
+  it("MASK-CONFIRM 여러 쪽이면 모든 쪽을 확인해야 보낼 수 있다", () => {
+    expect(canSend([confirmed, unconfirmed])).toBe(false);
+    expect(canSend([unconfirmed, confirmed])).toBe(false);
+    expect(canSend([confirmed, confirmed])).toBe(true);
+  });
+
+  it("MASK-CONFIRM '번호 없음' 확인만으로는 보낼 수 없다(둘 다 필요)", () => {
+    expect(canSend([{ regions: [], noIdentifierConfirmed: true, maskConfirmed: false }])).toBe(false);
+    expect(canSend([{ regions: [], noIdentifierConfirmed: true, maskConfirmed: true }])).toBe(true);
+  });
+
+  it("MASK-CONFIRM 스위치를 끄면(D-12b 통과 뒤) 확인 없이 기존 규칙만 본다", () => {
+    expect(canSend([unconfirmed], false)).toBe(true);
+    expect(canSend([{ regions: [], noIdentifierConfirmed: false, maskConfirmed: false }], false)).toBe(false);
+  });
+
+  it("MASK-CONFIRM 확인 여부는 페이지 좌표와 함께 서버로 간다", () => {
+    const page = { canvas: {} as HTMLCanvasElement, ...A4 } satisfies NormalizedPage;
+    const [rx] = initialPages([page], "prescription");
+    expect(pageMeta(rx).maskConfirmed).toBe(false);
+    expect(pageMeta({ ...rx, mask: { ...rx.mask, maskConfirmed: true } }).maskConfirmed).toBe(true);
   });
 });
 
@@ -107,7 +150,7 @@ describe("S1-3 서식 템플릿(D-10, F-01-R2a ①)", () => {
     const [receipt] = initialPages([page], "pharmacy_receipt");
     expect(receipt.templateId).toBeNull();
     expect(canSend([receipt.mask])).toBe(false);
-    expect(pageMeta(receipt)).toEqual({ regions: [], templateId: null, noIdentifierConfirmed: false, ...A4 });
+    expect(pageMeta(receipt)).toEqual({ regions: [], templateId: null, noIdentifierConfirmed: false, maskConfirmed: false, ...A4 });
   });
 });
 
@@ -116,7 +159,7 @@ describe("S1-3 가림 화면(SCR-04) 렌더링", () => {
     pageNo: 1,
     pageCount: 1,
     ...A4,
-    mask: { regions: [rrn, manual], noIdentifierConfirmed: false },
+    mask: { regions: [rrn, manual], noIdentifierConfirmed: false, maskConfirmed: false },
     templateFound: true,
     selectedId: null,
     preview: null,
@@ -126,6 +169,8 @@ describe("S1-3 가림 화면(SCR-04) 렌더링", () => {
     onRemove: () => {},
     onAdd: () => {},
     onConfirmNoNumber: () => {},
+    confirmRequired: true,
+    onConfirmMask: () => {},
   };
   const html = (p: Partial<MaskEditorProps>) => renderToStaticMarkup(<MaskEditor {...base} {...p} />);
 
@@ -141,7 +186,7 @@ describe("S1-3 가림 화면(SCR-04) 렌더링", () => {
   });
 
   it("E1 서식을 못 찾고 영역이 0개면 안내와 '번호 없음' 확인을 보여 준다", () => {
-    const out = html({ templateFound: false, mask: { regions: [], noIdentifierConfirmed: false } });
+    const out = html({ templateFound: false, mask: { regions: [], noIdentifierConfirmed: false, maskConfirmed: false } });
     expect(out).toContain(ko.demo.mask.noTemplate);
     expect(out).toContain(ko.demo.mask.noNumber);
     expect(html({})).not.toContain(ko.demo.mask.noNumber);
@@ -150,10 +195,23 @@ describe("S1-3 가림 화면(SCR-04) 렌더링", () => {
   it("칸 위치는 이미지 비율(%)로 그린다", () => {
     expect(html({})).toContain(`left:${(rrn.x / A4.width) * 100}%`);
   });
+
+  it("MASK-CONFIRM 쪽마다 가린 곳 확인 칸을 보이고, 직접 가리기 버튼은 그대로 있다", () => {
+    const out = html({});
+    expect(out).toContain(ko.demo.mask.confirmCovered);
+    expect(ko.demo.mask.confirmCovered).toBe("가린 곳이 주민번호·이름 등을 모두 덮었는지 확인했어요");
+    expect(out).toContain('name="mask_confirmed"');
+    expect(out).not.toMatch(/name="mask_confirmed"[^>]*checked/);
+    expect(html({ mask: { regions: [rrn], noIdentifierConfirmed: false, maskConfirmed: true } })).toMatch(
+      /name="mask_confirmed"[^>]*checked/,
+    );
+    expect(out).toContain(ko.demo.mask.addArea);
+    expect(html({ confirmRequired: false })).not.toContain(ko.demo.mask.confirmCovered);
+  });
 });
 
 describe("S1-3 페이지 업로드 요청 검사(AC-F01-18 서버 쪽)", () => {
-  const meta = { regions: [{ kind: "rrn", x: 1, y: 2, w: 3, h: 4 }], templateId: "kr-prescription-v1", noIdentifierConfirmed: false, width: 10, height: 10 };
+  const meta = { regions: [{ kind: "rrn", x: 1, y: 2, w: 3, h: 4 }], templateId: "kr-prescription-v1", noIdentifierConfirmed: false, maskConfirmed: true, width: 10, height: 10 };
   const form = (fields: [string, string | Blob][]) => {
     const f = new FormData();
     for (const [k, v] of fields) f.append(k, v);
@@ -172,6 +230,12 @@ describe("S1-3 페이지 업로드 요청 검사(AC-F01-18 서버 쪽)", () => {
     expect(parsePageUploadForm(form([["file", jpeg], ["meta", JSON.stringify({ ...meta, note: "x" })]])).ok).toBe(false);
     const outside = { ...meta, regions: [{ kind: "rrn", x: 8, y: 0, w: 5, h: 1 }] };
     expect(parsePageUploadForm(form([["file", jpeg], ["meta", JSON.stringify(outside)]])).ok).toBe(false);
+  });
+
+  it("MASK-CONFIRM 확인 여부(maskConfirmed)가 빠진 좌표는 거부", () => {
+    const { maskConfirmed: _omit, ...withoutConfirm } = meta;
+    void _omit;
+    expect(parsePageUploadForm(form([["file", jpeg], ["meta", JSON.stringify(withoutConfirm)]])).ok).toBe(false);
   });
 });
 
@@ -198,6 +262,7 @@ const pageInput = (page_no: number, over: Partial<NewDocumentPage> = {}): NewDoc
   mask_regions: [{ kind: "rrn", x: 1, y: 1, w: 10, h: 10 }],
   template_id: "kr-prescription-v1",
   no_identifier_confirmed: false,
+  mask_confirmed_at: "2000-01-01T00:00:00Z",
   sha256: "0".repeat(64),
   width_px: 100,
   height_px: 141,
@@ -233,6 +298,20 @@ describe("S1-3 메모리 저장소 업로드(F-01-R13)", () => {
     await repo.putDocumentPage(doc.id, pageInput(1, { mask_regions: [] }), JPEG);
     await expectCode(repo.enqueueMaskCheck(doc.id, 1), "invalid");
     await expectCode(repo.enqueueMaskCheck(doc.id, 2), "invalid");
+  });
+
+  it("MASK-CONFIRM 확인 시각·확인한 사람은 서버가 적고, 확인 없는 쪽이 하나라도 있으면 보내기 거부", async () => {
+    const store = storeWith();
+    const repo = createMemoryRepository(store, { now: NOW });
+    const doc = await repo.createUploadDocument("p-jieun", "prescription");
+    const p1 = await repo.putDocumentPage(doc.id, pageInput(1), JPEG);
+    expect(p1.mask_confirmed_at).toBe(NOW().toISOString());
+    expect(p1.mask_confirmed_by).toBe("u-jieun");
+    const p2 = await repo.putDocumentPage(doc.id, pageInput(2, { mask_confirmed_at: null }), JPEG);
+    expect([p2.mask_confirmed_at, p2.mask_confirmed_by]).toEqual([null, null]);
+    await expectCode(repo.enqueueMaskCheck(doc.id, 2), "invalid");
+    expect(store.documents.find((d) => d.id === doc.id)?.status).toBe("uploaded");
+    expect(store.jobs ?? []).toEqual([]);
   });
 
   it("버킷 제한: JPEG가 아니거나 20MB를 넘으면, 11쪽이면 거부", async () => {

@@ -103,7 +103,7 @@ async function measureWorker() {
   for (const [i, jpeg] of pages.entries()) {
     await repo.putDocumentPage(
       doc.id,
-      { page_no: i + 1, mask_regions: regions, template_id: KR_PRESCRIPTION_V1.id, no_identifier_confirmed: false, sha256: "0".repeat(64), width_px: width, height_px: height },
+      { page_no: i + 1, mask_regions: regions, template_id: KR_PRESCRIPTION_V1.id, no_identifier_confirmed: false, mask_confirmed_at: new Date().toISOString(), sha256: "0".repeat(64), width_px: width, height_px: height },
       jpeg,
     );
   }

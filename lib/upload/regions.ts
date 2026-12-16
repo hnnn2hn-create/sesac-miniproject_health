@@ -1,5 +1,6 @@
 // 가림 영역 편집 규칙(PRD F-01-R2a, F-01-R11, E1, AC-F01-19). 순수 함수라 화면과 테스트가 같이 쓴다.
 // 좌표는 정규화 이미지(F-01-R3) 픽셀 기준 정수다.
+import { MASK_CONFIRM_REQUIRED } from "./limits";
 
 /** rrn: 주민등록번호(필수, 지울 수 없음), name: 환자 이름(선택, 기본 가림), manual: 사용자가 직접 더한 영역. */
 export type RegionKind = "rrn" | "name" | "manual";
@@ -10,6 +11,8 @@ export type PageMaskState = {
   regions: MaskRegion[];
   /** "이 페이지에는 주민등록번호가 없습니다" 확인. 영역이 0개일 때만 의미가 있다(E1). */
   noIdentifierConfirmed: boolean;
+  /** "가린 곳이 주민번호·이름 등을 모두 덮었는지 확인했어요"(MASK_CONFIRM_REQUIRED). 영역을 바꾸면 다시 확인한다. */
+  maskConfirmed: boolean;
 };
 
 /** 이 크기보다 작게 줄일 수 없다(픽셀). */
@@ -57,13 +60,16 @@ export function addManualRegion(regions: MaskRegion[], width: number, height: nu
   return [...regions, { id, kind: "manual", x: Math.round((width - w) / 2), y: Math.round((height - h) / 2), w, h }];
 }
 
-/** 영역이 1개 이상이거나 "번호 없음"을 확인한 페이지만 보낼 수 있다(E1, 서류 유형과 상관없이). */
-export function pageReady(page: PageMaskState): boolean {
-  return page.regions.length > 0 || page.noIdentifierConfirmed;
+/**
+ * 영역이 1개 이상이거나 "번호 없음"을 확인한 페이지만 보낼 수 있다(E1, 서류 유형과 상관없이).
+ * 확인 필수 동안(MASK_CONFIRM_REQUIRED)은 가린 곳 확인도 있어야 한다.
+ */
+export function pageReady(page: PageMaskState, confirmRequired: boolean = MASK_CONFIRM_REQUIRED): boolean {
+  return (page.regions.length > 0 || page.noIdentifierConfirmed) && (!confirmRequired || page.maskConfirmed);
 }
 
-export function canSend(pages: PageMaskState[]): boolean {
-  return pages.length > 0 && pages.every(pageReady);
+export function canSend(pages: PageMaskState[], confirmRequired: boolean = MASK_CONFIRM_REQUIRED): boolean {
+  return pages.length > 0 && pages.every((p) => pageReady(p, confirmRequired));
 }
 
 /** document_pages.mask_regions에 기록하는 값(좌표와 종류만, 값 없음). */

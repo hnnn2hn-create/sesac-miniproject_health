@@ -1,6 +1,7 @@
 "use client";
 // SCR-04 가림 화면의 한 쪽 편집기(PRD F-01-R2a, E1, AC-F01-19). 상태는 부모가 갖고, 여기서는 그리기와 입력만 한다.
 // 주민등록번호 칸은 지우기 버튼이 없다(위치·크기만). 가린 곳이 0개면 "번호 없음" 확인을 보여 준다.
+// 확인 필수 동안(MASK_CONFIRM_REQUIRED, 사용자 결정 2026-12-16)은 쪽마다 "가린 곳 확인" 칸을 보여 준다.
 import { useRef, type PointerEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
@@ -22,6 +23,9 @@ export type MaskEditorProps = {
   onRemove: (id: string) => void;
   onAdd: () => void;
   onConfirmNoNumber: (confirmed: boolean) => void;
+  /** 가린 곳 확인 칸을 보일지(MASK_CONFIRM_REQUIRED). */
+  confirmRequired: boolean;
+  onConfirmMask: (confirmed: boolean) => void;
 };
 
 export function regionLabel(region: MaskRegion, regions: readonly MaskRegion[]): string {
@@ -149,6 +153,22 @@ export function MaskEditor(props: MaskEditorProps) {
           <span>
             <span className="block font-semibold">{ko.demo.mask.noNumber}</span>
             <span className="text-muted-foreground">{ko.demo.mask.noNumberHint}</span>
+          </span>
+        </label>
+      )}
+
+      {props.confirmRequired && (
+        <label className="flex min-h-12 items-center gap-3 rounded-lg border-2 border-primary p-3" data-testid="mask-confirm">
+          <input
+            type="checkbox"
+            name="mask_confirmed"
+            className="size-6"
+            checked={mask.maskConfirmed}
+            onChange={(e) => props.onConfirmMask(e.target.checked)}
+          />
+          <span>
+            <span className="block font-semibold">{ko.demo.mask.confirmCovered}</span>
+            <span className="text-muted-foreground">{ko.demo.mask.confirmCoveredHint}</span>
           </span>
         </label>
       )}

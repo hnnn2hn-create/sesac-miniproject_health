@@ -46,6 +46,7 @@ export function pageMeta(p: PageToSend): PageMeta {
     regions: toStoredRegions(p.mask.regions),
     templateId: declaredTemplateId(p.templateId, p.mask.regions, p.page.width, p.page.height),
     noIdentifierConfirmed: p.mask.regions.length === 0 && p.mask.noIdentifierConfirmed,
+    maskConfirmed: p.mask.maskConfirmed,
     width: p.page.width,
     height: p.page.height,
   };

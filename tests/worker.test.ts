@@ -82,6 +82,7 @@ async function upload(env: Env, pages: PageSpec[]): Promise<string> {
         mask_regions: p.regions ?? [rrnRegion, nameRegion],
         template_id: p.template === undefined ? KR_PRESCRIPTION_V1.id : p.template,
         no_identifier_confirmed: p.noNumber ?? false,
+        mask_confirmed_at: "2026-12-16T00:00:00Z",
         sha256: "0".repeat(64),
         width_px: W,
         height_px: H,

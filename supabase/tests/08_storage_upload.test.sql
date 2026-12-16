@@ -73,7 +73,8 @@ select throws_ok($$insert into storage.objects (bucket_id, name) values
 
 -- 가림 영역을 기록한 페이지로 바꾸고(업로더가 페이지를 다시 넣는 대신 테스트에서 직접 갱신) 다시 보냄
 reset role;
-update public.document_pages set mask_regions = '[{"x":10,"y":20,"w":100,"h":30,"kind":"rrn"}]'::jsonb, template_id = 'kr-prescription-v1'
+update public.document_pages set mask_regions = '[{"x":10,"y":20,"w":100,"h":30,"kind":"rrn"}]'::jsonb, template_id = 'kr-prescription-v1',
+  mask_confirmed_at = now()
   where document_id = '20000000-0000-0000-0000-0000000000a1';
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
@@ -95,8 +96,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 insert into storage.objects (bucket_id, name) values
   ('documents', '10000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-0000000000a2/1.jpg');
-insert into public.document_pages (document_id, page_no, storage_path, no_identifier_confirmed) values
-  ('20000000-0000-0000-0000-0000000000a2', 1, '10000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-0000000000a2/1.jpg', true);
+insert into public.document_pages (document_id, page_no, storage_path, no_identifier_confirmed, mask_confirmed_at) values
+  ('20000000-0000-0000-0000-0000000000a2', 1, '10000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-0000000000a2/1.jpg', true, now());
 select lives_ok($$select public.enqueue_mask_check('20000000-0000-0000-0000-0000000000a2', 1)$$,
   'E1 가림 0개라도 "번호 없음"을 확인한 페이지는 보낼 수 있음');
 

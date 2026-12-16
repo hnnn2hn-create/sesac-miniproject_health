@@ -7,12 +7,13 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 import type { DocumentType, UploadStatus } from "@/lib/data/types";
-import { UploadInputError, type UploadErrorCode } from "@/lib/upload/limits";
+import { MASK_CONFIRM_REQUIRED, UploadInputError, type UploadErrorCode } from "@/lib/upload/limits";
 import { normalizeFiles, releasePages, type NormalizedPage } from "@/lib/upload/normalize";
 import {
   addManualRegion,
   canSend,
   moveRegion,
+  pageReady,
   removeRegion,
   resizeRegion,
   type MaskRegion,
@@ -52,7 +53,11 @@ export function initialPages(pages: readonly NormalizedPage[], documentType: Doc
     return {
       page,
       templateId: template?.id ?? null,
-      mask: { regions: template ? templateRegions(template, page.width, page.height) : [], noIdentifierConfirmed: false },
+      mask: {
+        regions: template ? templateRegions(template, page.width, page.height) : [],
+        noIdentifierConfirmed: false,
+        maskConfirmed: false,
+      },
     };
   });
 }
@@ -156,8 +161,11 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
   const updateMask = (fn: (mask: PageMaskState, page: NormalizedPage) => PageMaskState) => {
     setPages((all) => all.map((p, i) => (i === current ? { ...p, mask: fn(p.mask, p.page) } : p)));
   };
+  /** 영역을 바꾸면 그 쪽의 가린 곳 확인을 지운다(옮긴 뒤 다시 확인). */
+  const editRegions = (fn: (regions: MaskRegion[], page: NormalizedPage) => MaskRegion[]) =>
+    updateMask((mask, page) => ({ ...mask, regions: fn(mask.regions, page), maskConfirmed: false }));
   const updateRegion = (id: string, fn: (r: MaskRegion, page: NormalizedPage) => MaskRegion) =>
-    updateMask((mask, page) => ({ ...mask, regions: mask.regions.map((r) => (r.id === id ? fn(r, page) : r)) }));
+    editRegions((regions, page) => regions.map((r) => (r.id === id ? fn(r, page) : r)));
 
   const send = async () => {
     if (!canSend(pages.map((p) => p.mask))) return;
@@ -185,7 +193,15 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
           {copy.body}
         </p>
         {failed && pages.length > 0 && (
-          <Button type="button" size="lg" onClick={() => setStep({ kind: "mask" })}>
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => {
+              // 확인에 실패했으니 가린 곳 확인도 처음부터 다시 받는다.
+              setPages((all) => all.map((p) => ({ ...p, mask: { ...p.mask, maskConfirmed: false } })));
+              setStep({ kind: "mask" });
+            }}
+          >
             {ko.demo.mask.check.remask}
           </Button>
         )}
@@ -212,6 +228,8 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
     const page = pages[current];
     if (!page) return null;
     const ready = canSend(pages.map((p) => p.mask));
+    const missingNumberCheck = pages.some((p) => !pageReady(p.mask, false));
+    const unconfirmed = MASK_CONFIRM_REQUIRED ? pages.flatMap((p, i) => (p.mask.maskConfirmed ? [] : [i + 1])) : [];
     const sending = step.kind === "sending";
     return (
       <>
@@ -229,15 +247,17 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
           onMove={(id, dx, dy) => updateRegion(id, (r, p) => moveRegion(r, dx, dy, p.width, p.height))}
           onResize={(id, dw, dh) => updateRegion(id, (r, p) => resizeRegion(r, dw, dh, p.width, p.height))}
           onRemove={(id) => {
-            updateMask((mask) => ({ ...mask, regions: removeRegion(mask.regions, id) }));
+            editRegions((regions) => removeRegion(regions, id));
             setSelectedId(null);
           }}
           onAdd={() => {
             const id = `manual-${nextId.current++}`;
-            updateMask((mask, p) => ({ ...mask, regions: addManualRegion(mask.regions, p.width, p.height, id) }));
+            editRegions((regions, p) => addManualRegion(regions, p.width, p.height, id));
             setSelectedId(id);
           }}
           onConfirmNoNumber={(confirmed) => updateMask((mask) => ({ ...mask, noIdentifierConfirmed: confirmed }))}
+          confirmRequired={MASK_CONFIRM_REQUIRED}
+          onConfirmMask={(confirmed) => updateMask((mask) => ({ ...mask, maskConfirmed: confirmed }))}
         />
         {pages.length > 1 && (
           <div className="grid grid-cols-2 gap-2">
@@ -254,7 +274,12 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
             </Button>
           </div>
         )}
-        {!ready && <p className="font-semibold text-destructive">{ko.demo.mask.sendNotReady}</p>}
+        {missingNumberCheck && <p className="font-semibold text-destructive">{ko.demo.mask.sendNotReady}</p>}
+        {unconfirmed.length > 0 && (
+          <p className="font-semibold text-destructive" data-testid="mask-confirm-missing">
+            {ko.demo.mask.confirmNotReady(unconfirmed)}
+          </p>
+        )}
         <Button type="button" size="lg" disabled={!ready || sending || !canEdit} onClick={send}>
           {sending ? ko.demo.mask.sending(step.done, step.total) : ko.demo.mask.send}
         </Button>

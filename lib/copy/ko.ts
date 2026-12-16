@@ -140,6 +140,9 @@ export const ko = {
       next: "다음 쪽",
       send: "보내기",
       sendNotReady: "가린 곳이 없는 쪽이 있어요. 가리거나 \"번호 없음\"을 확인해 주세요.",
+      confirmCovered: "가린 곳이 주민번호·이름 등을 모두 덮었는지 확인했어요",
+      confirmCoveredHint: "사진을 크게 보고 검은 칸이 번호와 이름을 다 덮었는지 봐 주세요. 칸을 옮기면 다시 확인해야 해요.",
+      confirmNotReady: (pageNos: readonly number[]) => `${pageNos.join(", ")}쪽에서 가린 곳 확인이 필요해요.`,
       sending: (done: number, total: number) => `보내는 중… ${done}/${total}쪽`,
       check: {
         checking: { title: "보냈어요", body: "칠한 사진만 보냈어요. 지금 개인정보가 잘 가려졌는지 확인하고 있어요." },

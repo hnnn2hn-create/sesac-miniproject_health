@@ -216,10 +216,10 @@ reset role;
 -- ── AC-F01-11: 10쪽 서류는 작업 등록만 하고(가림 확인 10건), 추출 작업은 10쪽 모두 끝난 뒤 1건 ──
 insert into public.documents (id, profile_id, uploaded_by, document_type, document_type_source) values
   ('20000000-0000-0000-0000-0000000000aa', '10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'prescription', 'user');
-insert into public.document_pages (document_id, page_no, storage_path, mask_regions)
+insert into public.document_pages (document_id, page_no, storage_path, mask_regions, mask_confirmed_at)
 select '20000000-0000-0000-0000-0000000000aa', g.n,
   '10000000-0000-0000-0000-00000000000a/20000000-0000-0000-0000-0000000000aa/' || g.n || '.jpg',
-  '[{"x":10,"y":20,"w":100,"h":30,"kind":"rrn"}]'::jsonb
+  '[{"x":10,"y":20,"w":100,"h":30,"kind":"rrn"}]'::jsonb, now()
 from generate_series(1, 10) as g(n);
 insert into storage.objects (bucket_id, name, owner)
 select 'documents', storage_path, '00000000-0000-0000-0000-00000000000a' from public.document_pages
