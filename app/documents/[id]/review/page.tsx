@@ -55,7 +55,6 @@ export default async function DocumentReviewPage({ params }: { params: Promise<{
         canEdit={review.can_edit}
         save={confirmReviewAction}
         manualHref={manualHref}
-        hideMedsAfterSave
       />
     );
   }

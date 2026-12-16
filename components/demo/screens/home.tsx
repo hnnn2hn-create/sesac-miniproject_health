@@ -92,9 +92,9 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
                 ))}
               </ul>
             )}
-            {!readOnly && <Button asChild variant="outline" className="w-fit">
+            <Button asChild variant="outline" className="w-fit">
               <Link href="/meds">{ko.demo.tabs.meds} <ArrowRight aria-hidden="true" className="size-4" /></Link>
-            </Button>}
+            </Button>
           </Section>
         </div>
 

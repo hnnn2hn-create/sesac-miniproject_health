@@ -1,26 +1,26 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-11 복약 일정: 일정 미리보기·확인·시각 바꾸기·PRN 수동 기록(S4-1, F-05-R1~R3)·복용 그만두기(S4-2).
-import { logPrnDoseAction, setMedicationScheduleAction, stopMedicationAction, switchProfileAction } from "@/app/demo-actions";
+import { notFound, redirect } from "next/navigation";
+import { selectHomeProfile } from "@/app/home/actions";
+import { logPrnDoseAction, setMedicationScheduleAction, stopMedicationAction } from "../actions";
 import { AppShell } from "@/components/demo/app-shell";
 import { MedScheduleScreen } from "@/components/demo/screens/meds";
-import { MissingStore } from "@/components/demo/ui";
+import { START_PATH } from "@/lib/auth/routes";
+import { readProfileContext } from "@/lib/data/home";
+import { readMedicationDetail } from "@/lib/data/medication";
 import { noticeMessage } from "@/lib/copy/ko";
-import { DataAccessError } from "@/lib/data";
 import { kstDate } from "@/lib/date/kst";
-import { loadDemo } from "@/lib/demo/session";
 import { planDoses, scheduleStage } from "@/lib/meds/doses";
 import { parseRegimen } from "@/lib/meds/regimen";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ notice?: string | string[] }> };
 
 export default async function MedSchedulePage({ params, searchParams }: Props) {
-  const ctx = await loadDemo();
-  if (!ctx) return <MissingStore />;
+  const ctx = await readProfileContext();
+  if (!ctx) redirect(START_PATH);
   const { id } = await params;
   const { notice } = await searchParams;
-  const detail = await ctx.repo.getMedication(decodeURIComponent(id)).catch((e: unknown) => {
-    if (e instanceof DataAccessError) return null;
-    throw e;
-  });
+  const result = await readMedicationDetail(ctx.supabase, id, ctx.profiles);
+  if (!result) notFound();
+  const { detail, selected } = result;
   const now = new Date();
   const preview = detail ? parseRegimen(detail.medication) : null;
   const stage = detail ? scheduleStage(detail.medication, detail.schedules.length, kstDate(now)) : null;
@@ -29,7 +29,7 @@ export default async function MedSchedulePage({ params, searchParams }: Props) {
       ? planDoses({ course_start: detail.medication.course_start, expected_end_date: detail.medication.expected_end_date, times: preview.times }, now)
       : [];
   return (
-    <AppShell {...ctx} active="meds" path="/meds" switchProfile={switchProfileAction}>
+    <AppShell profiles={ctx.profiles} selected={selected} active="meds" path="/meds" switchProfile={selectHomeProfile} coreOnly>
       <MedScheduleScreen
         detail={detail}
         preview={preview}

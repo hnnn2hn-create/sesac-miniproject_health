@@ -22,7 +22,7 @@ export async function selectHomeProfile(form: FormData) {
     path: "/",
   });
   const back = form.get("back");
-  redirect(back === "/timeline" || back === "/card" || back === "/card/share" ? back : HOME_PATH);
+  redirect(back === "/meds" || back === "/timeline" || back === "/card" || back === "/card/share" ? back : HOME_PATH);
 }
 
 export async function createHomeProfile(form: FormData) {
