@@ -5,7 +5,7 @@ import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
 import { MVP_CONSENT_TYPES } from "@/lib/consent";
 import { errorMessage, ko } from "@/lib/copy/ko";
 import { getCurrentClaims } from "@/lib/supabase/server";
-import { grantConsent } from "./actions";
+import { grantConsent, withdrawConsent } from "./actions";
 
 // 시각은 Asia/Seoul로 명시해 보여 준다(MVP-SPEC 2절).
 const timeFormat = new Intl.DateTimeFormat("ko-KR", {
@@ -16,16 +16,16 @@ const timeFormat = new Intl.DateTimeFormat("ko-KR", {
 
 type GrantedConsent = { type: string; version: string; granted_at: string };
 
-// 동의 화면(PRD 6.2 MVP 3종). 항목별로 동의하고 버전·시각을 저장한다. 철회는 F-11-R1(S5-2)에서 만든다.
+// 동의 화면(PRD 6.2 MVP 3종). 항목별로 동의하고 버전·시각을 저장한다. 철회(F-11-R1, S5-2)는 이용약관을 뺀 2종.
 export default async function ConsentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; granted?: string }>;
+  searchParams: Promise<{ error?: string; granted?: string; withdrawn?: string }>;
 }) {
   const { supabase, claims } = await getCurrentClaims();
   if (!claims) redirect(LOGIN_PATH);
 
-  const { error, granted } = await searchParams;
+  const { error, granted, withdrawn } = await searchParams;
   const t = ko.consent;
 
   const { data: profile } = await supabase
@@ -53,7 +53,7 @@ export default async function ConsentPage({
       <p className="text-sm text-slate-600">{t.intro}</p>
       <FormMessage
         error={errorMessage(error) ?? (profile ? null : ko.errors.noProfile)}
-        notice={granted ? t.granted : null}
+        notice={withdrawn ? t.withdrawn : granted ? t.granted : null}
       />
       <ul className="flex flex-col gap-4">
         {MVP_CONSENT_TYPES.map((type) => {
@@ -64,9 +64,18 @@ export default async function ConsentPage({
               <h2 className="text-lg font-semibold">{item.title}</h2>
               <p className="text-sm text-slate-700">{item.description}</p>
               {row ? (
-                <p className="text-sm text-emerald-800">
-                  {t.agreed} · {t.version} {row.version} · {t.agreedAt} {timeFormat.format(new Date(row.granted_at))}
-                </p>
+                <>
+                  <p className="text-sm text-emerald-800">
+                    {t.agreed} · {t.version} {row.version} · {t.agreedAt} {timeFormat.format(new Date(row.granted_at))}
+                  </p>
+                  <p className="text-sm text-slate-600">{t.effect[type]}</p>
+                  {type !== "terms" && (
+                    <form action={withdrawConsent}>
+                      <input type="hidden" name="type" value={type} />
+                      <button className="rounded-md border border-slate-400 px-4 py-2 font-semibold">{t.withdraw}</button>
+                    </form>
+                  )}
+                </>
               ) : (
                 <form action={grantConsent}>
                   <input type="hidden" name="type" value={type} />

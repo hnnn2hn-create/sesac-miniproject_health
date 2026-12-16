@@ -158,12 +158,16 @@ export function SettingsScreen() {
     <>
       <PageTitle title={ko.demo.settings.title} back="/home" />
       <div className="flex flex-col gap-2">
-        <SoonButton label={ko.demo.settings.consents} />
+        <Button asChild variant="outline">
+          <Link href="/settings/consents">{ko.demo.settings.consents}</Link>
+        </Button>
         <Button asChild variant="outline">
           <Link href="/notifications">{ko.demo.settings.notifications}</Link>
         </Button>
         <SoonButton label={ko.demo.settings.export} />
-        <SoonButton label={ko.demo.settings.deletion} />
+        <Button asChild variant="outline">
+          <Link href="/settings/deletion">{ko.demo.settings.deletion}</Link>
+        </Button>
       </div>
       <Card>
         <p>{ko.demo.settings.demoData}</p>

@@ -7,8 +7,8 @@ import { type ExtractionBackend, ExtractJobError, type ExtractOutcome, runExtrac
 import { checkPage, type FailureCode, type PageForCheck, type RejectReason } from "./mask-check";
 import { type NotifyBackend, type PushSender, runNotify } from "./notify";
 
-/** 워커가 처리하는 작업(S1-4 가림 확인·정리, S2-1 서류 단위 추출, S4-5 알림 발송). */
-export const WORKER_KINDS = ["mask_check", "extract", "purge_stale_upload", "notify"] as const;
+/** 워커가 처리하는 작업(S1-4 가림 확인·정리, S2-1 서류 단위 추출, S4-5 알림 발송, S5-2 계정 로그인 차단). */
+export const WORKER_KINDS = ["mask_check", "extract", "purge_stale_upload", "notify", "ban_user"] as const;
 export type WorkerKind = (typeof WORKER_KINDS)[number];
 
 /** 작업당 시도 횟수 상한(E3: 1회 재시도). */
@@ -20,6 +20,8 @@ export type ClaimedJob = {
   document_id: string | null;
   page_no: number | null;
   attempts: number;
+  /** ban_user 작업의 대상 사용자(F-11-R3 ③). 다른 작업은 null. */
+  user_id?: string | null;
 };
 
 export type MaskCheckContext = {
@@ -47,6 +49,8 @@ export interface WorkerBackend extends ExtractionBackend, NotifyBackend {
   failJob(jobId: string, errorCode: string, final?: boolean): Promise<string | null>;
   staleUploads(): Promise<{ document_id: string; profile_id: string }[]>;
   deleteStaleUpload(documentId: string): Promise<boolean>;
+  /** 계정 로그인 차단(F-11-R3 ③). 실제는 Auth Admin API(service_role), 시연은 저장소의 사용자 표시. */
+  banUser(userId: string): Promise<void>;
 }
 
 export type JobOutcome =
@@ -55,6 +59,7 @@ export type JobOutcome =
   | "skipped"
   | "purged"
   | "notified"
+  | "banned"
   | ExtractOutcome
   | "retry"
   | "failed";
@@ -140,6 +145,12 @@ async function processJob(backend: WorkerBackend, job: ClaimedJob, options: RunO
       }
       await backend.completeJob(job.id);
       return options.pushSender ? "notified" : "skipped";
+    }
+    if (job.kind === "ban_user") {
+      if (!job.user_id) throw new JobError("bad_job");
+      await backend.banUser(job.user_id);
+      await backend.completeJob(job.id);
+      return "banned";
     }
     return await runPurge(backend, job);
   } catch (e) {

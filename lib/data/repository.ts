@@ -3,9 +3,12 @@
 import type { PreVisitCard } from "@/lib/card/aggregate";
 import type { FieldRow } from "@/lib/extraction/validate";
 import type { ConfirmationPlan } from "@/lib/records/confirm";
+import type { MvpConsentType } from "@/lib/consent";
 import type { SharedCard, ShareStatus } from "@/lib/share/link";
 import type {
   AccessibleProfile,
+  ConsentStatus,
+  DeletionRequest,
   AccessPreset,
   InvitationSummary,
   InvitationView,
@@ -223,6 +226,23 @@ export interface Repository {
   addPushSubscription(input: NewPushSubscription): Promise<void>;
   /** 본인 구독만 지운다(없으면 아무 일 없음). */
   removePushSubscription(endpoint: string): Promise<void>;
+
+  // ── 동의 철회·삭제 요청(S5-2, F-11-R1·R3·R4·R5, 8.4 request_deletion) ──
+  /** 내 본인 프로필의 MVP 동의 3종 상태(정보주체 본인이 준 가장 최근 행). 본인 프로필이 없으면 빈 배열. */
+  listMyConsents(): Promise<ConsentStatus[]>;
+  /**
+   * 항목별 동의 철회(정보주체 본인만, withdrawn_at = 지금, 감사 1건). 유효 동의가 없으면 invalid.
+   * sensitive 철회면 그 프로필의 유효 공유 링크 폐기(링크마다 감사)와 대기 중 초대 삭제(F-11-R5). 이후 업로드·추출은 막힌다(AC-F11-1).
+   */
+  withdrawConsent(type: MvpConsentType): Promise<void>;
+  /**
+   * request_deletion: profile은 정보주체 본인(관리 프로필이면 is_manager), account는 현재 사용자.
+   * 접수 즉시 그 프로필을 누구에게도 보이지 않게 하고 링크 폐기·스냅샷 파기·알림 설정 끄기.
+   * account면 현재 사용자의 권한 전부 회수, 그 사용자가 만든 링크 폐기, 구독 삭제, ban_user 작업 1건(AC-F11-3·8).
+   */
+  requestDeletion(scope: "account" | "profile", profileId?: string): Promise<void>;
+  /** 내가 정보주체이거나 is_manager인 삭제 요청 프로필(진행 상태, F-11-R4). */
+  listDeletionRequests(): Promise<DeletionRequest[]>;
 }
 
 export type ConfirmInput = {

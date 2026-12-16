@@ -1,6 +1,7 @@
 // [MVP 전용 — 0b B-0에서 삭제] 시연 데이터(seed/demo.json) 검증과 메모리 저장소 상태 만들기.
 // PRD 6.5 ACC-7, 12장 "화면 먼저 개발과 시연 모드".
 import { z } from "zod";
+import { CONSENT_VERSIONS, MVP_CONSENT_TYPES } from "@/lib/consent";
 import { addDays, daysBetween, isValidDate, kstTimestamp } from "@/lib/date/kst";
 import type { DemoStore, MedicationDose, MedicationLog } from "@/lib/data/types";
 import { parseRegimen } from "@/lib/meds/regimen";
@@ -263,6 +264,16 @@ function toStore(seed: SeedInput, today: string): DemoStore {
       department_source: matchDepartment(d.department) ? "document" : null,
       user_confirmed: d.confirmed,
       source_document_id: `doc-${d.key}`,
+    })),
+    // 시연 사용자는 가입 때 동의 3종을 마친 것으로 둔다(S5-2 동의 상태·철회 화면). 가족의 본인 동의 요청(S4-4)은 그대로 시연한다.
+    consents: MVP_CONSENT_TYPES.map((type) => ({
+      id: `consent-${seed.current_user}-${type}`,
+      profile_id: profileId(seed.current_user),
+      granted_by_user_id: userId(seed.current_user),
+      type,
+      version: CONSENT_VERSIONS[type],
+      granted_at: kstTimestamp(addDays(today, -30), "09:00"),
+      withdrawn_at: null,
     })),
     medications: [],
     medication_schedules: [],

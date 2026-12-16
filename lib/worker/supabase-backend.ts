@@ -10,6 +10,8 @@ import type { FailureCode } from "./mask-check";
 import type { ClaimedJob, MaskCheckContext, WorkerBackend, WorkerKind } from "./run";
 
 const BUCKET = "documents";
+/** ban_user 차단 기간(Auth ban_duration 형식). */
+export const BAN_DURATION = "876000h";
 
 function adminClient(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -172,6 +174,13 @@ export function createSupabaseWorkerBackend(client: SupabaseClient = adminClient
       const { data, error } = await client.rpc("delete_stale_upload", { p_document_id: documentId });
       if (error) fail("delete");
       return data === true;
+    },
+
+    // ── 계정 로그인 차단(S5-2, F-11-R3 ③). Auth Admin API는 service_role 키로만 부를 수 있다(워커 모듈 안). ──
+    async banUser(userId) {
+      // 약 100년. 물리 삭제(0b B-1)에서 auth.users 행을 지울 때까지 유지한다.
+      const { error } = await client.auth.admin.updateUserById(userId, { ban_duration: BAN_DURATION });
+      if (error) fail("ban_user");
     },
 
     // ── 알림(S4-5). 후보·발송 기록은 DB 함수(20261224120000_s4_5_push.sql), 구독은 표를 직접(service_role) ──

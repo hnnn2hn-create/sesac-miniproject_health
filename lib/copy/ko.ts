@@ -63,6 +63,9 @@ export const ko = {
       consent_declined: "동의 요청을 거절했습니다.",
       consent_requested: "본인 동의 요청을 보냈습니다.",
       invite_accepted: "초대를 수락했습니다. 이제 가족 기록을 볼 수 있어요.",
+      consent_withdrawn: "동의를 철회했습니다. 지금부터 새 처리를 멈춥니다.",
+      deletion_profile: "삭제 요청을 접수했습니다. 이 기록은 지금부터 누구에게도 보이지 않습니다.",
+      deletion_account: "계정 삭제 요청을 접수했습니다. 가족 권한과 공유 링크를 모두 거두었습니다.",
     },
     /** 시연에서 두 가족 계정을 나란히 볼 때 쓰는 사용자 바꾸기(로그인 화면 아님). */
     actingUser: "지금 사용하는 사람(시연)",
@@ -542,6 +545,39 @@ export const ko = {
       notifications: "알림 설정",
       demoData: "시연 데이터는 seed/demo.json을 고친 뒤 npm run seed로 다시 넣습니다.",
     },
+    /** SCR-19 동의 상태·철회, 삭제 요청과 진행 상태(S5-2, F-11-R1·R3·R4·R5). */
+    privacy: {
+      consentsTitle: "동의 관리",
+      consentsIntro: "받은 동의의 상태·버전·시각을 보여 줍니다. 항목마다 따로 철회할 수 있습니다.",
+      agreed: (version: string, at: string) => `동의함 · 버전 ${version} · ${at}`,
+      withdrawnAt: (at: string) => `철회함 · ${at}`,
+      never: "동의하지 않음",
+      withdraw: "동의 철회",
+      regrant: "다시 동의",
+      toDeletion: "계정·프로필 삭제 요청으로",
+      deletionTitle: "계정·프로필 삭제 요청",
+      deletionIntro:
+        "요청하면 바로 그 기록이 누구에게도 보이지 않습니다. 30일 동안 보관한 뒤 완전히 지웁니다. 백업에 남은 사본은 백업 보관 기간이 지나면 사라집니다.",
+      exportFirst: "지우기 전에 내 데이터 내보내기(PDF)는 준비 중입니다.",
+      statusTitle: "진행 상태",
+      noRequests: "접수된 삭제 요청이 없습니다.",
+      requestedAt: (at: string) => `접수 ${at} · 지금부터 보이지 않음`,
+      purgeDue: (date: string) => `${date} 이후 완전 삭제 예정`,
+      loginBlocked: "로그인 차단 완료",
+      loginPending: "로그인 차단 처리 중",
+      profileSection: "내 기록(프로필) 삭제",
+      profileHint: "계정은 남기고 내 건강 기록만 지웁니다. 가족도 더는 볼 수 없습니다.",
+      accountSection: "계정 삭제",
+      accountHint:
+        "내 기록을 지우고, 내가 가진 가족 기록 권한을 모두 거두고, 내가 만든 공유 링크를 모두 막고, 로그인을 차단합니다. 가족의 기록은 지우지 않습니다.",
+      confirm: "위 내용을 확인했습니다",
+      requestProfile: "내 기록 삭제 요청",
+      requestAccount: "계정 삭제 요청",
+      banned: "이 시연 사용자는 계정 삭제를 요청해 로그인이 차단되었습니다.",
+      noProfiles: "이 시연 사용자가 볼 수 있는 기록이 없습니다.",
+      switchUser: "다른 시연 사용자로 바꾸기",
+      reset: "시연을 처음 상태로 돌리려면 터미널에서 npm run seed를 실행하세요.",
+    },
     notifications: {
       title: "알림 설정",
       intro: "복약 시각과, 가족이 복약을 놓쳤을 때 알려 드립니다. 알림에는 약 이름을 넣지 않습니다.",
@@ -599,6 +635,16 @@ export const ko = {
     version: "버전",
     agreedAt: "동의 시각",
     granted: "동의를 저장했습니다.",
+    withdraw: "동의 철회",
+    withdrawn: "동의를 철회했습니다. 지금부터 새 처리를 멈춥니다.",
+    /** 철회 효과(F-11-R5): sensitive만 링크·토큰·원본 보기를 막고, overseas_transfer는 이후 추출만 멈춘다. */
+    effect: {
+      terms: "이용약관 동의는 계정 삭제로 철회합니다.",
+      sensitive:
+        "철회하면 새 서류를 올리거나 정리할 수 없고, 공유 링크·가족 초대 링크와 원본 보기가 바로 막힙니다. 이미 확정한 기록은 남습니다.",
+      overseas_transfer: "철회하면 앞으로 올리는 서류는 외부 AI 없이 직접 입력으로 정리합니다. 공유 링크는 그대로입니다.",
+    },
+    withdrawnAt: "철회 시각",
     back: "내 건강 기록으로",
   },
   /**
@@ -637,6 +683,10 @@ export const ko = {
     changed: "비밀번호를 바꿨습니다.",
     signOut: "로그아웃",
     back: "내 건강 기록으로",
+    deleteAccount: "계정 삭제 요청",
+    deleteAccountHint:
+      "요청하면 내 기록이 바로 보이지 않고, 가족 기록 권한과 내가 만든 공유 링크가 모두 막히며, 로그인이 차단됩니다. 30일 뒤 완전히 지웁니다.",
+    deleteConfirm: "위 내용을 확인했습니다",
   },
   errors: {
     invalidInput: "이메일과 비밀번호를 확인해 주세요.",
@@ -648,6 +698,9 @@ export const ko = {
     unauthorized: "다시 로그인해 주세요.",
     noProfile: "본인 프로필이 아직 없어 동의를 저장할 수 없습니다.",
     consentFailed: "동의를 저장하지 못했습니다. 다시 시도해 주세요.",
+    withdrawFailed: "동의를 철회하지 못했습니다. 다시 시도해 주세요.",
+    deletionConfirm: "삭제 요청 전에 확인란을 체크해 주세요.",
+    deletionFailed: "삭제를 요청하지 못했습니다. 관리하는 프로필이 있다면 관리자를 먼저 넘겨 주세요.",
   },
 } as const;
 

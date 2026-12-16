@@ -258,6 +258,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: 동의 상태·철회 화면, 삭제 요청 접수와 즉시 노출 중단, 계정 삭제 시 권한 회수·`ban_user` 작업, 스냅샷 파기 작업
 - 완료 기준: 위 AC 통과
 - 규모: M
+- 이월: 물리 삭제(보존 30일 뒤 행·Storage 객체·`audit_subjects` 매핑 삭제, AC-F11-4·7)와 내보내기(AC-F11-2), `notification_deliveries` 90일 정리 → 0b B-1. 실제 Supabase에서 `ban_user` 뒤 로그인 거부 확인(Auth Admin API, 클라우드 프로젝트 필요) → 클라우드 연결 증분. 화면용 Supabase 저장소(동의·삭제 화면의 실제 모드) → 클라우드 연결 증분(지금 실제 모드는 `/consent` 철회와 `/settings` 계정 삭제 요청만). 관리 프로필의 is_manager 철회·삭제 화면 → Stage 6
 
 #### S5-3 예외 흐름·접근성·시연
 - 읽을 PRD: 4장 S1~S3·S5(E1~E5), 6.3, 6.4(EXP-1~3, AC-EXP-1), NFR 접근성 행, NFR-16(백업), NFR-23(리전)
@@ -338,7 +339,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S4-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S. invitations(kind enum, 0a는 access만, 토큰 해시·72시간·1회)·consent_requests·RLS, create/get/accept_invitation·resolve_consent_request, TR-2 트리거(링크 폐기·감사), S3-2 이월(편집 잃은 생성자 링크 조회·해제 차단), S4-2 검토(편집 잃은 사람의 체크 취소 차단). `/family` 초대·프리셋·거두기·동의, `/invite/[token]` 수락(시연 사용자 바꾸기, 시드에 박수진 추가). card-parity 준비 시간 제한 120초. 새 패키지 없음. 검증 기록 docs/verification/S4-4.md |
 | S4-5 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 실기기 미복용 알림 수신은 사용자 결정으로 뒤로 미룸: 절차는 검증 기록). push_subscriptions·notification_prefs·notification_deliveries·RLS, 권한 철회 트리거(profile_access update·delete → enabled false), job_kind notify + pg_cron 매분 `enqueue_notify`, 워커 함수 3개(service_role). M-09 시각 판정은 앱 순수 함수(`lib/notify/rules.ts`), 발송은 워커 notify 작업(선점 뒤 발송, 실패 1회 재시도, 410·404 구독 삭제). VAPID는 서버 환경 변수만(Vault 불필요). SCR-21 실제 동작·설치·차단 안내, `public/sw.js`, 시연 전용 판정 버튼. S1-5 스파이크 파일 삭제. 템플릿 검사(AC-F15-3)·`lib/copy/banned-phrases.ts`. 헤드리스 Chrome으로 구독·FCM 발송 확인. 새 패키지 없음. 검증 기록 docs/verification/S4-5.md |
 | S5-1 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). issue_reports(값 열 없음)·RLS(select만)·`report_issue`(viewable이면 보기 전용도, masking_miss면 같은 트랜잭션 hidden_at, 감사·ops_alerts 1건). 숨긴 페이지는 기존 can_view_page가 본인·is_manager 포함 누구에게도 안 줌. 신고 버튼은 SCR-07 원본 창 안(준비 중 버튼 제거), SCR-04 버튼은 이월. card-parity 준비 시간 한도 120초. 새 패키지 없음. 검증 기록 docs/verification/S5-1.md |
-| S5-2 | M | | | | |
+| S5-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). 동의 철회는 기존 정책 + `consent_withdrawn` 트리거(감사, sensitive면 링크 폐기·초대 삭제), `can_view_page`에 sensitive 조건. `request_deletion`(profile·account, 멱등)·`my_deletion_requests`(30일 뒤 예정일), 계정 삭제는 권한 revoke·링크 폐기·구독 삭제·`ban_user` 작업. `jobs.user_id` 추가(ban_user 전용). 워커가 Auth Admin API로 차단. `purge_snapshot`이 삭제 요청 프로필도 파기. 시연 `/settings/consents`·`/settings/deletion`, 실제 `/consent` 철회·`/settings` 계정 삭제. 시드에 시연 사용자 동의 3종. 시연 TR-5는 철회 기록이 있을 때만 막음. 새 패키지 없음. 검증 기록 docs/verification/S5-2.md |
 | S5-3 | M | | | | |
 | S5-4 | — | | | | 결번: 0b B-4로 이동(2026-12-11) |
 | B-1 | M | | | | 0b |

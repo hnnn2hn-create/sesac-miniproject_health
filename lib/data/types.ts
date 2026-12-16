@@ -1,13 +1,20 @@
 // 화면이 쓰는 도메인 타입. 열 이름은 PRD 8.2와 같게 둔다(나중에 Supabase 구현으로 바꿀 때 그대로 쓰기 위함).
 import type { SharedCard } from "@/lib/share/link";
 
-export type UserAccount = { id: string; display_name: string };
+export type UserAccount = {
+  id: string;
+  display_name: string;
+  /** [시연] ban_user 작업이 끝난 시각(S5-2). 실제는 Supabase Auth의 차단이다. */
+  banned_at?: string | null;
+};
 
 export type Profile = {
   id: string;
   account_user_id: string | null;
   display_name: string;
   birth_date: string;
+  /** 삭제 요청 접수 시각(F-11-R4). 설정되면 누구에게도 보이지 않는다. */
+  deletion_requested_at?: string | null;
 };
 
 export type ProfileAccess = {
@@ -72,6 +79,23 @@ export type DemoConsent = {
   version: string;
   granted_at: string;
   withdrawn_at: string | null;
+};
+
+/** 동의 상태 화면(SCR-19, F-11-R1): 항목별 가장 최근 동의 행. 받은 적이 없으면 null. */
+export type ConsentStatus = {
+  type: DemoConsent["type"];
+  current: Pick<DemoConsent, "version" | "granted_at" | "withdrawn_at"> | null;
+};
+
+/** 삭제 진행 상태(F-11-R4). purge_due_on은 접수 + 30일(Q-24 기본값)의 KST 날짜. */
+export type DeletionRequest = {
+  profile_id: string;
+  display_name: string;
+  is_self: boolean;
+  requested_at: string;
+  purge_due_on: string;
+  /** 계정 삭제를 요청한 본인 프로필 행만: ban_user 작업이 끝나 로그인이 막혔는지. 그 밖에는 null. */
+  login_blocked: boolean | null;
 };
 
 /** PRD 8.2 consent_requests: 편집자가 정보주체 본인에게 보낸 동의 요청(F-01-R10, F-07-R9). */
@@ -170,9 +194,11 @@ export type NewDocumentPage = Pick<
 /** PRD 8.2 jobs(값·본문 없음). 시연 저장소가 넣고 lib/worker가 처리한다. S1-3 상태 파일에는 뒤 4개 열이 없을 수 있다. */
 export type DemoJob = {
   id: string;
-  kind: "mask_check" | "extract" | "purge_stale_upload" | "notify";
+  kind: "mask_check" | "extract" | "purge_stale_upload" | "notify" | "ban_user";
   document_id: string | null;
   page_no: number | null;
+  /** ban_user 작업의 대상 사용자(S5-2). */
+  user_id?: string | null;
   status: "queued" | "running" | "done" | "failed";
   attempts?: number;
   run_after?: string;

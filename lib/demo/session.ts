@@ -13,6 +13,7 @@ import { DemoStoreMissingError } from "./store-file";
 export const PROFILE_COOKIE = "mvp_demo_profile";
 /** 시연에서 지금 사용하는 사람(두 가족 계정의 동기화를 브라우저 두 개로 보려고). 값은 사용자 ID뿐, 로그인 아님. */
 export const USER_COOKIE = "mvp_demo_user";
+const DELETION_STATUS_PATH = "/settings/deletion";
 
 export type DemoContext = {
   repo: Repository;
@@ -43,6 +44,8 @@ export const loadDemo = cache(async (): Promise<DemoContext | null> => {
     repo = getRepository(jar.get(USER_COOKIE)?.value);
     const me = await repo.getCurrentUser();
     const profiles = await repo.listProfiles();
+    // 계정 삭제를 요청해 차단되었거나 볼 수 있는 프로필이 없으면 삭제 진행 상태 화면으로(S5-2, 그 화면은 loadDemo를 쓰지 않는다)
+    if (me.banned_at || profiles.length === 0) redirect(DELETION_STATUS_PATH);
     const wanted = jar.get(PROFILE_COOKIE)?.value;
     const selected = profiles.find((p) => p.profile.id === wanted) ?? profiles[0];
     return { repo, me, profiles, selected };

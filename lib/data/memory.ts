@@ -7,7 +7,7 @@ import { normalizeScheduleTimes } from "@/lib/meds/regimen";
 import { isAllowedPushEndpoint, MAX_PUSH_SUBSCRIPTIONS } from "@/lib/notify/endpoint";
 import { DEFAULT_ENABLED, DEFAULT_QUIET, isTimeOfDay, NOTIFICATION_KINDS, type NotificationKind } from "@/lib/notify/rules";
 import { isAssignableDepartment } from "@/lib/records/timeline";
-import { CONSENT_VERSIONS } from "@/lib/consent";
+import { CONSENT_VERSIONS, MVP_CONSENT_TYPES } from "@/lib/consent";
 import {
   decideShareAccess,
   hashPin,
@@ -23,6 +23,7 @@ import { DataAccessError, type ObjectStore, type Repository } from "./repository
 import type {
   AccessibleProfile,
   ConsentRequest,
+  DeletionRequest,
   DemoConsent,
   Invitation,
   InvitationStatus,
@@ -37,6 +38,7 @@ import type {
   NewDocumentPage,
   NewSelfReport,
   NewSymptom,
+  Profile,
   ProfileMember,
   SelfReport,
   ShareLink,
@@ -47,6 +49,8 @@ import type {
 const SELF_REPORT_CATEGORIES = new Set(["allergy", "past_history", "surgery_history", "other"]);
 /** 초대 만료 72시간(F-07-R1). */
 const INVITATION_TTL_MS = 72 * 3_600_000;
+/** 삭제 요청 뒤 물리 삭제까지 보존 기간(F-11-R4, Q-24 기본값 30일). 물리 삭제는 0b B-1. */
+const DELETION_RETENTION_DAYS = 30;
 
 export { documentObjectPath };
 
@@ -68,6 +72,17 @@ export function createMemoryObjectStore(): ObjectStore & { objects: Map<string, 
       objects.delete(path);
     },
   };
+}
+
+/**
+ * [시연] TR-5·precheck_extraction 근사(S5-2): 정보주체 본인이 그 동의를 준 적이 있고 지금 유효한 행이 없으면(철회) true.
+ * 시드 프로필은 동의 기록 없이 만들어 왔으므로(UI-1~S4-5) 기록이 없는 프로필은 막지 않는다. 실제 검사는 DB TR-5가 한다.
+ */
+export function isConsentWithdrawn(store: DemoStore, profileId: string, type: SubjectConsentType): boolean {
+  const subject = store.profiles.find((p) => p.id === profileId)?.account_user_id;
+  if (!subject) return false;
+  const rows = (store.consents ?? []).filter((c) => c.profile_id === profileId && c.type === type && c.granted_by_user_id === subject);
+  return rows.length > 0 && rows.every((c) => c.withdrawn_at !== null);
 }
 
 export type MemoryRepositoryOptions = {
@@ -107,7 +122,8 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
 
   const access = (profileId: string): AccessibleProfile | null => {
     const profile = store.profiles.find((p) => p.id === profileId);
-    if (!profile) return null;
+    // 삭제 요청 프로필은 헬퍼(viewable·editable)가 뺀다(F-11-R4)
+    if (!profile || profile.deletion_requested_at) return null;
     const isSelf = profile.account_user_id === actor;
     const grant = activeGrant(profileId, actor);
     if (!isSelf && !grant?.can_view) return null;
@@ -221,11 +237,34 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
     }
   };
 
+  /** 현재 사용자의 본인 프로필(삭제 요청 전). */
+  const ownProfile = () => store.profiles.find((p) => p.account_user_id === actor && !p.deletion_requested_at);
+
+  /** private.mark_profile_deletion: 접수 시각·링크 폐기(감사)·스냅샷 즉시 파기·그 프로필 알림 설정 끄기·감사. 이미 접수됐으면 아무것도 하지 않는다. */
+  const markProfileDeletion = (p: Profile, scope: "account" | "profile", t: string) => {
+    if (p.deletion_requested_at) return;
+    p.deletion_requested_at = t;
+    for (const link of shareLinks()) {
+      if (link.profile_id !== p.id) continue;
+      if (link.revoked_at === null) {
+        link.revoked_at = t;
+        audit(actor, p.id, "share_link.revoke_auto", `share_link:${link.id}`);
+      }
+      if (link.card_snapshot) {
+        link.card_snapshot = null;
+        link.snapshot_purged_at = t;
+      }
+    }
+    for (const pref of store.notification_prefs ?? []) if (pref.profile_id === p.id) pref.enabled = false;
+    audit(actor, p.id, "deletion.request", `scope:${scope}`);
+  };
+
   /** private.invitation_status와 같은 판정. */
   const invitationStatus = (inv: Invitation): InvitationStatus => {
     if (inv.accepted_at) return "accepted";
     if (inv.rejected_at) return "rejected";
     if (Date.parse(inv.expires_at) <= now().getTime()) return "expired";
+    if (store.profiles.find((p) => p.id === inv.profile_id)?.deletion_requested_at) return "invalid";
     if (!isManager(inv.profile_id, inv.created_by)) return "invalid";
     return "ok";
   };
@@ -734,7 +773,8 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       purgeSnapshots();
       const link = /^[0-9a-f]{64}$/.test(tokenHash) ? shareLinks().find((l) => l.token_hash === tokenHash) : undefined;
       if (!link) return { status: "not_found", card: null };
-      const { status, patch } = decideShareAccess(link, pin, now(), false);
+      const deleting = Boolean(store.profiles.find((p) => p.id === link.profile_id)?.deletion_requested_at);
+      const { status, patch } = decideShareAccess(link, pin, now(), deleting);
       Object.assign(link, patch);
       const by = `share_link:${link.id}`;
       if (status === "ok") audit(by, link.profile_id, "share_link.view", null);
@@ -912,6 +952,9 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
 
     async createUploadDocument(profileId, documentType) {
       editable(profileId);
+      if (isConsentWithdrawn(store, profileId, "sensitive")) {
+        throw new DataAccessError("forbidden", "민감정보 처리 동의가 철회되어 서류를 올릴 수 없습니다.");
+      }
       const doc: HealthDocument = {
         id: `up-${now().getTime()}-${store.documents.length + 1}`,
         profile_id: profileId,
@@ -1009,6 +1052,8 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       const doc = page && store.documents.find((d) => d.id === page.document_id);
       if (!page || !doc || !access(doc.profile_id)) return null;
       if (page.hidden_at !== null || page.masked_at === null) return null;
+      // F-11-R5: sensitive 철회 뒤에는 서명 URL을 발급하지 않는다
+      if (isConsentWithdrawn(store, doc.profile_id, "sensitive")) return null;
       return (await objects.has(page.storage_path)) ? page.storage_path : null;
     },
 
@@ -1289,6 +1334,124 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       const before = store.push_subscriptions ?? [];
       store.push_subscriptions = before.filter((s) => !(s.endpoint === endpoint && s.user_id === actor));
       if (store.push_subscriptions.length !== before.length) changed();
+    },
+
+    // ── 동의 철회·삭제 요청(S5-2). DB의 동의 철회 트리거·request_deletion·my_deletion_requests와 같은 규칙 ──
+
+    async listMyConsents() {
+      const own = ownProfile();
+      if (!own) return [];
+      return MVP_CONSENT_TYPES.map((type) => {
+        const rows = consents()
+          .filter((c) => c.profile_id === own.id && c.type === type && c.granted_by_user_id === actor)
+          .sort((a, b) => b.granted_at.localeCompare(a.granted_at));
+        const row = rows.find((c) => c.withdrawn_at === null) ?? rows[0];
+        return { type, current: row ? { version: row.version, granted_at: row.granted_at, withdrawn_at: row.withdrawn_at } : null };
+      });
+    },
+
+    async withdrawConsent(type) {
+      const own = ownProfile();
+      if (!own) throw new DataAccessError("not_found", "본인 프로필이 없습니다.");
+      const active = consents().filter(
+        (c) => c.profile_id === own.id && c.type === type && c.granted_by_user_id === actor && c.withdrawn_at === null,
+      );
+      if (active.length === 0) throw new DataAccessError("invalid", "철회할 동의가 없습니다.");
+      const t = now().toISOString();
+      for (const c of active) {
+        c.withdrawn_at = t;
+        audit(actor, own.id, "consent.withdraw", `consent:${type}`);
+      }
+      // F-11-R5: sensitive 철회만 링크·초대 토큰을 즉시 무효화한다(overseas_transfer는 이후 추출만 멈춤)
+      if (type === "sensitive") {
+        for (const link of shareLinks()) {
+          if (link.profile_id === own.id && link.revoked_at === null) {
+            link.revoked_at = t;
+            audit(actor, own.id, "share_link.revoke_auto", `share_link:${link.id}`);
+          }
+        }
+        store.invitations = invitations().filter((i) => !(i.profile_id === own.id && i.accepted_at === null && i.rejected_at === null));
+      }
+      changed();
+    },
+
+    async requestDeletion(scope, profileId) {
+      const t = now().toISOString();
+      if (scope === "profile") {
+        const p = store.profiles.find((x) => x.id === profileId);
+        // can_manage_consent: 정보주체 본인 또는 관리 프로필의 is_manager
+        if (!p || !(p.account_user_id === actor || (p.account_user_id === null && isManager(p.id)))) {
+          throw new DataAccessError("forbidden", "이 프로필의 삭제는 정보주체 본인만 요청할 수 있습니다.");
+        }
+        markProfileDeletion(p, "profile", t);
+        changed();
+        return;
+      }
+      if (scope !== "account") throw new DataAccessError("invalid", "삭제 범위를 확인해 주세요.");
+      // TR-1: 내가 마지막 관리자인 관리 프로필이 있으면 관리자 이전·프로필 삭제가 먼저다(F-11-R3)
+      const lastManagerOf = store.profile_access.some(
+        (a) =>
+          a.user_id === actor &&
+          !a.revoked_at &&
+          a.is_manager &&
+          store.profiles.some((p) => p.id === a.profile_id && p.account_user_id === null && !p.deletion_requested_at) &&
+          !store.profile_access.some((o) => o !== a && o.profile_id === a.profile_id && o.is_manager && !o.revoked_at),
+      );
+      if (lastManagerOf) throw new DataAccessError("invalid", "관리하는 프로필의 관리자를 넘기거나 프로필 삭제를 먼저 요청해 주세요.");
+
+      const own = store.profiles.find((p) => p.account_user_id === actor);
+      if (own) markProfileDeletion(own, "account", t);
+      for (const a of store.profile_access) {
+        if (a.user_id === actor && !a.revoked_at) {
+          a.revoked_at = t;
+          audit(actor, a.profile_id, "profile_access.revoke", `user:${actor}`);
+        }
+      }
+      for (const link of shareLinks()) {
+        if (link.created_by === actor && link.revoked_at === null) {
+          link.revoked_at = t;
+          audit(actor, link.profile_id, "share_link.revoke_auto", `share_link:${link.id}`);
+        }
+      }
+      for (const pref of store.notification_prefs ?? []) if (pref.recipient_user_id === actor) pref.enabled = false;
+      store.push_subscriptions = (store.push_subscriptions ?? []).filter((s) => s.user_id !== actor);
+      const jobs = (store.jobs ??= []);
+      if (!jobs.some((j) => j.kind === "ban_user" && j.user_id === actor)) {
+        jobs.push({
+          id: `job-ban-${randomUUID()}`,
+          kind: "ban_user",
+          document_id: null,
+          page_no: null,
+          user_id: actor,
+          status: "queued",
+          attempts: 0,
+          run_after: t,
+          locked_until: null,
+          last_error_code: null,
+          created_at: t,
+        });
+      }
+      changed();
+    },
+
+    async listDeletionRequests() {
+      const banned = Boolean(store.users.find((u) => u.id === actor)?.banned_at);
+      const accountRequested = (store.jobs ?? []).some((j) => j.kind === "ban_user" && j.user_id === actor);
+      const out: DeletionRequest[] = [];
+      for (const p of store.profiles) {
+        const at = p.deletion_requested_at;
+        if (!at || !(p.account_user_id === actor || isManager(p.id))) continue;
+        const isSelf = p.account_user_id === actor;
+        out.push({
+          profile_id: p.id,
+          display_name: p.display_name,
+          is_self: isSelf,
+          requested_at: at,
+          purge_due_on: kstDate(new Date(Date.parse(at) + DELETION_RETENTION_DAYS * 86_400_000)),
+          login_blocked: isSelf && accountRequested ? banned : null,
+        });
+      }
+      return out.sort((a, b) => b.requested_at.localeCompare(a.requested_at));
     },
   };
 }

@@ -4,6 +4,7 @@
 import { randomUUID } from "node:crypto";
 import type { ObjectStore } from "@/lib/data/repository";
 import { CANDIDATE_LOOKBACK_MS, type NotifyCandidate } from "@/lib/notify/rules";
+import { isConsentWithdrawn } from "@/lib/data/memory";
 import type { DemoExtraction, DemoJob, DemoStore } from "@/lib/data/types";
 import type { BeginResult } from "./extract";
 import type { ClaimedJob, MaskCheckContext, WorkerBackend, WorkerKind } from "./run";
@@ -65,6 +66,7 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
         document_id: j.document_id,
         page_no: j.page_no,
         attempts: j.attempts ?? 1,
+        user_id: j.user_id ?? null,
       }));
     },
 
@@ -243,9 +245,16 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
       const ext = (store.extractions ?? []).find((e) => e.id === extractionId);
       const doc = ext && store.documents.find((d) => d.id === ext.document_id);
       if (!ext || !doc) return { ok: false, reason: "not_found" };
+      // DB precheck_extraction과 같은 순서: 삭제 요청 → 가림 → 동의(F-11-R4, AC-F11-1)
+      const profile = store.profiles.find((p) => p.id === doc.profile_id);
+      if (profile?.deletion_requested_at) return { ok: false, reason: "deletion_requested" };
       const pages = (store.document_pages ?? []).filter((p) => p.document_id === doc.id);
       if (!doc.identifier_masked || pages.some((p) => p.masked_at === null || p.hidden_at !== null)) {
         return { ok: false, reason: "not_masked" };
+      }
+      if (isConsentWithdrawn(store, doc.profile_id, "sensitive")) return { ok: false, reason: "no_sensitive_consent" };
+      if (ext.provider !== "manual" && isConsentWithdrawn(store, doc.profile_id, "overseas_transfer")) {
+        return { ok: false, reason: "no_overseas_consent" };
       }
       return { ok: true, reason: null };
     },
@@ -378,6 +387,15 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
       return true;
     },
 
+    // 시연에는 Auth가 없어 사용자에 차단 시각만 적는다(화면은 이 사용자로 쓸 수 없게 막는다, F-11-R3 ③).
+    async banUser(userId) {
+      const store = access.load();
+      const user = store.users.find((u) => u.id === userId);
+      if (!user) throw new Error("사용자가 없습니다.");
+      user.banned_at ??= now().toISOString();
+      access.save(store);
+    },
+
     // ── 알림(S4-5). DB notify_candidates·claim/finish_notification_delivery(20261224120000_s4_5_push.sql)와 같은 규칙 ──
 
     async notifyCandidates(at) {
@@ -385,10 +403,11 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
       const t = at.getTime();
       const subscribed = new Set((store.push_subscriptions ?? []).map((s) => s.user_id));
       const delivered = new Set((store.notification_deliveries ?? []).map((d) => `${d.dose_id}|${d.kind}|${d.recipient_ref}`));
-      // F-15-R5: 지금 can_view인 수신자만(본인 계정이거나 can_view 권한 행)
+      // F-15-R5: 지금 can_view인 수신자만(본인 계정이거나 철회되지 않은 can_view 권한 행). 삭제 요청 프로필은 뺀다(user_can_view).
       const canView = (profileId: string, userId: string) =>
-        store.profiles.some((p) => p.id === profileId && p.account_user_id === userId) ||
-        store.profile_access.some((a) => a.profile_id === profileId && a.user_id === userId && a.can_view);
+        store.profiles.some((p) => p.id === profileId && !p.deletion_requested_at) &&
+        (store.profiles.some((p) => p.id === profileId && p.account_user_id === userId) ||
+          store.profile_access.some((a) => a.profile_id === profileId && a.user_id === userId && a.can_view && !a.revoked_at));
       const out: NotifyCandidate[] = [];
       for (const dose of store.medication_doses) {
         const st = Date.parse(dose.scheduled_at);
