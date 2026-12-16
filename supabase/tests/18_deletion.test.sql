@@ -182,7 +182,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001
 insert into t_tokens select 'u_f', link_id, token from public.create_share_link('10000000-0000-0000-0000-00000000000f');
 insert into t_tokens select 'u_k', link_id, token from public.create_share_link('10000000-0000-0000-0000-000000000002');
 insert into t_tokens select 'u_u', link_id, token from public.create_share_link('10000000-0000-0000-0000-000000000001');
-insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://push.example.test/u', 'ku', 'au');
+insert into public.push_subscriptions (endpoint, p256dh, auth) values ('https://fcm.googleapis.com/fcm/send/u', 'ku', 'au');
 insert into public.notification_prefs (profile_id, kind, enabled) values ('10000000-0000-0000-0000-00000000000f', 'missed_dose', true);
 select is((select count(*)::int from public.profiles), 3, '요청 전: u는 본인·아버지·아이 프로필 3개를 봄(기준선)');
 select lives_ok($$select public.request_deletion('account')$$, 'F-11-R3 계정 삭제 요청');

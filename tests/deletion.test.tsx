@@ -212,7 +212,7 @@ describe("S5-2 계정 삭제 요청(F-11-R3, AC-F11-3·8)", () => {
     const { pageId } = addExtractingDocument(w, DAD);
     const dadLink = await w.jieun.createShareLink(DAD, { ttlHours: 24, pin: null });
     const myLink = await w.jieun.createShareLink(ME, { ttlHours: 6, pin: null });
-    await w.jieun.addPushSubscription({ endpoint: "https://push.example.test/jieun", p256dh: "k", auth: "a", user_agent_family: null });
+    await w.jieun.addPushSubscription({ endpoint: "https://fcm.googleapis.com/fcm/send/jieun", p256dh: "k", auth: "a", user_agent_family: null });
 
     await w.jieun.requestDeletion("account");
     await w.jieun.requestDeletion("account"); // 멱등
