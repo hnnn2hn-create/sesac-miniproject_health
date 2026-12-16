@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 기준 PRD | `docs/PRD.md` v1.20 (태그 `prd-v1.20`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
+| 기준 PRD | `docs/PRD.md` v1.21 (태그 `prd-v1.21`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
 | 용도 | 개발 세션이 매번 읽는 짧은 명세. PRD(약 9만 토큰)를 통째로 읽지 않고, 여기서 정한 ID만 PRD에서 찾아 읽는다 |
 | 범위 | MVP P0 = **0a 최소 MVP**(PRD 12장 0~5단계, S1~S3 가상 데이터 시연에 필요한 것만) → **0b 베타 준비**(실서류 베타 전 필수, 이전의 버퍼). 0a를 모두 끝낸 뒤 0b를 시작한다. 최소 MVP 조정(2026-12-11)으로 Stage 1에 옮긴 것: 돌봄 분담 보기, 카드 변경 표시·재발급, 방문 진료과 초점, QR, 재가리기, 직접 등록 복약(F-12), 체험 서류, Realtime(PRD 12장 "최소 MVP 조정" 표). **날짜 기한 없음**: 모든 증분이 완료 기준을 통과하면 MVP가 끝난다(PRD 12장, 2026-12-11). 일정 경보는 사용량 기록으로 판단한다(PRD 11.3 R-08). 이 문서는 Stage 0(MVP)의 SPEC이다. Stage 1~12는 착수 때 `docs/stages/STAGE-<n>-SPEC.md`를 같은 형식으로 만든다(PRD 12.1 ST-3). F-15 웹 푸시(복약·보호자 미복용)는 v1.12부터 MVP(S4-5). P1·P2(F-04b·c, F-06·F-08·F-09·F-10, F-14, F-16, F-17, 알림톡)와 Stage 6(미성년 관리 프로필)는 다루지 않는다 |
 | 갱신 | PRD 버전이 오르면 같은 커밋에서 이 문서의 기준 PRD와 영향 받는 증분을 고친다 |
@@ -44,14 +44,14 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | 저장소 | Storage 비공개 `documents` 버킷 1개(기기에서 가린 이미지만, 격리 버킷 없음) | 9장, F-01-R2·R13 |
 | 비동기 | `jobs` 테이블 + 워커 Route Handler(`/api/internal/jobs`), insert 트리거의 pg_net 즉시 호출 + pg_cron 1분 안전망 | 9장, S-01 |
 | 이미지 | 브라우저에서 정규화(HEIC 변환·PDF 페이지 렌더링·EXIF 회전) → canvas에 가림 칠하기 → JPEG 재인코딩(EXIF 없음). 서버 sharp `extract`·`stats`로 가림 확인만 | F-01-R1·R2b·R2c·R3, M-02 |
-| AI | 벤더는 S2-1에서 평가셋으로 측정해 하나로 정한다(Q-07). 후보: Anthropic `messages.parse` + `zodOutputFormat`, OpenAI. SDK 경로를 둘 다 유지하지 않는다 | 9장, 부록 A |
+| AI | 기본은 무료 로컬 모델 Ollama(현재 `qwen3.5:4b`, 비전, CPU)로 평가와 실제 모드 추출 모두(사용자 결정 2026-12-16, Q-07). Anthropic 경로는 선택·비기본, 비용 명시 승인 없이는 실행하지 않는다. 모델을 바꾸면 평가셋 재측정(NFR-17). 실제 모드 호스팅·워커 위치는 Q-48 | 9장, 5.3.4, 부록 A |
 | PDF | `@react-pdf/renderer` `renderToBuffer` + 한글 폰트(S-06). QR(`qrcode`)은 Stage 1 | 9장, 12장 |
 | 실시간 | 3초 폴링만. Realtime `postgres_changes`와 S-05는 Stage 1 | 9장, 12장 |
 | 패키지·점검 | 정확한 버전 고정(범위 기호 금지), `package-lock.json` 커밋, 설치는 `npm ci`. 점검은 로컬 `npm run check`(lint → typecheck → test). 원격 CI·외부 오류 추적·메일 발송은 쓰지 않는다(필요해 보이면 사용자 확인) | 9장, 9.1 PV-1~4 |
 
 라이브러리 API를 쓰기 전에는 Context7로 현재 문서를 확인한다.
 
-**비용·공공데이터 원칙(사용자 지시 2026-12-15).** 유료 결제가 필요한 단계는 빼거나 무료 대체(공개 공공데이터, 로컬 도구, 가짜 응답)로 해결한다. 공공데이터는 로그인·키 없는 파일 다운로드만 쓰고 출처·이용허락은 `eval/SOURCES.md`에 적는다.
+**비용·공공데이터 원칙(사용자 지시 2026-12-15).** 유료 결제가 필요한 단계는 빼거나 무료 대체(공개 공공데이터, 로컬 도구, 오픈 모델, 가짜 응답)로 해결한다(PRD 1.2 P10). 공공데이터는 로그인·키 없는 파일 다운로드만 쓰고 출처·이용허락은 `eval/SOURCES.md`에 적는다.
 
 | 공공데이터 | 쓰임 | 시점 |
 |-----------|------|------|
@@ -150,7 +150,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 완료 기준: 3개 환경 각 5회 수신 여부와 지연을 `docs/verification/S1-5.md`에 기록. iOS 실패 시 Q-01 기본값(앱 내 상태만) 적용을 기록
 - 규모: S
 - 참고: PRD 9.2 S-04(서버 OCR 검출률)는 MVP에서 수행하지 않는다(v1.8). 템플릿 미리 선택은 S1-3, 서버 확인은 S1-4
-- 이월: 시험 코드(`lib/spike/`, `app/dev/push/`, `app/api/dev/push/`, `components/spike/`, `public/push-spike-sw.js`, `tests/push-spike.test.ts`, 환경 변수 `PUSH_SPIKE_SECRET`)는 S4-5에서 지운다. VAPID 키 2개는 S4-5가 그대로 이어 쓸 수 있다. S-07 결과(3개 환경 5/5 통과)를 PRD 9.2 S-07·Q-01에 반영하는 일은 다음 PRD 수정 묶음에 넣는다. S4-5에서 백그라운드(화면 끈 상태) 수신과 실기기 구독 해지 뒤 410을 다시 확인하고, 알림 권한이 차단됐을 때 허용 방법 안내를 둔다
+- 이월: 시험 코드(`lib/spike/`, `app/dev/push/`, `app/api/dev/push/`, `components/spike/`, `public/push-spike-sw.js`, `tests/push-spike.test.ts`, 환경 변수 `PUSH_SPIKE_SECRET`)는 S4-5에서 지운다. VAPID 키 2개는 S4-5가 그대로 이어 쓸 수 있다. S-07 결과(3개 환경 5/5 통과)는 PRD v1.21 9.2 S-07·Q-01에 반영함. S4-5에서 백그라운드(화면 끈 상태) 수신과 실기기 구독 해지 뒤 410을 다시 확인하고, 알림 권한이 차단됐을 때 허용 방법 안내를 둔다
 
 ### 2단계 — S1 처방전 정리
 
@@ -187,7 +187,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: react-pdf 한글 폰트 등록 샘플
 - 완료 기준: 한글 글리프 실렌더링 확인. 실패 시 인쇄용 HTML 기본값으로 정하고 기록
 - 규모: S
-- 이월: Vercel 함수에 폰트 파일 포함 설정·Route Handler PDF 응답, 띄어쓰기 없는 긴 한글 줄바꿈(`registerHyphenationCallback`) → S3-2. PRD 9.2 S-06 결과·Q-03 상태 반영 → 다음 PRD 수정 묶음
+- 이월: Vercel 함수에 폰트 파일 포함 설정·Route Handler PDF 응답, 띄어쓰기 없는 긴 한글 줄바꿈(`registerHyphenationCallback`) → S3-2. PRD 9.2 S-06 결과·Q-03 상태 → PRD v1.21 반영함
 
 #### S3-1 요약 카드 집계와 증상 메모
 - 읽을 PRD: F-04 절(R1~R13, R15. R12 뒷부분·R16은 Stage 1), F-02 절, 6.3 A블록 문구, AC-F04-1·3~5·7~9·13·17, AC-F02-1~3, AC-F12-4 중 증상 메모·자가 보고
@@ -209,8 +209,8 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 완료 기준: 게이트 판정 기록(합성 점추정 95%·실촬영 90%, 합성 300개·실촬영 100개 누락 0건). 미달 시 M-03 착수 여부(서버 OCR 도입이 먼저, 5.2)·직접 가리기 필수 확정을 보고
 - 규모: S
 - 이월(S2-4): 실제 모델 실행은 비용 때문에 사용자 결정으로 제외되어 있다. 사용자가 다시 정하기 전에는 정확도 게이트를 실제 모델 정확도로 판정할 수 없다(가림 누락 측정은 무료로 가능)
-- 이월: 실촬영 20장(D-11b)·식별자 영역 100개(D-12b)는 사용자 인쇄·촬영 뒤 `npm run eval`·`npm run eval:mask`·`npm run gate`로 판정. 실제 모델 정확도는 사용자 결정 뒤. 직접 가리기(영역 위치 확인) 필수화 화면 반영은 PRD 수정 묶음과 가림 화면 담당 증분에서. 무료 로컬 모델(Ollama) 정확도 측정은 권고만(벤더 결정 Q-07과 묶임)
-- 참고(사용자 결정 2026-12-16): D-12b(실촬영 식별자 영역 100개) 누락 0건이 나오기 전까지 직접 가리기 확인은 필수다. 가림 화면은 쪽마다 "가린 곳이 주민번호·이름 등을 모두 덮었는지 확인했어요"를 받아야 보내기가 켜지고, `enqueue_mask_check`·시연 저장소는 `document_pages.mask_confirmed_at`이 없는 쪽을 거부한다(`20261226120000_mask_confirm.sql`). D-12b 통과 뒤 끄는 법(앱 `MASK_CONFIRM_REQUIRED`, DB `private.mask_confirm_required()`)은 `docs/verification/S3-3.md` "사용자 결정 반영(2026-12-16)". PRD 반영(F-01-R2a·SCR-04·NFR-02 문구)은 다음 PRD 수정 묶음
+- 이월: 실촬영 20장(D-11b)·식별자 영역 100개(D-12b)는 사용자 인쇄·촬영 뒤 `npm run eval`·`npm run eval:mask`·`npm run gate`로 판정. 실제 모델 정확도는 사용자 결정 뒤. 직접 가리기(영역 위치 확인) 필수화는 2026-12-16 반영(아래 참고 줄, PRD v1.21). 무료 로컬 모델(Ollama)이 기본 벤더로 결정됨(PRD v1.21 Q-07). 정확도 측정은 로컬 모델로 하고 가짜 추출기는 게이트 PASS가 되지 않는다
+- 참고(사용자 결정 2026-12-16): D-12b(실촬영 식별자 영역 100개) 누락 0건이 나오기 전까지 직접 가리기 확인은 필수다. 가림 화면은 쪽마다 "가린 곳이 주민번호·이름 등을 모두 덮었는지 확인했어요"를 받아야 보내기가 켜지고, `enqueue_mask_check`·시연 저장소는 `document_pages.mask_confirmed_at`이 없는 쪽을 거부한다(`20261226120000_mask_confirm.sql`). D-12b 통과 뒤 끄는 법(앱 `MASK_CONFIRM_REQUIRED`, DB `private.mask_confirm_required()`)은 `docs/verification/S3-3.md` "사용자 결정 반영(2026-12-16)". PRD 반영(F-01-R2a·R2c ③·SCR-04·NFR-02·D-12b·8.2)은 v1.21에서 함
 
 ### 4단계 — S3 가족 복약 더블체크
 
@@ -243,7 +243,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: VAPID 키 설정(Vault·서버 환경 변수), 서비스 워커 `push` 처리, 구독 등록·해지, 알림 설정 화면(SCR-21)과 홈 화면 설치 안내, `notify` 작업(매분, M-09: 복약·미복용·조용한 시간·중복 방지 키), 410 구독 삭제, 권한 철회 시 설정 비활성 트리거, 알림 템플릿(`lib/copy/ko.ts`)과 `npm run check`의 약 이름·명령형 검사
 - 완료 기준: AC-F15-1~8 통과(시각은 가짜 시계로 테스트, 조용한 시간은 보호자 미복용 알림에만), 검증 기록은 `docs/verification/S4-5.md`, 실제 기기 1대 이상에서 미복용 알림 수신 확인
 - 규모: M
-- 이월: 실기기 미복용 알림·백그라운드 수신·실기기 410 확인은 사용자가 검증 기록의 절차로 나중에 한다(사용자 결정 2026-12-16). 화면용 Supabase 저장소(설정·구독), 실제 pg_cron·pg_net 발송 확인, 같은 endpoint를 다른 사용자가 재구독할 때의 definer 함수 → 클라우드 연결 증분. 온보딩 설치 안내 → B-4. 문구 파일 전체 EXP-1 검사 → S5-3. 삭제 요청 프로필 설정 정리·발송 기록 90일 정리 → S5-2·B-1. PRD 9.2 S-07·Q-01 결과와 9장 웹 푸시 행 "Vault" 표현 정리 → 다음 PRD 수정 묶음
+- 이월: 실기기 미복용 알림·백그라운드 수신·실기기 410 확인은 사용자가 검증 기록의 절차로 나중에 한다(사용자 결정 2026-12-16). 화면용 Supabase 저장소(설정·구독), 실제 pg_cron·pg_net 발송 확인, 같은 endpoint를 다른 사용자가 재구독할 때의 definer 함수 → 클라우드 연결 증분. 온보딩 설치 안내 → B-4. 문구 파일 전체 EXP-1 검사 → S5-3. 삭제 요청 프로필 설정 정리·발송 기록 90일 정리 → S5-2·B-1. PRD 9.2 S-07·Q-01 결과와 9장 웹 푸시 행 "Vault" 표현 정리 → PRD v1.21 반영함
 
 ### 5단계 — 안정화·시연
 
@@ -274,6 +274,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 배경: 0a 시연 동안 로그인 화면을 건너뛰도록 시연 계정 자동 로그인과 시드 기반 시연 모드를 넣었다(사용자 결정 2026-12-11, PRD ACC-7). 실서류·실사용자가 들어오는 베타 전에는 반드시 없앤다
 - 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김. UI-1 파일: `seed/`, `scripts/seed.ts`, `lib/demo/`, `lib/data/memory.ts`, `lib/extraction/fake.ts`, `tests/demo-seed.test.ts`·`memory-repository.test.ts`, `lib/supabase/proxy.ts`·`app/home/page.tsx`의 "[MVP 전용]" 분기, `.gitignore`의 `.data/`, `MVP_DEMO_MODE`. UI-2 파일: `lib/demo/session.ts`, `app/demo-actions.ts`, `components/demo/`, `app/settings/page.tsx`의 "[MVP 전용]" 분기, 시연 전용 화면 페이지(`app/documents/new/`·`timeline/`·`card/`·`meds/`·`symptoms/`·`self-reports/`·`family/`·`notifications/` — 실제 구현으로 바꾸거나 삭제), `tests/screens.test.tsx`, `.env.local`의 `MVP_DEMO_MODE=1`. S1-3 파일: `lib/demo/{api,object-store,samples}.ts`, `lib/upload/demo-target.ts`, `app/api/demo/`, `app/dev/s03/`, `components/demo/s03-harness.tsx`, `scripts/{make-samples,verify-s03}.ts`와 `package.json`의 `samples`, `app/api/pages/[id]/url/route.ts`의 "[MVP 전용]" 분기, `lib/data/memory.ts`의 업로드 메서드. S1-4 파일: `lib/worker/demo-backend.ts`, `lib/demo/worker.ts`, `scripts/{purge-stale,verify-s04}.ts`와 `package.json`의 `worker:purge`·`verify:s04`, `lib/data/index.ts`의 `getDemoStoreAccess`, `app/api/internal/jobs/route.ts`의 시연 분기, `app/api/demo/uploads/[documentId]/route.ts`), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
 - 완료 기준: 저장소에서 `MVP_DEMO`·"MVP 전용" 검색 0건, 비로그인 /home 접근 시 /login 이동 테스트 통과
+- 이월(PRD v1.21 6.2, 사용자 결정 2026-12-16): 로컬 모델 추출에는 `overseas_transfer`가 필요 없도록 TR-5·`precheck_extraction`·동의 화면을 외부 API 경로만 검사하게 바꾼다. 실제 모드 로컬 모델의 호스팅·워커 위치(PRD Q-48)를 정하는 클라우드 연결 증분과 함께 하고, B-0 완료 전까지 끝낸다. 그 전까지 코드는 지금처럼 수동 입력이 아닌 모든 추출에 이 동의를 검사한다
 - 규모: S
 
 #### B-1 내보내기와 물리 삭제
