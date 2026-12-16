@@ -106,3 +106,20 @@
     @apply font-sans;
   }
 }
+
+/* 네이티브 progress의 접근성 의미는 유지하고 홈의 색을 적용한다. */
+.home-dose-progress {
+  appearance: none;
+  background: #446b60;
+}
+.home-dose-progress::-webkit-progress-bar {
+  background: #446b60;
+}
+.home-dose-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: #a9dfc3;
+}
+.home-dose-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: #a9dfc3;
+}

@@ -38,7 +38,7 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
 /** 글자가 label인 태그(button·a)의 속성 문자열. */
 function attrsOf(out: string, tag: "button" | "a", label: string): string {
-  const m = new RegExp(`<${tag}([^>]*)>${label}</${tag}>`).exec(out);
+  const m = new RegExp(`<${tag}([^>]*)>${label}</${tag}>`).exec(out.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g, ""));
   if (!m) throw new Error(`<${tag}>${label} 없음`);
   return m[1];
 }
