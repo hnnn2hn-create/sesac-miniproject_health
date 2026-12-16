@@ -31,18 +31,18 @@ insert into public.medication_doses (id, medication_id, scheduled_at) values
 
 -- ── push_subscriptions RLS(본인만, update 없음) ──
 insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values
-  ('00000000-0000-0000-0000-00000000000b', 'https://push.example.test/b', 'kb', 'ab'),
-  ('00000000-0000-0000-0000-00000000000e', 'https://push.example.test/e', 'ke', 'ae');
+  ('00000000-0000-0000-0000-00000000000b', 'https://fcm.googleapis.com/fcm/send/b', 'kb', 'ab'),
+  ('00000000-0000-0000-0000-00000000000e', 'https://fcm.googleapis.com/fcm/send/e', 'ke', 'ae');
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
-select lives_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth, user_agent_family) values ('https://push.example.test/a', 'ka', 'aa', 'chrome')$$,
+select lives_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth, user_agent_family) values ('https://fcm.googleapis.com/fcm/send/a', 'ka', 'aa', 'chrome')$$,
   'push_subscriptions 본인 구독 추가(user_id는 기본값 auth.uid())');
 select is((select count(*)::int from public.push_subscriptions), 1, 'push_subscriptions 본인 것만 보임(b 구독은 안 보임)');
 select throws_ok($$update public.push_subscriptions set p256dh = 'x'$$, '42501', null, 'push_subscriptions update 권한 없음(재구독은 삭제 후 추가)');
 select throws_ok($$insert into public.push_subscriptions (endpoint, p256dh, auth) values ('http://push.example.test/x', 'k', 'a')$$,
   '23514', null, 'push_subscriptions https 주소만');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', true);
-select throws_ok($$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('00000000-0000-0000-0000-00000000000a', 'https://push.example.test/c', 'k', 'a')$$,
+select throws_ok($$insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('00000000-0000-0000-0000-00000000000a', 'https://fcm.googleapis.com/fcm/send/c', 'k', 'a')$$,
   '42501', null, '무관 계정 c는 남의 user_id로 구독을 넣을 수 없음(열 권한)');
 select is((select count(*)::int from public.push_subscriptions), 0, '무관 계정 c는 구독을 하나도 못 봄');
 delete from public.push_subscriptions;
@@ -83,7 +83,7 @@ select is((select array_agg(kind::text || ':' || right(recipient_user_id::text, 
 select is((select profile_name || '/' || has_active_log::text || '/' || quiet_start::text || '~' || quiet_end::text
   from public.notify_candidates('2026-12-16 14:30+09') where kind = 'dose'),
   '본인/false/22:00:00~07:00:00', '후보에는 표시 이름·체크 여부·조용한 시간(기본 22:00~07:00)만, 약 이름 없음');
-insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('00000000-0000-0000-0000-00000000000d', 'https://push.example.test/d', 'kd', 'ad');
+insert into public.push_subscriptions (user_id, endpoint, p256dh, auth) values ('00000000-0000-0000-0000-00000000000d', 'https://fcm.googleapis.com/fcm/send/d', 'kd', 'ad');
 select is((select count(*)::int from public.notify_candidates('2026-12-16 14:30+09')), 4, '구독을 만든 d도 후보가 됨');
 select is((select count(*)::int from public.notify_candidates('2026-12-16 12:29+09')), 0, '예정 시각 전에는 후보 없음');
 select is((select count(*)::int from public.notify_candidates('2026-12-19 01:00+09')), 0, '예정 36시간 뒤에는 후보 없음');
@@ -130,7 +130,7 @@ select is((select enabled from public.notification_prefs where recipient_user_id
   'F-15-R5 철회된 d는 설정을 다시 켤 수 없음(RLS)');
 
 -- ── AC-F15-6: 410 구독 삭제 → 다음 후보에서 빠짐 ──
-delete from public.push_subscriptions where endpoint = 'https://push.example.test/a';
+delete from public.push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/a';
 select ok(not exists (select 1 from public.notify_candidates('2026-12-16 12:31+09') where recipient_user_id = '00000000-0000-0000-0000-00000000000a'),
   'AC-F15-6 구독이 지워진 a는 다음 발송 대상에서 빠짐');
 

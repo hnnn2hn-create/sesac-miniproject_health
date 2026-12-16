@@ -4,6 +4,7 @@ import { buildCard, kstIso } from "@/lib/card/aggregate";
 import { ageOn, kstDate } from "@/lib/date/kst";
 import { canCancelLog, isCheckOpen, isPastCourse, planDoses } from "@/lib/meds/doses";
 import { normalizeScheduleTimes } from "@/lib/meds/regimen";
+import { isAllowedPushEndpoint, MAX_PUSH_SUBSCRIPTIONS } from "@/lib/notify/endpoint";
 import { DEFAULT_ENABLED, DEFAULT_QUIET, isTimeOfDay, NOTIFICATION_KINDS, type NotificationKind } from "@/lib/notify/rules";
 import { isAssignableDepartment } from "@/lib/records/timeline";
 import { CONSENT_VERSIONS } from "@/lib/consent";
@@ -172,10 +173,17 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
     }
   };
 
-  /** profile_access 쓰기 정책(8.5): 그 프로필의 is_manager만. 바꿀 대상은 정보주체가 아닌 철회되지 않은 권한 행. */
+  /**
+   * profile_access 쓰기 정책(8.5): 그 프로필의 is_manager만. 바꿀 대상은 철회되지 않은 권한 행.
+   * 정보주체 본인의 행은 본인만 바꾼다(F-07-R6, 보안 검토 S4-4): 공동 관리자가 정보주체를 낮추거나 거둘 수 없다.
+   */
   const managedGrant = (profileId: string, userId: string) => {
     viewable(profileId);
     if (!isManager(profileId)) throw new DataAccessError("forbidden", "관리자만 가족 권한을 바꿀 수 있습니다.");
+    const subject = store.profiles.find((p) => p.id === profileId)?.account_user_id;
+    if (subject === userId && subject !== actor) {
+      throw new DataAccessError("forbidden", "정보주체 본인의 권한은 본인만 바꿀 수 있습니다.");
+    }
     const grant = activeGrant(profileId, userId);
     if (!grant) throw new DataAccessError("not_found", "가족을 찾을 수 없습니다.");
     return grant;
@@ -1252,11 +1260,19 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
     },
 
     async addPushSubscription(input) {
-      if (!/^https:\/\//.test(input.endpoint) || input.endpoint.length > 2048 || !input.p256dh || !input.auth) {
+      if (!isAllowedPushEndpoint(input.endpoint) || !input.p256dh || !input.auth) {
         throw new DataAccessError("invalid", "알림 구독 정보가 올바르지 않습니다.");
       }
-      // unique(endpoint): 같은 브라우저를 다시 구독하면(다른 시연 사용자로 바꾼 경우 포함) 지우고 다시 넣는다.
-      const subs = (store.push_subscriptions ??= []).filter((s) => s.endpoint !== input.endpoint);
+      // unique(endpoint): 내 구독을 다시 하면 지우고 다시 넣는다. 다른 사용자의 같은 주소는 건드리지 않는다(RLS delete는 본인 것만).
+      const all = (store.push_subscriptions ??= []);
+      if (all.some((s) => s.endpoint === input.endpoint && s.user_id !== actor)) {
+        throw new DataAccessError("invalid", "알림 구독 정보가 올바르지 않습니다.");
+      }
+      const subs = all.filter((s) => s.endpoint !== input.endpoint);
+      // 사용자마다 구독 5개까지(DB 트리거)
+      if (subs.filter((s) => s.user_id === actor).length >= MAX_PUSH_SUBSCRIPTIONS) {
+        throw new DataAccessError("invalid", "알림을 받을 기기는 5개까지입니다.");
+      }
       subs.push({ id: randomUUID(), user_id: actor, created_at: now().toISOString(), ...input });
       store.push_subscriptions = subs;
       changed();

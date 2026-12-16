@@ -10,6 +10,7 @@ import { DataAccessError } from "@/lib/data";
 import { loadDemo } from "@/lib/demo/session";
 import { runDemoNotify } from "@/lib/demo/worker";
 import { MISSED_AFTER_MS } from "@/lib/meds/doses";
+import { isAllowedPushEndpoint, PUSH_ENDPOINT_MAX_LENGTH } from "@/lib/notify/endpoint";
 import { vapidConfig } from "@/lib/notify/vapid";
 
 async function context() {
@@ -37,7 +38,8 @@ export async function saveNotificationPrefsAction(formData: FormData): Promise<v
 }
 
 const subscriptionSchema = z.object({
-  endpoint: z.url({ protocol: /^https$/ }).max(2048),
+  // 브라우저 푸시 서비스 주소만(허용 목록, DB 검사와 같다)
+  endpoint: z.url({ protocol: /^https$/ }).max(PUSH_ENDPOINT_MAX_LENGTH).refine(isAllowedPushEndpoint),
   keys: z.object({ p256dh: z.string().min(1).max(256), auth: z.string().min(1).max(64) }),
 });
 
@@ -56,12 +58,18 @@ export async function subscribePushAction(subscription: unknown): Promise<{ ok: 
   const parsed = subscriptionSchema.safeParse(subscription);
   if (!parsed.success) return { ok: false };
   const ua = (await headers()).get("user-agent") ?? "";
-  await ctx.repo.addPushSubscription({
-    endpoint: parsed.data.endpoint,
-    p256dh: parsed.data.keys.p256dh,
-    auth: parsed.data.keys.auth,
-    user_agent_family: agentFamily(ua),
-  });
+  try {
+    await ctx.repo.addPushSubscription({
+      endpoint: parsed.data.endpoint,
+      p256dh: parsed.data.keys.p256dh,
+      auth: parsed.data.keys.auth,
+      user_agent_family: agentFamily(ua),
+    });
+  } catch (e) {
+    // 다른 사용자의 같은 주소·구독 5개 초과
+    if (e instanceof DataAccessError) return { ok: false };
+    throw e;
+  }
   revalidatePath("/notifications");
   return { ok: true };
 }

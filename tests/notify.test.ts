@@ -15,9 +15,11 @@ import {
   type NotifyCandidate,
   type TemplateId,
 } from "@/lib/notify/rules";
+import { isAllowedPushEndpoint, MAX_PUSH_SUBSCRIPTIONS } from "@/lib/notify/endpoint";
 import { vapidConfig } from "@/lib/notify/vapid";
 import { createDemoWorkerBackend } from "@/lib/worker/demo-backend";
 import { runNotify, type PushSender } from "@/lib/worker/notify";
+import { webPushSender } from "@/lib/worker/push-sender";
 import { runWorker } from "@/lib/worker/run";
 
 const kst = (s: string) => new Date(`${s}+09:00`);
@@ -417,18 +419,107 @@ describe("SCR-21 알림 설정 저장소(8.5 RLS와 같은 규칙)", () => {
     expect((await repoAs(store, SON).getNotificationSettings()).profiles[0].saved).toBe(false);
   });
 
-  it("구독: https만, 같은 endpoint는 지우고 다시 넣고, 삭제는 본인 것만", async () => {
+  it("구독: 허용 목록 주소만, 내 같은 endpoint는 지우고 다시 넣고, 삭제는 본인 것만", async () => {
     const store = makeStore();
     const daughter = repoAs(store, DAUGHTER);
-    await expect(daughter.addPushSubscription({ endpoint: "http://x.test/1", p256dh: "k", auth: "a", user_agent_family: null })).rejects.toMatchObject({
-      code: "invalid",
-    });
-    // 같은 브라우저를 아들이 다시 구독하면 아들 것으로 바뀐다(unique endpoint)
-    await repoAs(store, SON).addPushSubscription({ endpoint: `https://push.example.test/${DAUGHTER}`, p256dh: "k2", auth: "a2", user_agent_family: "chrome" });
-    expect(store.push_subscriptions!.filter((s) => s.endpoint.endsWith(DAUGHTER)).map((s) => s.user_id)).toEqual([SON]);
+    for (const endpoint of ["http://fcm.googleapis.com/fcm/send/1", "https://push.example.test/1", "https://127.0.0.1/1"]) {
+      await expect(daughter.addPushSubscription({ endpoint, p256dh: "k", auth: "a", user_agent_family: null })).rejects.toMatchObject({
+        code: "invalid",
+      });
+    }
+    const mine = "https://fcm.googleapis.com/fcm/send/daughter-1";
+    await daughter.addPushSubscription({ endpoint: mine, p256dh: "k1", auth: "a1", user_agent_family: "chrome" });
+    await daughter.addPushSubscription({ endpoint: mine, p256dh: "k2", auth: "a2", user_agent_family: "chrome" });
+    expect(store.push_subscriptions!.filter((s) => s.endpoint === mine).map((s) => [s.user_id, s.p256dh])).toEqual([[DAUGHTER, "k2"]]);
     await daughter.removePushSubscription(`https://push.example.test/${SON}`);
     expect(store.push_subscriptions!.some((s) => s.endpoint.endsWith(SON))).toBe(true);
-    expect((await daughter.getNotificationSettings()).subscription_count).toBe(0);
+    await daughter.removePushSubscription(`https://push.example.test/${DAUGHTER}`);
+    expect((await daughter.getNotificationSettings()).subscription_count).toBe(1);
+  });
+
+  it("보안 검토: 다른 사용자의 같은 endpoint는 지우지 않고 invalid", async () => {
+    const store = makeStore();
+    const shared = "https://updates.push.services.mozilla.com/wpush/v2/shared";
+    await repoAs(store, DAUGHTER).addPushSubscription({ endpoint: shared, p256dh: "k", auth: "a", user_agent_family: "firefox" });
+    await expect(
+      repoAs(store, SON).addPushSubscription({ endpoint: shared, p256dh: "k2", auth: "a2", user_agent_family: "firefox" }),
+    ).rejects.toMatchObject({ code: "invalid" });
+    expect(store.push_subscriptions!.filter((s) => s.endpoint === shared).map((s) => s.user_id)).toEqual([DAUGHTER]);
+  });
+
+  it("보안 검토: 사용자마다 구독 5개까지(내 것을 다시 넣는 것은 개수에 더하지 않음)", async () => {
+    const store = makeStore();
+    store.push_subscriptions = [];
+    const daughter = repoAs(store, DAUGHTER);
+    const ep = (i: number) => `https://web.push.apple.com/device-${i}`;
+    for (let i = 1; i <= MAX_PUSH_SUBSCRIPTIONS; i += 1) {
+      await daughter.addPushSubscription({ endpoint: ep(i), p256dh: "k", auth: "a", user_agent_family: "safari" });
+    }
+    await daughter.addPushSubscription({ endpoint: ep(1), p256dh: "k9", auth: "a9", user_agent_family: "safari" });
+    await expect(daughter.addPushSubscription({ endpoint: ep(6), p256dh: "k", auth: "a", user_agent_family: "safari" })).rejects.toMatchObject({
+      code: "invalid",
+    });
+    await repoAs(store, SON).addPushSubscription({ endpoint: ep(7), p256dh: "k", auth: "a", user_agent_family: "safari" });
+    expect(store.push_subscriptions!.filter((s) => s.user_id === DAUGHTER)).toHaveLength(MAX_PUSH_SUBSCRIPTIONS);
+  });
+});
+
+describe("보안 검토 S4-5: 푸시 주소 허용 목록·발송 묶음·마감", () => {
+  it("허용 목록: 브라우저 푸시 서비스 주소만, 2048자 이하", () => {
+    for (const ok of [
+      "https://fcm.googleapis.com/fcm/send/abc",
+      "https://updates.push.services.mozilla.com/wpush/v2/abc",
+      "https://web.push.apple.com/abc",
+      "https://api.push.apple.com/abc",
+      "https://wns2-par02p.notify.windows.com/w/?token=abc",
+      `https://fcm.googleapis.com/${"a".repeat(2021)}`,
+    ]) {
+      expect(isAllowedPushEndpoint(ok)).toBe(true);
+    }
+    for (const bad of [
+      "http://fcm.googleapis.com/fcm/send/abc",
+      "https://fcm.googleapis.com",
+      "https://fcm.googleapis.com.evil.test/x",
+      "https://fcm.googleapis.com@evil.test/x",
+      "https://fcm.googleapis.com:8443/x",
+      "https://notify.windows.com/x",
+      "https://169.254.169.254/latest",
+      "https://localhost/x",
+      `https://fcm.googleapis.com/${"a".repeat(2022)}`,
+    ]) {
+      expect(isAllowedPushEndpoint(bad)).toBe(false);
+    }
+  });
+
+  it("발송기는 허용 목록 밖 주소로 보내지 않고 410처럼 다뤄 워커가 구독을 지운다", async () => {
+    const env = setup();
+    const sender = webPushSender({ publicKey: "pub", privateKey: "pri", subject: "mailto:a@b.test" });
+    await expect(sender({ endpoint: "https://127.0.0.1/x", p256dh: "k", auth: "a" }, "{}")).rejects.toMatchObject({ statusCode: 410 });
+    // 시연 구독 주소(push.example.test)는 모두 허용 목록 밖: 네트워크 요청 없이 gone으로 끝나고 지워진다
+    const r = await runNotify(env.backend, sender, { now: () => kst("2026-12-16T14:30:00") });
+    expect(r).toMatchObject({ sent: 0, failed: 0, gone: 2, removedSubscriptions: 2 });
+    expect(env.store.push_subscriptions!.map((s) => s.user_id)).toEqual([FATHER]);
+  });
+
+  it("한 수신자의 구독은 한꺼번에 보내고, 느린 주소는 마감에서 끊고 남은 후보는 다음으로 넘긴다", async () => {
+    const env = setup();
+    const slow = `https://push.example.test/${DAUGHTER}-slow`;
+    env.store.push_subscriptions!.push({ ...env.store.push_subscriptions![1], id: "sub-slow", endpoint: slow });
+    const started: string[] = [];
+    const send: PushSender = (sub) => {
+      started.push(sub.endpoint);
+      return sub.endpoint === slow ? new Promise(() => undefined) : Promise.resolve({ statusCode: 201 });
+    };
+    const t0 = Date.now();
+    const r = await runNotify(env.backend, send, { now: () => kst("2026-12-16T14:30:00"), deadlineMs: 50 });
+    expect(Date.now() - t0).toBeLessThan(2_000);
+    // 딸의 두 구독은 느린 주소를 기다리지 않고 함께 시작했고, 딸에게는 하나라도 갔으니 sent
+    expect(started.filter((e) => e.includes(DAUGHTER))).toHaveLength(2);
+    expect(r.sent).toBe(1);
+    // 마감 뒤에는 새 후보(아들)를 선점하지 않는다 → 다음 분에 다시 후보
+    expect(env.store.notification_deliveries!.filter((x) => x.recipient_ref === SON)).toHaveLength(0);
+    const next = await runNotify(env.backend, async () => ({ statusCode: 201 }), { now: () => kst("2026-12-16T14:31:00") });
+    expect(next.sent).toBe(1);
   });
 });
 

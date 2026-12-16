@@ -134,6 +134,21 @@ describe("S4-4 권한 바꾸기·거두기(F-07-R4·R5, TR-1·TR-2)", () => {
     expect((await w.youngsoo.getProfile(P)).can_edit).toBe(true);
   });
 
+  it("F-07-R6 공동 관리자는 정보주체 본인의 권한을 낮추거나 거두지 못한다(보안 검토)", async () => {
+    const w = world();
+    const jieun = w.store.profile_access.find((a) => a.profile_id === P && a.user_id === "u-jieun")!;
+    jieun.is_manager = true;
+    expect(await code(w.jieun.revokeMember(P, "u-youngsoo"))).toBe("forbidden");
+    expect(await code(w.jieun.setMemberPreset(P, "u-youngsoo", "view"))).toBe("forbidden");
+    const subject = w.store.profile_access.find((a) => a.profile_id === P && a.user_id === "u-youngsoo")!;
+    expect(subject.revoked_at ?? null).toBeNull();
+    expect(subject.is_manager).toBe(true);
+    // 공동 관리자도 다른 가족은 바꾸고, 정보주체는 공동 관리자를 거둘 수 있다
+    await w.jieun.setMemberPreset(P, "u-jihun", "view");
+    await w.youngsoo.revokeMember(P, "u-jieun");
+    expect(await code(w.jieun.getProfile(P))).toBe("not_found");
+  });
+
   it("AC-F07-5 보기 프리셋 사용자의 기록 수정은 거부", async () => {
     const w = world();
     await w.youngsoo.setMemberPreset(P, "u-jieun", "view");
