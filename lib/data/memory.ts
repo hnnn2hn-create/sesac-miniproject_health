@@ -4,6 +4,7 @@ import { buildCard, kstIso } from "@/lib/card/aggregate";
 import { ageOn, kstDate } from "@/lib/date/kst";
 import { canCancelLog, isCheckOpen, isPastCourse, planDoses } from "@/lib/meds/doses";
 import { normalizeScheduleTimes } from "@/lib/meds/regimen";
+import { DEFAULT_ENABLED, DEFAULT_QUIET, isTimeOfDay, NOTIFICATION_KINDS, type NotificationKind } from "@/lib/notify/rules";
 import { isAssignableDepartment } from "@/lib/records/timeline";
 import { CONSENT_VERSIONS } from "@/lib/consent";
 import {
@@ -1200,6 +1201,71 @@ export function createMemoryRepository(store: DemoStore, options: MemoryReposito
       if (typeof inst === "string") doc.institution_name = inst;
       audit("document_confirmed", `document:${doc.id}`);
       changed();
+    },
+
+    // ── 알림(S4-5). 8.5 RLS와 같다: 구독·설정은 본인 것만, 설정은 볼 수 있는 프로필만 ──
+
+    async getNotificationSettings() {
+      const prefs = (store.notification_prefs ?? []).filter((p) => p.recipient_user_id === actor);
+      const profiles = store.profiles.map((p) => access(p.id)).filter((a): a is AccessibleProfile => a !== null);
+      profiles.sort((a, b) => Number(b.is_self) - Number(a.is_self));
+      return {
+        profiles: profiles.map((profile) => {
+          const mine = prefs.filter((p) => p.profile_id === profile.profile.id);
+          const of = (kind: NotificationKind) => mine.find((p) => p.kind === kind);
+          return {
+            profile,
+            dose: of("dose")?.enabled ?? DEFAULT_ENABLED.dose,
+            // 본인 프로필은 미복용 알림을 두지 않는다(F-15-R2 ②는 보호자에게)
+            missed_dose: profile.is_self ? false : (of("missed_dose")?.enabled ?? DEFAULT_ENABLED.missed_dose),
+            quiet_start: mine[0]?.quiet_start ?? DEFAULT_QUIET.start,
+            quiet_end: mine[0]?.quiet_end ?? DEFAULT_QUIET.end,
+            saved: mine.length > 0,
+          };
+        }),
+        subscription_count: (store.push_subscriptions ?? []).filter((s) => s.user_id === actor).length,
+      };
+    },
+
+    async saveNotificationPrefs(profileId, input) {
+      const a = viewable(profileId);
+      if (!isTimeOfDay(input.quiet_start) || !isTimeOfDay(input.quiet_end)) {
+        throw new DataAccessError("invalid", "조용한 시간을 확인해 주세요.");
+      }
+      const prefs = (store.notification_prefs ??= []);
+      for (const kind of NOTIFICATION_KINDS) {
+        const enabled = kind === "missed_dose" && a.is_self ? false : input[kind];
+        const row = prefs.find((p) => p.profile_id === profileId && p.recipient_user_id === actor && p.kind === kind);
+        if (row) Object.assign(row, { enabled, quiet_start: input.quiet_start, quiet_end: input.quiet_end });
+        else
+          prefs.push({
+            id: randomUUID(),
+            profile_id: profileId,
+            recipient_user_id: actor,
+            kind,
+            enabled,
+            quiet_start: input.quiet_start,
+            quiet_end: input.quiet_end,
+          });
+      }
+      changed();
+    },
+
+    async addPushSubscription(input) {
+      if (!/^https:\/\//.test(input.endpoint) || input.endpoint.length > 2048 || !input.p256dh || !input.auth) {
+        throw new DataAccessError("invalid", "알림 구독 정보가 올바르지 않습니다.");
+      }
+      // unique(endpoint): 같은 브라우저를 다시 구독하면(다른 시연 사용자로 바꾼 경우 포함) 지우고 다시 넣는다.
+      const subs = (store.push_subscriptions ??= []).filter((s) => s.endpoint !== input.endpoint);
+      subs.push({ id: randomUUID(), user_id: actor, created_at: now().toISOString(), ...input });
+      store.push_subscriptions = subs;
+      changed();
+    },
+
+    async removePushSubscription(endpoint) {
+      const before = store.push_subscriptions ?? [];
+      store.push_subscriptions = before.filter((s) => !(s.endpoint === endpoint && s.user_id === actor));
+      if (store.push_subscriptions.length !== before.length) changed();
     },
   };
 }

@@ -242,6 +242,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 산출물: VAPID 키 설정(Vault·서버 환경 변수), 서비스 워커 `push` 처리, 구독 등록·해지, 알림 설정 화면(SCR-21)과 홈 화면 설치 안내, `notify` 작업(매분, M-09: 복약·미복용·조용한 시간·중복 방지 키), 410 구독 삭제, 권한 철회 시 설정 비활성 트리거, 알림 템플릿(`lib/copy/ko.ts`)과 `npm run check`의 약 이름·명령형 검사
 - 완료 기준: AC-F15-1~8 통과(시각은 가짜 시계로 테스트, 조용한 시간은 보호자 미복용 알림에만), 검증 기록은 `docs/verification/S4-5.md`, 실제 기기 1대 이상에서 미복용 알림 수신 확인
 - 규모: M
+- 이월: 실기기 미복용 알림·백그라운드 수신·실기기 410 확인은 사용자가 검증 기록의 절차로 나중에 한다(사용자 결정 2026-12-16). 화면용 Supabase 저장소(설정·구독), 실제 pg_cron·pg_net 발송 확인, 같은 endpoint를 다른 사용자가 재구독할 때의 definer 함수 → 클라우드 연결 증분. 온보딩 설치 안내 → B-4. 문구 파일 전체 EXP-1 검사 → S5-3. 삭제 요청 프로필 설정 정리·발송 기록 90일 정리 → S5-2·B-1. PRD 9.2 S-07·Q-01 결과와 9장 웹 푸시 행 "Vault" 표현 정리 → 다음 PRD 수정 묶음
 
 ### 5단계 — 안정화·시연
 
@@ -333,7 +334,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 | S4-2 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행). 3초 폴링(router.refresh, 화면 보일 때만), 놓침은 조회 때 계산, 체크는 예정 2시간 전부터·active 약만, 취소는 본인 30분·canceled_at = now()(TR-7). 범용 TR-7 트리거 1개(invoker) 5개 표. answer_medication_recheck·stop_medication(미래 dose 정리, 감사). S4-1 검토 6건 반영(schedules 직접 쓰기 회수, 취소만 된 미래 dose 삭제, PRN은 확정 때 저장·불일치 거부, extend_doses 약별 예외+ops_alerts). 시연 두 계정은 /meds "지금 사용하는 사람"(쿠키, 로그인 아님), 실제 브라우저 2개 5회 최대 1.99초. 새 패키지 없음. 시연 데이터 보려면 npm run seed. 검증 기록 docs/verification/S4-2.md |
 | S4-3 | — | | | | 결번: 최소 MVP 조정으로 F-12 Stage 1(2026-12-11) |
 | S4-4 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). v1.12: 관리 프로필 Stage 6, L→M. 최소 MVP 조정: 관리 요청 0b B-2·돌봄 분담 Stage 1, M→S. invitations(kind enum, 0a는 access만, 토큰 해시·72시간·1회)·consent_requests·RLS, create/get/accept_invitation·resolve_consent_request, TR-2 트리거(링크 폐기·감사), S3-2 이월(편집 잃은 생성자 링크 조회·해제 차단), S4-2 검토(편집 잃은 사람의 체크 취소 차단). `/family` 초대·프리셋·거두기·동의, `/invite/[token]` 수락(시연 사용자 바꾸기, 시드에 박수진 추가). card-parity 준비 시간 제한 120초. 새 패키지 없음. 검증 기록 docs/verification/S4-4.md |
-| S4-5 | M | | | | v1.12 신규: F-15 웹 푸시 |
+| S4-5 | M | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 실기기 미복용 알림 수신은 사용자 결정으로 뒤로 미룸: 절차는 검증 기록). push_subscriptions·notification_prefs·notification_deliveries·RLS, 권한 철회 트리거(profile_access update·delete → enabled false), job_kind notify + pg_cron 매분 `enqueue_notify`, 워커 함수 3개(service_role). M-09 시각 판정은 앱 순수 함수(`lib/notify/rules.ts`), 발송은 워커 notify 작업(선점 뒤 발송, 실패 1회 재시도, 410·404 구독 삭제). VAPID는 서버 환경 변수만(Vault 불필요). SCR-21 실제 동작·설치·차단 안내, `public/sw.js`, 시연 전용 판정 버튼. S1-5 스파이크 파일 삭제. 템플릿 검사(AC-F15-3)·`lib/copy/banned-phrases.ts`. 헤드리스 Chrome으로 구독·FCM 발송 확인. 새 패키지 없음. 검증 기록 docs/verification/S4-5.md |
 | S5-1 | S | (/cost 값 기입) | (/cost 값 기입) | 1 | 완료(추천안으로 진행, 한 번 끊긴 뒤 이어서). issue_reports(값 열 없음)·RLS(select만)·`report_issue`(viewable이면 보기 전용도, masking_miss면 같은 트랜잭션 hidden_at, 감사·ops_alerts 1건). 숨긴 페이지는 기존 can_view_page가 본인·is_manager 포함 누구에게도 안 줌. 신고 버튼은 SCR-07 원본 창 안(준비 중 버튼 제거), SCR-04 버튼은 이월. card-parity 준비 시간 한도 120초. 새 패키지 없음. 검증 기록 docs/verification/S5-1.md |
 | S5-2 | M | | | | |
 | S5-3 | M | | | | |

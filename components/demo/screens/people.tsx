@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
-import type { AccessibleProfile, InvitationSummary, PendingConsentRequest, ProfileMember, SubjectConsent } from "@/lib/data/types";
+import type { ReactNode } from "react";
+import type { AccessibleProfile, InvitationSummary, NotificationSettings, PendingConsentRequest, ProfileMember, SubjectConsent } from "@/lib/data/types";
 import { InviteCreateForm, type CreateInviteAction } from "../invite-create-form";
 import { SubjectConsentForm } from "../subject-consent-form";
 import { Card, Notice, PageTitle, Section, SoonButton } from "../ui";
@@ -171,21 +172,85 @@ export function SettingsScreen() {
   );
 }
 
-export function NotificationsScreen() {
-  const toggles = [ko.demo.notifications.dose, ko.demo.notifications.missed, ko.demo.notifications.quiet];
+const checkClass = "size-5 accent-teal-700";
+const timeClass = "rounded-md border border-slate-300 px-2 py-1 text-base";
+
+/** SCR-21 알림 설정(F-15-R1·R3·R8): 프로필·종류별 켜기, 조용한 시간, 이 기기 구독과 설치 안내. */
+export function NotificationsScreen({
+  settings,
+  publicKey,
+  notice,
+  save,
+  device,
+  demoRun,
+}: {
+  settings: NotificationSettings;
+  publicKey: string | null;
+  notice: string | null;
+  save: (formData: FormData) => Promise<void>;
+  /** 이 기기 구독(클라이언트 부품). 화면 테스트에서는 비울 수 있다. */
+  device?: ReactNode;
+  demoRun?: ReactNode;
+}) {
+  const t = ko.demo.notifications;
   return (
     <>
-      <PageTitle title={ko.demo.notifications.title} back="/settings" />
-      <p>{ko.demo.notifications.intro}</p>
-      <ul className="flex flex-col gap-2">
-        {toggles.map((t) => (
-          <li key={t} className="flex min-h-12 items-center justify-between rounded-lg border p-3">
-            <span>{t}</span>
-            <span className="text-muted-foreground">{ko.demo.soon}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="rounded-lg bg-muted p-4 text-muted-foreground">{ko.demo.notifications.install}</p>
+      <PageTitle title={t.title} back="/settings" />
+      <Notice message={notice} />
+      <p>{t.intro}</p>
+      {settings.profiles.map((s) => {
+        const id = `notify-${s.profile.profile.id}`;
+        return (
+          <Section key={id} id={id} title={t.profileSection(s.profile.profile.display_name)}>
+            <form action={save} className="flex flex-col gap-3 rounded-lg border p-4">
+              <input type="hidden" name="profileId" value={s.profile.profile.id} />
+              <label className="flex min-h-12 items-center justify-between gap-3">
+                <span>{t.dose}</span>
+                <input type="checkbox" name="dose" defaultChecked={s.dose} className={checkClass} />
+              </label>
+              {s.profile.is_self ? (
+                <p className="text-muted-foreground">{t.selfHint}</p>
+              ) : (
+                <>
+                  <label className="flex min-h-12 items-center justify-between gap-3">
+                    <span>{t.missed}</span>
+                    <input type="checkbox" name="missed_dose" defaultChecked={s.missed_dose} className={checkClass} />
+                  </label>
+                  <fieldset className="flex flex-col gap-2">
+                    <legend>{t.quiet}</legend>
+                    <div className="flex items-center gap-3">
+                      <label className="flex items-center gap-2">
+                        {t.quietStart}
+                        <input type="time" name="quiet_start" defaultValue={s.quiet_start} required className={timeClass} />
+                      </label>
+                      <label className="flex items-center gap-2">
+                        {t.quietEnd}
+                        <input type="time" name="quiet_end" defaultValue={s.quiet_end} required className={timeClass} />
+                      </label>
+                    </div>
+                  </fieldset>
+                </>
+              )}
+              {s.profile.is_self && (
+                <>
+                  <input type="hidden" name="quiet_start" value={s.quiet_start} />
+                  <input type="hidden" name="quiet_end" value={s.quiet_end} />
+                </>
+              )}
+              <Button type="submit">{t.save}</Button>
+            </form>
+          </Section>
+        );
+      })}
+      <Section id="notify-device" title={t.device}>
+        <p className="text-muted-foreground">{t.subscriptionCount(settings.subscription_count)}</p>
+        {device ?? (!publicKey && <p className="rounded-lg bg-warning p-4 text-warning-foreground">{t.notConfigured}</p>)}
+      </Section>
+      {demoRun && (
+        <Section id="notify-demo" title={t.demoRun}>
+          {demoRun}
+        </Section>
+      )}
     </>
   );
 }

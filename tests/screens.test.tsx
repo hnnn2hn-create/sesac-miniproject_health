@@ -266,8 +266,15 @@ describe("UI-2 화면별 렌더링", () => {
     expect(out).toContain("김지훈 · 아들");
   });
 
-  it("SCR-19·21 설정·알림 설정", () => {
+  it("SCR-19·21 설정·알림 설정", async () => {
     expect(html(<SettingsScreen />)).toContain(ko.demo.settings.demoData);
-    expect(html(<NotificationsScreen />)).toContain(ko.demo.notifications.missed);
+    const ctx = await setup();
+    const settings = await ctx.repo.getNotificationSettings();
+    const out = html(<NotificationsScreen settings={settings} publicKey={null} notice={null} save={noop} />);
+    expect(out).toContain(ko.demo.notifications.missed);
+    expect(out).toContain(ko.demo.notifications.notConfigured);
+    // 가족 프로필은 F-15-R2 기본값(미복용 켬, 복약 꺼짐)으로 보인다
+    expect(out).toMatch(/name="missed_dose" checked=""/);
+    expect(out).not.toMatch(/name="dose" checked=""/);
   });
 });

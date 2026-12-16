@@ -164,7 +164,7 @@ export type NewDocumentPage = Pick<
 /** PRD 8.2 jobs(값·본문 없음). 시연 저장소가 넣고 lib/worker가 처리한다. S1-3 상태 파일에는 뒤 4개 열이 없을 수 있다. */
 export type DemoJob = {
   id: string;
-  kind: "mask_check" | "extract" | "purge_stale_upload";
+  kind: "mask_check" | "extract" | "purge_stale_upload" | "notify";
   document_id: string | null;
   page_no: number | null;
   status: "queued" | "running" | "done" | "failed";
@@ -368,7 +368,66 @@ export type DemoStore = {
   consent_requests?: ConsentRequest[];
   /** S5-1에서 추가: 신고(F-13). */
   issue_reports?: IssueReport[];
+  /** S4-5에서 추가: 웹 푸시 구독·알림 설정·발송 기록(F-15). 발송 기록에 약 이름·본문은 없다. */
+  push_subscriptions?: PushSubscriptionRow[];
+  notification_prefs?: NotificationPref[];
+  notification_deliveries?: NotificationDelivery[];
 };
+
+/** PRD 8.2 push_subscriptions. 재구독은 삭제 후 추가(update 없음). */
+export type PushSubscriptionRow = {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent_family: string | null;
+  created_at: string;
+};
+
+export type NewPushSubscription = Pick<PushSubscriptionRow, "endpoint" | "p256dh" | "auth" | "user_agent_family">;
+
+export type NotificationKindName = "dose" | "missed_dose";
+
+/** PRD 8.2 notification_prefs. 수신자 본인이 프로필·종류별로 정한다(F-15-R3). quiet는 KST HH:MM. */
+export type NotificationPref = {
+  id: string;
+  profile_id: string;
+  recipient_user_id: string;
+  kind: NotificationKindName;
+  enabled: boolean;
+  quiet_start: string;
+  quiet_end: string;
+};
+
+/** PRD 8.2 notification_deliveries. 시연 저장소는 가명 대신 사용자 ID를 recipient_ref에 둔다. */
+export type NotificationDelivery = {
+  id: string;
+  dose_id: string;
+  kind: NotificationKindName;
+  recipient_ref: string;
+  channel: "web_push";
+  template_id: string;
+  status: "pending" | "sent" | "failed" | "gone";
+  scheduled_for: string;
+  sent_at: string | null;
+  latency_ms: number | null;
+};
+
+/** 알림 설정 화면(SCR-21) 재료: 볼 수 있는 프로필마다 설정(저장 전이면 기본값). */
+export type NotificationSettings = {
+  profiles: {
+    profile: AccessibleProfile;
+    dose: boolean;
+    missed_dose: boolean;
+    quiet_start: string;
+    quiet_end: string;
+    saved: boolean;
+  }[];
+  subscription_count: number;
+};
+
+export type NotificationPrefsInput = { dose: boolean; missed_dose: boolean; quiet_start: string; quiet_end: string };
 
 /** 확인 화면(SCR-05)이 읽는 서류 1건의 추출 결과와 판정 재료. */
 export type ReviewData = {

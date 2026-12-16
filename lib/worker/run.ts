@@ -5,9 +5,10 @@ import { documentObjectPath, MAX_PAGES } from "@/lib/upload/limits";
 import type { Extractor } from "@/lib/extraction/provider";
 import { type ExtractionBackend, ExtractJobError, type ExtractOutcome, runExtract } from "./extract";
 import { checkPage, type FailureCode, type PageForCheck, type RejectReason } from "./mask-check";
+import { type NotifyBackend, type PushSender, runNotify } from "./notify";
 
-/** 워커가 처리하는 작업(S1-4 가림 확인·정리, S2-1 서류 단위 추출). */
-export const WORKER_KINDS = ["mask_check", "extract", "purge_stale_upload"] as const;
+/** 워커가 처리하는 작업(S1-4 가림 확인·정리, S2-1 서류 단위 추출, S4-5 알림 발송). */
+export const WORKER_KINDS = ["mask_check", "extract", "purge_stale_upload", "notify"] as const;
 export type WorkerKind = (typeof WORKER_KINDS)[number];
 
 /** 작업당 시도 횟수 상한(E3: 1회 재시도). */
@@ -28,7 +29,7 @@ export type MaskCheckContext = {
   page: (PageForCheck & { storage_path: string }) | null;
 };
 
-export interface WorkerBackend extends ExtractionBackend {
+export interface WorkerBackend extends ExtractionBackend, NotifyBackend {
   /** claim_jobs: for update skip locked + locked_until 5분 선점, attempts + 1. */
   claimJobs(limit: number, kinds: readonly WorkerKind[]): Promise<ClaimedJob[]>;
   /** 가림 확인할 페이지와 서류 상태. 서류가 없으면 null. */
@@ -53,6 +54,7 @@ export type JobOutcome =
   | `rejected:${RejectReason}`
   | "skipped"
   | "purged"
+  | "notified"
   | ExtractOutcome
   | "retry"
   | "failed";
@@ -75,6 +77,10 @@ export type RunOptions = {
    * 넘기지 않은 실행은 추출 작업을 집지 않는다(대기로 남겨 다음 실행이 처리).
    */
   extractor?: Extractor;
+  /** 웹 푸시 발송기(F-15). VAPID 키가 없으면 넘기지 않는다: 그때 notify 작업은 발송 기록 없이 끝난다(skipped). */
+  pushSender?: PushSender;
+  /** notify 판정 시각(테스트의 가짜 시계). 기본은 지금. */
+  clock?: () => Date;
 };
 
 /** 서류의 페이지 객체 경로 전부(행이 없는 고아 객체까지 지우려고 1~10쪽 모두). */
@@ -127,6 +133,13 @@ async function processJob(backend: WorkerBackend, job: ClaimedJob, options: RunO
     if (job.kind === "extract") {
       if (!options.extractor) throw new JobError("no_extractor");
       return await runExtract(backend, options.extractor, job.id);
+    }
+    if (job.kind === "notify") {
+      if (options.pushSender) {
+        await runNotify(backend, options.pushSender, { now: options.clock ?? (() => new Date()) });
+      }
+      await backend.completeJob(job.id);
+      return options.pushSender ? "notified" : "skipped";
     }
     return await runPurge(backend, job);
   } catch (e) {

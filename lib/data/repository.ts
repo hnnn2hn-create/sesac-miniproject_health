@@ -21,7 +21,10 @@ import type {
   MedicationDetail,
   MedicationLog,
   NewDocumentPage,
+  NewPushSubscription,
   NewSelfReport,
+  NotificationPrefsInput,
+  NotificationSettings,
   NewSymptom,
   ProfileMember,
   ReviewData,
@@ -207,6 +210,16 @@ export interface Repository {
    * 필드 확인 값·서류 confirmed. 충돌·오류가 남은 계획, 다른 프로필 약 병합은 invalid.
    */
   confirmDocument(input: ConfirmInput): Promise<void>;
+
+  // ── 알림(S4-5, F-15, 8.5 push_subscriptions·notification_prefs) ──
+  /** 현재 사용자가 볼 수 있는 프로필마다 본인의 알림 설정(저장 전이면 F-15-R2 기본값)과 본인 구독 수. */
+  getNotificationSettings(): Promise<NotificationSettings>;
+  /** 수신자 = 현재 사용자. can_view 필요(볼 수 없으면 not_found). 시각은 HH:MM(아니면 invalid). 두 종류 행을 함께 저장한다. */
+  saveNotificationPrefs(profileId: string, input: NotificationPrefsInput): Promise<void>;
+  /** 본인 구독 추가. 같은 endpoint가 있으면 지우고 다시 넣는다(update 없음, 8.5). https 주소만(아니면 invalid). */
+  addPushSubscription(input: NewPushSubscription): Promise<void>;
+  /** 본인 구독만 지운다(없으면 아무 일 없음). */
+  removePushSubscription(endpoint: string): Promise<void>;
 }
 
 export type ConfirmInput = {

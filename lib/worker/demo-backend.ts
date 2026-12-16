@@ -1,7 +1,9 @@
 // [MVP 전용 — 0b B-0에서 삭제] 시연 저장소(.data/demo-store.json + 내 컴퓨터 폴더)용 워커 저장소.
 // supabase/migrations/20261215120000_s1_4_jobs_worker.sql의 워커 함수와 같은 규칙으로 동작한다.
 // 각 메서드는 읽기·바꾸기·저장을 await 없이 한 번에 해서, 같은 서버 안에서 워커가 동시에 돌아도 한 작업은 한 번만 집힌다.
+import { randomUUID } from "node:crypto";
 import type { ObjectStore } from "@/lib/data/repository";
+import { CANDIDATE_LOOKBACK_MS, type NotifyCandidate } from "@/lib/notify/rules";
 import type { DemoExtraction, DemoJob, DemoStore } from "@/lib/data/types";
 import type { BeginResult } from "./extract";
 import type { ClaimedJob, MaskCheckContext, WorkerBackend, WorkerKind } from "./run";
@@ -374,6 +376,89 @@ export function createDemoWorkerBackend(access: DemoStoreAccess): WorkerBackend 
       store.jobs = (store.jobs ?? []).filter((j) => j.document_id !== documentId);
       access.save(store);
       return true;
+    },
+
+    // ── 알림(S4-5). DB notify_candidates·claim/finish_notification_delivery(20261224120000_s4_5_push.sql)와 같은 규칙 ──
+
+    async notifyCandidates(at) {
+      const store = access.load();
+      const t = at.getTime();
+      const subscribed = new Set((store.push_subscriptions ?? []).map((s) => s.user_id));
+      const delivered = new Set((store.notification_deliveries ?? []).map((d) => `${d.dose_id}|${d.kind}|${d.recipient_ref}`));
+      // F-15-R5: 지금 can_view인 수신자만(본인 계정이거나 can_view 권한 행)
+      const canView = (profileId: string, userId: string) =>
+        store.profiles.some((p) => p.id === profileId && p.account_user_id === userId) ||
+        store.profile_access.some((a) => a.profile_id === profileId && a.user_id === userId && a.can_view);
+      const out: NotifyCandidate[] = [];
+      for (const dose of store.medication_doses) {
+        const st = Date.parse(dose.scheduled_at);
+        if (st > t || st <= t - CANDIDATE_LOOKBACK_MS) continue;
+        const med = store.medications.find((m) => m.id === dose.medication_id);
+        if (!med || med.status !== "active") continue;
+        const profile = store.profiles.find((p) => p.id === med.profile_id);
+        if (!profile) continue;
+        const hasActiveLog = store.medication_logs.some((l) => l.dose_id === dose.id && l.canceled_at === null);
+        for (const pref of store.notification_prefs ?? []) {
+          if (pref.profile_id !== profile.id || !pref.enabled) continue;
+          if (!subscribed.has(pref.recipient_user_id) || !canView(profile.id, pref.recipient_user_id)) continue;
+          if (delivered.has(`${dose.id}|${pref.kind}|${pref.recipient_user_id}`)) continue;
+          out.push({
+            dose_id: dose.id,
+            profile_id: profile.id,
+            profile_name: profile.display_name,
+            scheduled_at: dose.scheduled_at,
+            has_active_log: hasActiveLog,
+            kind: pref.kind,
+            recipient_user_id: pref.recipient_user_id,
+            quiet_start: pref.quiet_start,
+            quiet_end: pref.quiet_end,
+          });
+        }
+      }
+      return out;
+    },
+
+    async claimDelivery(input) {
+      const store = access.load();
+      const deliveries = (store.notification_deliveries ??= []);
+      if (deliveries.some((d) => d.dose_id === input.dose_id && d.kind === input.kind && d.recipient_ref === input.recipient_user_id)) {
+        return null;
+      }
+      const id = randomUUID();
+      deliveries.push({
+        id,
+        dose_id: input.dose_id,
+        kind: input.kind,
+        recipient_ref: input.recipient_user_id,
+        channel: "web_push",
+        template_id: input.template_id,
+        status: "pending",
+        scheduled_for: input.scheduled_for.toISOString(),
+        sent_at: null,
+        latency_ms: null,
+      });
+      access.save(store);
+      return id;
+    },
+
+    async finishDelivery(id, status, sentAt, latencyMs) {
+      const store = access.load();
+      const d = (store.notification_deliveries ?? []).find((x) => x.id === id);
+      if (!d) return;
+      Object.assign(d, { status, sent_at: sentAt?.toISOString() ?? null, latency_ms: latencyMs });
+      access.save(store);
+    },
+
+    async pushSubscriptions(userId) {
+      return (access.load().push_subscriptions ?? [])
+        .filter((s) => s.user_id === userId)
+        .map((s) => ({ endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }));
+    },
+
+    async deletePushSubscription(endpoint) {
+      const store = access.load();
+      store.push_subscriptions = (store.push_subscriptions ?? []).filter((s) => s.endpoint !== endpoint);
+      access.save(store);
     },
   };
 }

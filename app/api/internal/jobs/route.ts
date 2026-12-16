@@ -5,6 +5,8 @@ import { isDemoMode } from "@/lib/demo/mode";
 import { createDemoWorkerBackend } from "@/lib/worker/demo-backend";
 import { workerExtractor } from "@/lib/worker/extractor";
 import { handleWorkerRequest } from "@/lib/worker/http";
+import { vapidConfig } from "@/lib/notify/vapid";
+import { webPushSender } from "@/lib/worker/push-sender";
 import { createSupabaseWorkerBackend } from "@/lib/worker/supabase-backend";
 
 export const runtime = "nodejs";
@@ -12,9 +14,11 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  // 알림 발송(F-15): VAPID 키가 있을 때만 발송기를 넘긴다(없으면 notify 작업은 skipped).
+  const vapid = vapidConfig(process.env, new URL(request.url).origin);
   return handleWorkerRequest(request, {
     secret: process.env.WORKER_SECRET,
     backend: () => (isDemoMode() ? createDemoWorkerBackend(getDemoStoreAccess()) : createSupabaseWorkerBackend()),
-    options: { extractor: workerExtractor() },
+    options: { extractor: workerExtractor(), pushSender: vapid ? webPushSender(vapid) : undefined },
   });
 }

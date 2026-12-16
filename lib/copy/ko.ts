@@ -38,6 +38,7 @@ export const ko = {
     missingStore: "시연 데이터가 없습니다. 터미널에서 npm run seed를 실행한 뒤 새로고침하세요.",
     notices: {
       checked: "복약을 체크했습니다.",
+      notify_saved: "알림 설정을 저장했습니다.",
       canceled: "체크를 취소했습니다.",
       symptom_saved: "증상 메모를 저장했습니다.",
       self_report_saved: "자가 보고를 저장했습니다.",
@@ -540,11 +541,35 @@ export const ko = {
     },
     notifications: {
       title: "알림 설정",
-      intro: "복약 시각과, 가족이 복약을 놓쳤을 때 알려 드립니다.",
-      dose: "복약 알림",
-      missed: "미복용 알림(예정 시각 2시간 뒤)",
-      quiet: "조용한 시간",
-      install: "아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다.",
+      intro: "복약 시각과, 가족이 복약을 놓쳤을 때 알려 드립니다. 알림에는 약 이름을 넣지 않습니다.",
+      dose: "복약 알림(예정 시각)",
+      missed: "미복용 알림(예정 시각 2시간 뒤까지 체크가 없을 때 1회)",
+      quiet: "조용한 시간(미복용 알림만 미뤘다가 끝나는 시각에 1회)",
+      quietStart: "시작",
+      quietEnd: "끝",
+      save: "저장",
+      saved: "알림 설정을 저장했습니다.",
+      profileSection: (name: string) => `${name}님의 복약`,
+      selfHint: "본인 복약 알림은 조용한 시간과 상관없이 예정 시각에 옵니다.",
+      device: "이 기기에서 받기",
+      deviceOn: "이 기기에서 알림을 받고 있습니다.",
+      deviceOff: "이 기기는 아직 알림을 받지 않습니다.",
+      subscribe: "이 기기에서 알림 받기",
+      unsubscribe: "이 기기 알림 끄기",
+      subscriptionCount: (n: number) => `알림 받는 기기 ${n}대`,
+      unsupported: "이 브라우저는 웹 푸시 알림을 지원하지 않습니다.",
+      notConfigured: "서버에 알림 발송 키(VAPID)가 아직 없어 알림을 켤 수 없습니다.",
+      blocked:
+        "알림이 차단되어 있습니다. 브라우저 주소창 왼쪽의 사이트 정보 → 알림 → 허용으로 바꾼 뒤 이 화면을 새로고침해 주세요. 휴대폰은 설정 → 알림에서 브라우저(또는 홈 화면의 건강내비)의 알림을 켜 주세요.",
+      failed: "알림을 켜지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+      install:
+        "아이폰은 Safari에서 공유 → '홈 화면에 추가'를 한 뒤, 홈 화면의 건강내비 아이콘으로 열어야 알림을 받을 수 있습니다.",
+      installed: "홈 화면 앱으로 열려 있습니다.",
+      demoRun: "시연 전용: 알림 판정 실행",
+      demoRunHint: "시연 모드에는 1분마다 도는 예약 작업이 없어 이 버튼으로 판정을 한 번 돌립니다.",
+      demoRunNow: "지금 시각으로 판정",
+      demoRunMissed: "2시간 뒤로 가정하고 미복용만 판정",
+      demoRunResult: (sent: number, gone: number) => `보낸 알림 ${sent}건, 만료되어 지운 구독 ${gone}건`,
     },
   },
   consent: {
@@ -573,30 +598,16 @@ export const ko = {
     granted: "동의를 저장했습니다.",
     back: "내 건강 기록으로",
   },
-  /** [MVP 전용 — S-07 스파이크, S4-5 본 구현 때 삭제] 웹 푸시 시험 화면(/dev/push). */
-  devPush: {
-    title: "웹 푸시 시험 (S-07)",
-    intro: "시험용 화면입니다. 알림을 켜고 5번 보내기를 누른 뒤 앱을 닫거나 화면을 잠가 주세요.",
-    env: "지금 환경",
-    standalone: "홈 화면 앱으로 열림",
-    browser: "브라우저 탭으로 열림",
-    unsupported: "이 브라우저는 웹 푸시를 지원하지 않습니다. 아이폰은 Safari에서 '홈 화면에 추가'한 뒤 그 아이콘으로 여세요.",
-    permission: (state: string) => `알림 권한: ${state}`,
-    subscribed: "알림 받을 준비가 됐습니다.",
-    notSubscribed: "아직 알림을 켜지 않았습니다.",
-    password: "시험 비밀번호",
-    subscribe: "1. 알림 켜기",
-    sendFive: "2. 5번 보내기",
-    scheduled: "10초 뒤부터 10초 간격으로 5번 보냅니다. 지금 앱을 닫거나 화면을 잠가 주세요.",
-    refresh: "받은 기록 새로고침",
-    clear: "기록 지우기",
-    gone: "3. 구독 끊고 410 확인",
-    goneResult: (code: string) => `구독을 끊은 뒤 보낸 결과: ${code} (410 또는 404면 정상)`,
-    denied: "알림 권한이 거부됐습니다. 브라우저·휴대폰 설정에서 이 사이트의 알림을 허용해 주세요.",
-    failed: (code: string) => `실패했습니다: ${code}`,
-    logTitle: "받은 기록",
-    logEmpty: "아직 받은 알림이 없습니다.",
-    columns: { run: "회차", n: "번호", raw: "지연(보정 전)", corrected: "지연(시계 보정)" },
+  /**
+   * 알림 템플릿(F-15-R6, 6.4 EXP-4). 자리표시자는 {name}(프로필 표시 이름)·{time}(HH:MM)·{slot}(때)만 쓴다.
+   * 약 이름·질환명·기관명·명령형 어미를 넣지 않는다(tests/notify.test.ts AC-F15-3이 검사). 미복용 알림은 잠금 화면에 보이므로 시각을 넣지 않는다.
+   */
+  notify: {
+    templates: {
+      dose_v1: { title: "건강내비", body: "{name}님의 {time} 복약 시간이에요" },
+      missed_dose_v1: { title: "건강내비", body: "{name}님의 {slot} 복약 체크가 아직 없어요" },
+    },
+    slots: { morning: "아침", lunch: "점심", evening: "저녁", bedtime: "취침" },
   },
   // 공개 요약 카드(PUB-01, /s/[token]). 받은 사람(의사·약사)이 본다. 차단 화면에는 카드·이름을 보이지 않는다.
   publicCard: {

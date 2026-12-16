@@ -4,6 +4,7 @@
 // 실제 프로젝트 연결 확인(S-01)은 클라우드 연결 증분에서 한다.
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { NotifyCandidate } from "@/lib/notify/rules";
 import type { BeginResult } from "./extract";
 import type { FailureCode } from "./mask-check";
 import type { ClaimedJob, MaskCheckContext, WorkerBackend, WorkerKind } from "./run";
@@ -171,6 +172,52 @@ export function createSupabaseWorkerBackend(client: SupabaseClient = adminClient
       const { data, error } = await client.rpc("delete_stale_upload", { p_document_id: documentId });
       if (error) fail("delete");
       return data === true;
+    },
+
+    // ── 알림(S4-5). 후보·발송 기록은 DB 함수(20261224120000_s4_5_push.sql), 구독은 표를 직접(service_role) ──
+
+    async notifyCandidates(at) {
+      const { data, error } = await client.rpc("notify_candidates", { p_now: at.toISOString() });
+      if (error) fail("notify_candidates");
+      return ((data ?? []) as (NotifyCandidate & { quiet_start: string; quiet_end: string })[]).map((c) => ({
+        ...c,
+        // Postgres time은 HH:MM:SS로 온다
+        quiet_start: c.quiet_start.slice(0, 5),
+        quiet_end: c.quiet_end.slice(0, 5),
+      }));
+    },
+
+    async claimDelivery(input) {
+      const { data, error } = await client.rpc("claim_notification_delivery", {
+        p_dose_id: input.dose_id,
+        p_kind: input.kind,
+        p_recipient_user_id: input.recipient_user_id,
+        p_template_id: input.template_id,
+        p_scheduled_for: input.scheduled_for.toISOString(),
+      });
+      if (error) fail("claim_delivery");
+      return (data as string | null) ?? null;
+    },
+
+    async finishDelivery(id, status, sentAt, latencyMs) {
+      const { error } = await client.rpc("finish_notification_delivery", {
+        p_id: id,
+        p_status: status,
+        p_sent_at: sentAt?.toISOString() ?? null,
+        p_latency_ms: latencyMs,
+      });
+      if (error) fail("finish_delivery");
+    },
+
+    async pushSubscriptions(userId) {
+      const { data, error } = await client.from("push_subscriptions").select("endpoint, p256dh, auth").eq("user_id", userId);
+      if (error) fail("subscriptions");
+      return data ?? [];
+    },
+
+    async deletePushSubscription(endpoint) {
+      const { error } = await client.from("push_subscriptions").delete().eq("endpoint", endpoint);
+      if (error) fail("delete_subscription");
     },
   };
 }
