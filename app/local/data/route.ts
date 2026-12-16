@@ -11,6 +11,11 @@ import { planFromSubmission } from "@/lib/records/review";
 import { MAX_FILE_BYTES } from "@/lib/upload/limits";
 import { parsePageUploadForm } from "@/lib/upload/page-meta";
 import { checkPage } from "@/lib/worker/mask-check";
+import { workerExtractor } from "@/lib/worker/extractor";
+import { OLLAMA_DEFAULT_MODEL } from "@/lib/extraction/ollama";
+import { extractLocalPrescription } from "@/lib/extraction/local-prescription";
+
+let extracting = false;
 
 const headers = {
   "Cache-Control": "no-store",
@@ -63,6 +68,24 @@ export async function POST(request: Request) {
   const record = readLocalPrescription(params.get("id") ?? "");
   if (!record) return fail("not_found", 404);
   if (record.confirmed) return action === "confirm" ? ok() : fail("invalid", 409);
+  if (action === "extract") {
+    if (extracting) return fail("busy", 409);
+    extracting = true;
+    try {
+      const jpeg = readLocalPrescriptionImage(record.id);
+      if (!jpeg) return fail("not_found", 404);
+      const extractor = workerExtractor({ ...process.env, OLLAMA_MODEL: process.env.OLLAMA_MODEL || OLLAMA_DEFAULT_MODEL });
+      const rows = await extractLocalPrescription(extractor, jpeg);
+      const latest = readLocalPrescription(record.id);
+      if (!latest || latest.confirmed || latest.draft?.id !== record.draft?.id) return fail("record_changed", 409);
+      writeLocalPrescription({ ...latest, draft: { id: randomUUID(), rows, source: "ollama" } });
+      return ok();
+    } catch {
+      return fail("local_extraction_failed", 422);
+    } finally {
+      extracting = false;
+    }
+  }
   const input = await request.json().catch(() => null);
   // 본문을 읽는 동안 다른 요청에서 확정되거나 입력이 바뀌었는지 다시 확인한다.
   const current = readLocalPrescription(record.id);

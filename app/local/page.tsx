@@ -25,7 +25,7 @@ export default async function LocalRecordsPage({ searchParams }: {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-8">
       <h1 className="text-2xl font-bold">건강내비 · 내 PC 기록</h1>
-      <p>처방전 한 장을 가린 뒤 직접 입력하고 확인하세요. 가족에게 건넬 때는 확정한 기록의 요약 PDF를 내려받으세요.</p>
+      <p>처방전 한 장을 가린 뒤 이 PC의 AI로 읽거나 직접 입력하고 확인하세요. 가족에게 건넬 때는 확정한 기록의 요약 PDF를 내려받으세요.</p>
       <p className="text-sm text-muted-foreground">이 화면은 이 PC를 사용하는 사람이 볼 수 있습니다. 가족에게 공유할 파일은 아래 요약 PDF입니다.</p>
       <section id="timeline" aria-labelledby="local-timeline" className="flex flex-col gap-3">
         <h2 id="local-timeline" className="text-xl font-bold">저장한 처방전</h2>

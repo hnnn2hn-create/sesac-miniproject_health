@@ -11,7 +11,7 @@ export const isLocalPrescriptionId = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-4
 export type LocalPrescription = {
   id: string;
   createdAt: string;
-  draft?: { id: string; rows: FieldRow[] };
+  draft?: { id: string; rows: FieldRow[]; source?: "ollama" };
   confirmed?: { at: string; plan: ConfirmationPlan };
 };
 

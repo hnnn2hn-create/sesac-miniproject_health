@@ -189,7 +189,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target, localPresc
 
   if (step.kind === "sent") {
     const copy = localPrescription && step.check === "passed"
-      ? { title: "가린 사진 저장 완료", body: "처방전에 적힌 내용을 입력하고 확인해 주세요." }
+      ? { title: "가린 사진 저장 완료", body: "이 PC의 AI로 읽거나 직접 입력하고 확인해 주세요." }
       : ko.demo.mask.check[step.check];
     const failed = step.check === "failed";
     return (
@@ -227,7 +227,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target, localPresc
           <Button asChild variant="outline">
             <Link href={localPrescription
               ? `/local?document=${encodeURIComponent(step.documentId)}`
-              : `/documents/${encodeURIComponent(step.documentId)}/review`}>{localPrescription ? "처방 내용 입력하기" : ko.demo.mask.openReview}</Link>
+              : `/documents/${encodeURIComponent(step.documentId)}/review`}>{localPrescription ? "처방 내용 읽고 확인하기" : ko.demo.mask.openReview}</Link>
           </Button>
         )}
       </section>
