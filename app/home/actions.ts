@@ -21,7 +21,8 @@ export async function selectHomeProfile(form: FormData) {
     secure: process.env.NODE_ENV === "production",
     path: "/",
   });
-  redirect(form.get("back") === "/timeline" ? "/timeline" : HOME_PATH);
+  const back = form.get("back");
+  redirect(back === "/timeline" || back === "/card" || back === "/card/share" ? back : HOME_PATH);
 }
 
 export async function createHomeProfile(form: FormData) {

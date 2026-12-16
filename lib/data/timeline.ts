@@ -1,20 +1,10 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { ACTIVE_PROFILE_COOKIE, readAccessibleProfiles } from "@/lib/data/home";
 import type { HealthDocument, HealthRecord, Medication, RecordDetail, TimelineData } from "@/lib/data/types";
-import { getCurrentClaims } from "@/lib/supabase/server";
+import type { getCurrentClaims } from "@/lib/supabase/server";
 
 export const TIMELINE_PATH = "/timeline";
 export const RECORD_UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 type Client = Awaited<ReturnType<typeof getCurrentClaims>>["supabase"];
-
-export async function readTimelineContext() {
-  const { supabase, claims } = await getCurrentClaims();
-  if (!claims) return null;
-  const [profiles, jar] = await Promise.all([readAccessibleProfiles(supabase, claims.sub), cookies()]);
-  const chosen = jar.get(ACTIVE_PROFILE_COOKIE)?.value;
-  return { supabase, profiles, selected: profiles.find(p => p.profile.id === chosen) ?? profiles[0] };
-}
 
 export async function readTimeline(client: Client, profileId: string): Promise<TimelineData> {
   const [records, pending] = await Promise.all([

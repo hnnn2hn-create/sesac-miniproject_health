@@ -61,13 +61,13 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
             {ko.demo.home.takePhoto}
           </Button>
         )}
-        {!readOnly && <Button asChild variant="secondary" className="h-auto min-h-14 justify-start rounded-2xl px-4 py-3 whitespace-normal">
+        <Button asChild variant="secondary" className="h-auto min-h-14 justify-start rounded-2xl px-4 py-3 whitespace-normal">
           <Link href="/card">
             <FileText aria-hidden="true" className="size-5" />
             {ko.demo.home.card}
             <ArrowRight aria-hidden="true" className="ml-auto size-4" />
           </Link>
-        </Button>}
+        </Button>
       </div>
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">

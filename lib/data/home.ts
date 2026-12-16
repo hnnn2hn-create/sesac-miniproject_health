@@ -2,7 +2,8 @@ import "server-only";
 import type { AccessibleProfile, HealthDocument, Profile } from "@/lib/data/types";
 import { addDays, kstTimestamp } from "@/lib/date/kst";
 import { ko } from "@/lib/copy/ko";
-import type { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { getCurrentClaims, type createClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 type AccessRow = { can_edit: boolean; profiles: Profile };
@@ -61,4 +62,12 @@ export async function readHomeRecords(client: Client, selected: AccessibleProfil
       };
     }),
   };
+}
+
+export async function readProfileContext() {
+  const { supabase, claims } = await getCurrentClaims();
+  if (!claims) return null;
+  const [profiles, jar] = await Promise.all([readAccessibleProfiles(supabase, claims.sub), cookies()]);
+  const chosen = jar.get(ACTIVE_PROFILE_COOKIE)?.value;
+  return { supabase, claims, profiles, selected: profiles.find(p => p.profile.id === chosen) ?? profiles[0] };
 }

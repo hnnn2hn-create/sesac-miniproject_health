@@ -265,13 +265,14 @@ type CardProps = {
   today: string;
   /** 결정적 집계 결과(lib/card/aggregate.ts, F-04). */
   card: PreVisitCard;
+  pdfHref?: string;
 };
 
 /**
  * SCR-08 진료 전 요약 카드. 확정 기록·카드 포함 항목만, AI 문장·해석 없음(F-04).
  * 블록 순서와 고정 문구 위치는 WF-3·PRD 6.3을 따른다. PDF는 보기 전용도 받을 수 있고, 공유 링크는 can_edit만(F-04-R11).
  */
-export function SummaryCardScreen({ selected, today, card }: CardProps) {
+export function SummaryCardScreen({ selected, today, card, pdfHref = "/card/pdf" }: CardProps) {
   const p = selected.profile;
   const t = ko.demo.card;
   return (
@@ -284,7 +285,7 @@ export function SummaryCardScreen({ selected, today, card }: CardProps) {
       <div className="grid grid-cols-2 gap-3">
         <Button asChild variant="outline">
           {/* 파일 받기라 클라이언트 이동(Link) 대신 일반 링크를 쓴다. */}
-          <a href="/card/pdf" download>
+          <a href={pdfHref} download>
             {t.pdf}
           </a>
         </Button>

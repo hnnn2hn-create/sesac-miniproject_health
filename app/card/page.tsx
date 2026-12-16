@@ -1,20 +1,24 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-08 요약 카드. 결정적 집계(S3-1, lib/card/aggregate.ts)를 지금 시각 기준으로 보여 준다. PDF·공유는 S3-2.
-import { switchProfileAction } from "@/app/demo-actions";
+import { redirect } from "next/navigation";
+import { FormMessage } from "@/app/form-message";
+import { selectHomeProfile } from "@/app/home/actions";
 import { AppShell } from "@/components/demo/app-shell";
 import { SummaryCardScreen } from "@/components/demo/screens/records";
-import { MissingStore } from "@/components/demo/ui";
+import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
+import { ko } from "@/lib/copy/ko";
+import { readCard } from "@/lib/data/card";
+import { readProfileContext } from "@/lib/data/home";
 import { kstDate } from "@/lib/date/kst";
-import { loadDemo } from "@/lib/demo/session";
 
 export default async function CardPage() {
-  const ctx = await loadDemo();
-  if (!ctx) return <MissingStore />;
+  const ctx = await readProfileContext();
+  if (!ctx) redirect(START_PATH);
+  if (!ctx.selected) redirect(HOME_PATH);
   // 서비스에서는 현재 시각을 as_of로 넘긴다(F-04-R1a).
   const asOf = new Date();
-  const card = await ctx.repo.getCard(ctx.selected.profile.id, asOf);
+  const card = await readCard(ctx.supabase, ctx.selected.profile.id, asOf);
   return (
-    <AppShell {...ctx} active="home" path="/card" switchProfile={switchProfileAction}>
-      <SummaryCardScreen selected={ctx.selected} today={kstDate(asOf)} card={card} />
+    <AppShell profiles={ctx.profiles} selected={ctx.selected} active="home" path="/card" switchProfile={selectHomeProfile} coreOnly>
+      {card ? <SummaryCardScreen selected={ctx.selected} today={kstDate(asOf)} card={card} pdfHref={`/card/pdf?profile=${encodeURIComponent(ctx.selected.profile.id)}`} /> : <FormMessage error={ko.home.loadFailed} />}
     </AppShell>
   );
 }

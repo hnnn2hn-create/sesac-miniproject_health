@@ -12,11 +12,13 @@ const INITIAL: CreateShareState = { url: null, error: null };
 
 export function ShareCreateForm({
   action,
+  profileId,
   ttlOptions,
   defaultTtl,
   canEdit,
 }: {
   action: CreateShareAction;
+  profileId: string;
   ttlOptions: readonly number[];
   defaultTtl: number;
   canEdit: boolean;
@@ -24,9 +26,12 @@ export function ShareCreateForm({
   const t = ko.demo.share;
   const [state, formAction, pending] = useActionState(action, INITIAL);
   const [copied, setCopied] = useState(false);
+  const shareUrl = state.url?.startsWith("/") && typeof window !== "undefined"
+    ? new URL(state.url, window.location.origin).href : state.url;
   const field = "h-10 rounded-md border bg-background px-2";
   return (
     <form action={formAction} className="flex flex-col gap-3 rounded-lg border p-4" data-testid="share-create">
+      <input type="hidden" name="profileId" value={profileId} />
       <label className="flex flex-col gap-1">
         <span className="text-muted-foreground">{t.ttl}</span>
         <select name="ttl" defaultValue={String(defaultTtl)} className={field} disabled={!canEdit}>
@@ -62,12 +67,12 @@ export function ShareCreateForm({
       {state.url && (
         <div role="status" className="flex flex-col gap-2 rounded-lg bg-accent p-3 text-accent-foreground" data-testid="share-created">
           <p>{t.created}</p>
-          <input readOnly value={state.url} className={`${field} font-mono text-sm`} aria-label={t.issued} onFocus={(e) => e.currentTarget.select()} />
+          <input readOnly value={shareUrl ?? ""} className={`${field} font-mono text-sm`} aria-label={t.issued} onFocus={(e) => e.currentTarget.select()} />
           <Button
             type="button"
             variant="outline"
             onClick={() => {
-              void navigator.clipboard?.writeText(state.url ?? "").then(() => setCopied(true));
+              void navigator.clipboard?.writeText(shareUrl ?? "").then(() => setCopied(true));
             }}
           >
             {copied ? t.copied : t.copy}

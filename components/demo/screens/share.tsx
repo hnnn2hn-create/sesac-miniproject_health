@@ -44,7 +44,7 @@ export function ShareScreen({
       </p>
       <Notice message={notice} />
       <p className="text-muted-foreground">{t.snapshotNote}</p>
-      <ShareCreateForm action={create} ttlOptions={ttlOptions} defaultTtl={defaultTtl} canEdit={selected.can_edit} />
+      <ShareCreateForm profileId={selected.profile.id} action={create} ttlOptions={ttlOptions} defaultTtl={defaultTtl} canEdit={selected.can_edit} />
       <Section id="share-issued" title={t.issued}>
         {links.length === 0 ? (
           <Empty>{t.noLinks}</Empty>
@@ -73,7 +73,7 @@ export function ShareScreen({
                         </Button>
                       </form>
                     )}
-                    {state === "locked" && l.created_by === meId && (
+                    {state === "locked" && selected.can_edit && l.created_by === meId && (
                       <form action={unlock}>
                         <input type="hidden" name="linkId" value={l.id} />
                         <Button type="submit" variant="outline" size="sm">

@@ -5,14 +5,15 @@ import { AppShell } from "@/components/demo/app-shell";
 import { TimelineScreen } from "@/components/demo/screens/records";
 import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
 import { ko, noticeMessage } from "@/lib/copy/ko";
-import { readTimeline, readTimelineContext, TIMELINE_PATH } from "@/lib/data/timeline";
+import { readProfileContext } from "@/lib/data/home";
+import { readTimeline, TIMELINE_PATH } from "@/lib/data/timeline";
 import { buildTimeline, parseTimelineFilter } from "@/lib/records/timeline";
 import { assignTimelineDepartment } from "./actions";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function TimelinePage({ searchParams }: Props) {
-  const ctx = await readTimelineContext();
+  const ctx = await readProfileContext();
   if (!ctx) redirect(START_PATH);
   if (!ctx.selected) redirect(HOME_PATH);
   const [params, data] = await Promise.all([
