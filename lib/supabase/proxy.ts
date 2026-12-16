@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { HOME_PATH, LOGIN_PATH, isLoginPath, isProtectedPath } from "@/lib/auth/routes";
+import { HOME_PATH, START_PATH, isLoginPath, isProtectedPath } from "@/lib/auth/routes";
 import { supabaseEnv } from "./env";
 
 const CACHE_HEADERS = ["cache-control", "expires", "pragma"] as const;
@@ -19,7 +19,7 @@ function redirectWithSession(request: NextRequest, from: NextResponse, pathname:
   return redirect;
 }
 
-// 매 요청마다 세션 토큰을 갱신하고(getClaims), 보호 경로의 비로그인 접근을 로그인으로 보낸다.
+// 매 요청마다 세션 토큰을 갱신하고(getClaims), 보호 경로의 비로그인 접근을 시작 화면으로 보낸다.
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   let response = NextResponse.next({ request });
   const { url, anonKey } = supabaseEnv();
@@ -44,7 +44,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const { pathname } = request.nextUrl;
 
   if (!signedIn && isProtectedPath(pathname)) {
-    return redirectWithSession(request, response, LOGIN_PATH);
+    return redirectWithSession(request, response, START_PATH);
   }
   if (signedIn && isLoginPath(pathname)) {
     return redirectWithSession(request, response, HOME_PATH);

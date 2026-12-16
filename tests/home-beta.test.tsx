@@ -92,7 +92,7 @@ it("B-0 접근 권한 없는 프로필 쿠키와 전환 요청은 적용되지 �
 
   state.signedIn = false;
   const before = state.requests.length;
-  await expect(page()).rejects.toMatchObject({ digest: expect.stringContaining("/login") });
+  await expect(page()).rejects.toMatchObject({ digest: expect.stringContaining("/start") });
   expect(state.requests).toHaveLength(before);
 });
 

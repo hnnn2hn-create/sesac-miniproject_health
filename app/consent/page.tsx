@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FormMessage } from "@/app/form-message";
-import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
 import { MVP_CONSENT_TYPES } from "@/lib/consent";
 import { errorMessage, ko } from "@/lib/copy/ko";
 import { getCurrentClaims } from "@/lib/supabase/server";
@@ -23,7 +23,7 @@ export default async function ConsentPage({
   searchParams: Promise<{ error?: string; granted?: string; withdrawn?: string }>;
 }) {
   const { supabase, claims } = await getCurrentClaims();
-  if (!claims) redirect(LOGIN_PATH);
+  if (!claims) redirect(START_PATH);
 
   const { error, granted, withdrawn } = await searchParams;
   const t = ko.consent;

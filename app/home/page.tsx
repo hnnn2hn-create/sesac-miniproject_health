@@ -5,7 +5,7 @@ import { FormMessage } from "@/app/form-message";
 import { AppShell } from "@/components/demo/app-shell";
 import { HomeScreen } from "@/components/demo/screens/home";
 import { Button } from "@/components/ui/button";
-import { CONSENT_PATH, LOGIN_PATH, SETTINGS_PATH } from "@/lib/auth/routes";
+import { CONSENT_PATH, START_PATH, SETTINGS_PATH } from "@/lib/auth/routes";
 import { ko } from "@/lib/copy/ko";
 import { ACTIVE_PROFILE_COOKIE, readAccessibleProfiles, readHomeRecords } from "@/lib/data/home";
 import { kstDate } from "@/lib/date/kst";
@@ -14,7 +14,7 @@ import { createHomeProfile, selectHomeProfile } from "./actions";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { supabase, claims } = await getCurrentClaims();
-  if (!claims) redirect(LOGIN_PATH);
+  if (!claims) redirect(START_PATH);
 
   const [profiles, jar, params] = await Promise.all([
     readAccessibleProfiles(supabase, claims.sub).catch(() => null),

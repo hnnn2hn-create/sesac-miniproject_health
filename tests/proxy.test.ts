@@ -46,16 +46,16 @@ beforeEach(() => {
 });
 
 describe("proxy.ts 세션 갱신과 보호 경로(S1-0)", () => {
-  it("비로그인으로 보호 경로 /home에 오면 /login으로 이동", async () => {
+  it("비로그인으로 보호 경로 /home에 오면 /start로 이동", async () => {
     const res = await updateSession(request("/home"));
     expect(res.status).toBe(307);
-    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/start");
   });
 
   it("비로그인으로 보호 경로 하위(/settings)에 와도 /login으로 이동", async () => {
     const res = await updateSession(request("/settings?x=1"));
     const location = new URL(res.headers.get("location")!);
-    expect(location.pathname).toBe("/login");
+    expect(location.pathname).toBe("/start");
     expect(location.search).toBe("");
   });
 
@@ -94,7 +94,7 @@ describe("proxy.ts 세션 갱신과 보호 경로(S1-0)", () => {
   it("세션이 만료되어 리다이렉트할 때도 정리된 쿠키를 함께 보낸다", async () => {
     state.refreshCookie = true;
     const res = await updateSession(request("/home"));
-    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/start");
     expect(res.cookies.get("sb-test-auth-token")?.value).toBe("refreshed");
     expect(res.headers.get("cache-control")).toContain("no-store");
   });

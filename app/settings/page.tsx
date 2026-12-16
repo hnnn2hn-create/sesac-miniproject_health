@@ -6,7 +6,7 @@ import { AppShell } from "@/components/demo/app-shell";
 import { SettingsScreen } from "@/components/demo/screens/people";
 import { MissingStore } from "@/components/demo/ui";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
-import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { HOME_PATH, START_PATH } from "@/lib/auth/routes";
 import { errorMessage, ko } from "@/lib/copy/ko";
 import { isDemoMode } from "@/lib/demo/mode";
 import { loadDemo } from "@/lib/demo/session";
@@ -24,7 +24,7 @@ export default async function SettingsPage({
   if (isDemoMode()) return <DemoSettingsPage />;
 
   const { claims } = await getCurrentClaims();
-  if (!claims) redirect(LOGIN_PATH);
+  if (!claims) redirect(START_PATH);
 
   const { error, changed } = await searchParams;
   const t = ko.settings;
@@ -32,9 +32,10 @@ export default async function SettingsPage({
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col gap-6 px-6 py-10">
       <h1 className="text-2xl font-bold">{t.title}</h1>
+      <FormMessage error={errorMessage(error)} notice={changed ? t.changed : null} />
+      {claims.is_anonymous === true ? <p className="text-sm text-muted-foreground">{ko.start.browserHint}</p> : <>
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">{t.changePassword}</h2>
-        <FormMessage error={errorMessage(error)} notice={changed ? t.changed : null} />
         <form action={changePassword} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1 text-sm">
             {t.newPassword}
@@ -65,6 +66,7 @@ export default async function SettingsPage({
       <form action={signOut}>
         <button className="w-full rounded-md border border-slate-400 px-4 py-2 font-semibold">{t.signOut}</button>
       </form>
+      </>}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t.deleteAccount}</h2>
         <form action={requestAccountDeletion} className="flex flex-col gap-3">

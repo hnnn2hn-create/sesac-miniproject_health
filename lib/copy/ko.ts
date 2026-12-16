@@ -2,6 +2,13 @@
 export const ko = {
   appName: "건강내비",
   appDescription: "처방전과 진료 기록을 정리하고 가족과 함께 복약을 챙기는 도구",
+  start: {
+    intro: "이메일이나 비밀번호 없이 시작할 수 있습니다.",
+    browserHint: "이 브라우저에서 기록을 이어서 볼 수 있습니다. 쿠키를 지우거나 다른 기기로 옮기면 이전 기록에 다시 접근할 수 없습니다.",
+    continue: "가입 없이 시작",
+    existing: "기존 계정으로 로그인",
+    sessionFailed: "기록을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+  },
   login: {
     title: "로그인",
     email: "이메일",

@@ -1,3 +1,4 @@
+export const START_PATH = "/start";
 export const LOGIN_PATH = "/login";
 export const HOME_PATH = "/home";
 export const SETTINGS_PATH = "/settings";
@@ -29,5 +30,5 @@ export function isProtectedPath(pathname: string): boolean {
 }
 
 export function isLoginPath(pathname: string): boolean {
-  return matchesPrefix(pathname, LOGIN_PATH);
+  return matchesPrefix(pathname, LOGIN_PATH) || matchesPrefix(pathname, START_PATH);
 }

@@ -2,14 +2,14 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { CONSENT_PATH, HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { CONSENT_PATH, HOME_PATH, START_PATH } from "@/lib/auth/routes";
 import { ACTIVE_PROFILE_COOKIE, readAccessibleProfiles } from "@/lib/data/home";
 import { isValidDate, kstDate } from "@/lib/date/kst";
 import { getCurrentClaims } from "@/lib/supabase/server";
 
 export async function selectHomeProfile(form: FormData) {
   const { supabase, claims } = await getCurrentClaims();
-  if (!claims) redirect(LOGIN_PATH);
+  if (!claims) redirect(START_PATH);
   const id = form.get("profileId");
   if (typeof id !== "string") redirect(HOME_PATH);
   const profiles = await readAccessibleProfiles(supabase, claims.sub).catch(() => []);
@@ -26,7 +26,7 @@ export async function selectHomeProfile(form: FormData) {
 
 export async function createHomeProfile(form: FormData) {
   const { supabase, claims } = await getCurrentClaims();
-  if (!claims) redirect(LOGIN_PATH);
+  if (!claims) redirect(START_PATH);
 
   const rawName = form.get("displayName");
   const name = typeof rawName === "string" ? rawName.trim() : "";
