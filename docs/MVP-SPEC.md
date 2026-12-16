@@ -2,7 +2,7 @@
 
 | 항목 | 내용 |
 |------|------|
-| 기준 PRD | `docs/PRD.md` v1.21 (태그 `prd-v1.21`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
+| 기준 PRD | `docs/PRD.md` v1.22 (태그 `prd-v1.22`). 이 문서와 PRD가 충돌하면 PRD가 우선한다 |
 | 용도 | 개발 세션이 매번 읽는 짧은 명세. PRD(약 9만 토큰)를 통째로 읽지 않고, 여기서 정한 ID만 PRD에서 찾아 읽는다 |
 | 범위 | MVP P0 = **0a 최소 MVP**(PRD 12장 0~5단계, S1~S3 가상 데이터 시연에 필요한 것만) → **0b 베타 준비**(실서류 베타 전 필수, 이전의 버퍼). 0a를 모두 끝낸 뒤 0b를 시작한다. 최소 MVP 조정(2026-12-11)으로 Stage 1에 옮긴 것: 돌봄 분담 보기, 카드 변경 표시·재발급, 방문 진료과 초점, QR, 재가리기, 직접 등록 복약(F-12), 체험 서류, Realtime(PRD 12장 "최소 MVP 조정" 표). **날짜 기한 없음**: 모든 증분이 완료 기준을 통과하면 MVP가 끝난다(PRD 12장, 2026-12-11). 일정 경보는 사용량 기록으로 판단한다(PRD 11.3 R-08). 이 문서는 Stage 0(MVP)의 SPEC이다. Stage 1~12는 착수 때 `docs/stages/STAGE-<n>-SPEC.md`를 같은 형식으로 만든다(PRD 12.1 ST-3). F-15 웹 푸시(복약·보호자 미복용)는 v1.12부터 MVP(S4-5). P1·P2(F-04b·c, F-06·F-08·F-09·F-10, F-14, F-16, F-17, 알림톡)와 Stage 6(미성년 관리 프로필)는 다루지 않는다 |
 | 갱신 | PRD 버전이 오르면 같은 커밋에서 이 문서의 기준 PRD와 영향 받는 증분을 고친다 |
@@ -271,13 +271,16 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 
 ### 0b 베타 준비 — 실서류 베타 전 필수 (0a 완료 뒤 시작)
 
+**첫 사용 배포 범위(v1.22).** 가입 없이 시작 → 본인 프로필과 민감정보 동의 → 기기에서 가림 확인 → 무료 로컬 추출 또는 직접 입력 → 사람이 확인해 저장한다. 서류 경로가 끝날 때까지 B-2~B-5는 착수하지 않는다. 실제 서류 베타 전 B-1 데이터 관리와 접근 통제 검증은 유지한다.
+
 #### B-0 MVP 전용 시연 모드 제거 (0b 첫 작업, 필수)
 - 배경: 0a 시연 동안 로그인 화면을 건너뛰도록 시연 계정 자동 로그인과 시드 기반 시연 모드를 넣었다(사용자 결정 2026-12-11, PRD ACC-7). 실서류·실사용자가 들어오는 베타 전에는 반드시 없앤다
 - 산출물: 시드 파일의 현재 사용자 진입 경로·메모리 저장소 구현·가짜 추출 모듈 삭제(저장소 인터페이스는 Supabase 구현만 남김. UI-1 파일: `seed/`, `scripts/seed.ts`, `lib/demo/`, `lib/data/memory.ts`, `lib/extraction/fake.ts`, `tests/demo-seed.test.ts`·`memory-repository.test.ts`, `lib/supabase/proxy.ts`·`app/home/page.tsx`의 "[MVP 전용]" 분기, `.gitignore`의 `.data/`, `MVP_DEMO_MODE`. UI-2 파일: `lib/demo/session.ts`, `app/demo-actions.ts`, `components/demo/`, `app/settings/page.tsx`의 "[MVP 전용]" 분기, 시연 전용 화면 페이지(`app/documents/new/`·`timeline/`·`card/`·`meds/`·`symptoms/`·`self-reports/`·`family/`·`notifications/` — 실제 구현으로 바꾸거나 삭제), `tests/screens.test.tsx`, `.env.local`의 `MVP_DEMO_MODE=1`. S1-3 파일: `lib/demo/{api,object-store,samples}.ts`, `lib/upload/demo-target.ts`, `app/api/demo/`, `app/dev/s03/`, `components/demo/s03-harness.tsx`, `scripts/{make-samples,verify-s03}.ts`와 `package.json`의 `samples`, `app/api/pages/[id]/url/route.ts`의 "[MVP 전용]" 분기, `lib/data/memory.ts`의 업로드 메서드. S1-4 파일: `lib/worker/demo-backend.ts`, `lib/demo/worker.ts`, `scripts/{purge-stale,verify-s04}.ts`와 `package.json`의 `worker:purge`·`verify:s04`, `lib/data/index.ts`의 `getDemoStoreAccess`, `app/api/internal/jobs/route.ts`의 시연 분기, `app/api/demo/uploads/[documentId]/route.ts`), `lib/auth/mvp-demo-login.ts` 삭제, `lib/supabase/proxy.ts`의 "[MVP 전용]" 블록 삭제, `tests/proxy.test.ts`의 "[MVP 전용]" describe 삭제, `.env.example`과 배포 환경의 `MVP_DEMO_*` 변수 삭제, 시연 계정 삭제
 - 1차 적용: 비로그인 우회·시연 계정 자동 로그인과 시연 전용 API·개발 주소를 제거했다. 워커와 공개 링크 조회는 Supabase 경로만 사용한다. 시연 화면 소스는 기존 화면 변경을 보존하기 위해 비활성 상태로 유지했다. 실제 저장소 연결 및 남은 시연 코드 정리 뒤 완료를 판정한다.
 - 2차 적용: 로그인한 홈은 Supabase 사용자 세션과 RLS로 프로필·오늘 복약·확인 대기 서류를 읽는다. 기존 계정의 본인 프로필 등록과 권한 있는 프로필 선택을 연결했다. 나머지 화면은 전환 전까지 홈에서 비활성이다. 실제 클라우드 연결 확인은 남아 있다.
 - 가입 없는 실제 경로(사용자 결정): /start의 버튼으로 Supabase 익명 세션을 만들고, 기존 사용자별 RLS와 프로필·동의 흐름을 유지한다. 쿠키를 잃으면 같은 기록을 복구할 수 없음을 안내한다. 로컬 Auth 설정을 반영했다. 연결된 실제 프로젝트에서 익명 세션을 활성화하고 브라우저 2개로 데이터 격리와 세션 유지를 검증한다.
-- 완료 기준: 저장소에서 `MVP_DEMO`·"MVP 전용" 검색 0건, 비로그인 /home 접근 시 /login 이동 테스트 통과
+- 3차 적용: 익명 세션의 본인 동의에서 가린 JPEG만 비공개 Storage로 보내고, 추출 결과 확인·수동 입력·확정 RPC까지 연결했다. 로컬 워커를 연결한 환경에서 실제 파일 1장 검증은 남아 있다.
+- 완료 기준: 저장소에서 `MVP_DEMO`·"MVP 전용" 검색 0건, 세션 없는 /home 접근 시 가입 없이 시작하는 /start 이동 테스트 통과
 - B-0 선행 반영(2026-12-16): TR-5·추출 시작·사전 검사에서 로컬 Ollama의 국외 이전 동의 예외를 적용했다. 민감정보 동의와 페이지 가림은 계속 확인한다. 실제 워커는 무료 Ollama 루프백 설정만 읽으며, 설정이 없으면 직접 입력으로 안내한다. 실제 연결·배포 검증(Q-48)은 클라우드 연결 시 진행한다. 시연 모드 전체 제거는 진행 중이다.
 - 규모: S
 
@@ -293,7 +296,7 @@ sed -n '/^### 8.9/,/^### 8.10/p' docs/PRD.md           # 절 하나만
 - 완료 기준: AC-F07-11~14 통과(3계정 교차 포함)
 - 규모: M
 
-#### B-3 카카오 로그인(베타 전 필수, B-2 다음)
+#### B-3 카카오 로그인(가입 없는 첫 사용 범위에서 제외, B-2 다음)
 - 읽을 PRD: ACC-6, 9장 인증 행, F-07-R11, Q-01, NFR-23
 - 산출물: Supabase Kakao 제공자 설정(이메일 없는 사용자 허용, account_email 미요청), 로그인·가입 화면의 카카오 버튼, 관리 요청 링크에서 카카오로 가입 후 같은 요청으로 돌아오기, 카카오톡 인앱 브라우저 처리(기존 사용자 `prompt=none` 자동 로그인, 승인 후 "Safari로 열어 홈 화면에 추가" 단계, `openExternal`·`intent://` 시도와 실패 시 그림 안내)
 - 시작 전: Kakao Developers 앱 등록은 외부 계정 로그인이므로 사용자 확인을 받는다(ST-9)

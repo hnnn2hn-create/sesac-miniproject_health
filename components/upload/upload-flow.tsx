@@ -36,8 +36,8 @@ const DOCUMENT_TYPES = Object.keys(ko.demo.upload.types) as DocumentType[];
 /** 가림 확인 결과(F-01-R2c ①). 화면은 documents.status만 본다(F-01-R13). */
 export type CheckState = "checking" | "passed" | "failed" | "slow";
 
-export function checkStateOf(status: UploadStatus["status"]): CheckState {
-  if (status === "failed") return "failed";
+export function checkStateOf(status: UploadStatus["status"], failure?: UploadStatus["failure_code"]): CheckState {
+  if (status === "failed") return failure === "extract_failed" ? "passed" : "failed";
   if (status === "uploaded" || status === "verifying") return "checking";
   return "passed";
 }
@@ -108,7 +108,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
       if (stopped) return;
       const status = await getStatus(sentId).catch(() => null);
       if (stopped) return;
-      const check = status ? checkStateOf(status.status) : "checking";
+      const check = status ? checkStateOf(status.status, status.failure_code) : "checking";
       if (check !== "checking") {
         if (check === "passed") {
           releasePages(pagesRef.current.map((p) => p.page));

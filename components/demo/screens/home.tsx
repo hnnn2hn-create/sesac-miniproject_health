@@ -47,7 +47,7 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
       </section>
 
       {readOnly && <p className="text-sm text-muted-foreground">{ko.home.preparing}</p>}
-      {!readOnly && <div className="grid gap-3 min-[420px]:grid-cols-2">
+      <div className="grid gap-3 min-[420px]:grid-cols-2">
         {selected.can_edit ? (
           <Button asChild className="h-auto min-h-14 justify-start rounded-2xl px-4 py-3 whitespace-normal shadow-sm">
             <Link href="/documents/new">
@@ -61,14 +61,14 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
             {ko.demo.home.takePhoto}
           </Button>
         )}
-        <Button asChild variant="secondary" className="h-auto min-h-14 justify-start rounded-2xl px-4 py-3 whitespace-normal">
+        {!readOnly && <Button asChild variant="secondary" className="h-auto min-h-14 justify-start rounded-2xl px-4 py-3 whitespace-normal">
           <Link href="/card">
             <FileText aria-hidden="true" className="size-5" />
             {ko.demo.home.card}
             <ArrowRight aria-hidden="true" className="ml-auto size-4" />
           </Link>
-        </Button>
-      </div>}
+        </Button>}
+      </div>
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="min-w-0 rounded-2xl border border-primary/15 bg-card p-4 shadow-sm sm:p-5">
@@ -111,9 +111,9 @@ export function HomeScreen({ me, selected, doses, pendingDocs, readOnly = false 
                 {pendingDocs.map((doc) => (
                   <li key={doc.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span>{ko.demo.upload.types[doc.document_type]} · {ko.demo.home.pendingStatus[doc.status] ?? doc.status}</span>
-                    {!readOnly && <Button asChild size="sm" variant="outline">
+                    <Button asChild size="sm" variant="outline">
                       <Link href={`/documents/${encodeURIComponent(doc.id)}/review`}>{ko.demo.home.openDoc}</Link>
-                    </Button>}
+                    </Button>
                   </li>
                 ))}
               </ul>

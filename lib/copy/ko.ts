@@ -30,6 +30,8 @@ export const ko = {
     invalidProfile: "이름과 생년월일을 확인해 주세요.",
     saveProfileFailed: "프로필을 저장하지 못했습니다. 다시 시도해 주세요.",
     loadFailed: "건강 기록을 불러오지 못했습니다. 다시 시도해 주세요.",
+    uploadPermission: "서류를 올리려면 본인의 민감정보 처리 동의와 편집 권한이 필요합니다.",
+    maskUploadFailed: "가린 이미지를 보내지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
     preparing: "화면 연결을 준비 중입니다.",
     signedInAs: "로그인한 계정",
     settings: "설정",

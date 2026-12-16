@@ -30,7 +30,7 @@ export async function paintToJpeg(page: NormalizedPage, regions: readonly MaskRe
   }
 }
 
-/** 업로드 대상. 시연은 lib/upload/demo-target.ts, 이후 Supabase(클라이언트 SDK) 구현을 같은 모양으로 더한다. */
+/** 업로드 대상. 실제 사용은 사용자 세션으로 Supabase에 연결한다. */
 export interface UploadTarget {
   createDocument(profileId: string, documentType: DocumentType): Promise<string>;
   putPage(documentId: string, pageNo: number, jpeg: Blob, meta: PageMeta): Promise<void>;

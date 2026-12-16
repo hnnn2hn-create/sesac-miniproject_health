@@ -1,12 +1,11 @@
-// [MVP 전용 — 0b B-0에서 삭제] SCR-05 추출 확인(F-01-R6): 올린 서류의 최근 추출 결과(AI 또는 직접 입력)를 행 단위로 확인·저장한다.
 import { notFound, redirect } from "next/navigation";
-import { switchProfileAction } from "@/app/demo-actions";
+import { selectHomeProfile } from "@/app/home/actions";
 import { AppShell } from "@/components/demo/app-shell";
+import { AutoRefresh } from "@/components/demo/auto-refresh";
 import { ReviewScreen } from "@/components/demo/screens/review";
-import { Empty, MissingStore, PageTitle } from "@/components/demo/ui";
+import { Empty, PageTitle } from "@/components/demo/ui";
 import { ko } from "@/lib/copy/ko";
-import { DataAccessError } from "@/lib/data";
-import { loadDemo } from "@/lib/demo/session";
+import { readDocumentContext } from "@/lib/data/document-review";
 import { EXTRACTABLE_TYPES, type ExtractableDocumentType } from "@/lib/extraction/schema";
 import { findDuplicateDocument } from "@/lib/extraction/validate";
 import { existingMedications, visitsOf } from "@/lib/records/review";
@@ -15,13 +14,10 @@ import { confirmReviewAction } from "../actions";
 const REVIEWABLE = new Set(["needs_review", "manual", "failed"]);
 
 export default async function DocumentReviewPage({ params }: { params: Promise<{ id: string }> }) {
-  const ctx = await loadDemo();
-  if (!ctx) return <MissingStore />;
   const { id } = await params;
-  const review = await ctx.repo.getReview(id).catch((e) => {
-    if (e instanceof DataAccessError) notFound();
-    throw e;
-  });
+  const ctx = await readDocumentContext(id);
+  if (!ctx) notFound();
+  const { review } = ctx;
   const doc = review.document;
   const type = doc.document_type;
   const path = `/documents/${encodeURIComponent(id)}/review`;
@@ -30,12 +26,13 @@ export default async function DocumentReviewPage({ params }: { params: Promise<{
   let body: React.ReactNode;
   let isScreen = false;
   if (!REVIEWABLE.has(doc.status) || (doc.status === "failed" && doc.failure_code !== "extract_failed")) {
-    body = <Empty>{doc.status === "extracting" || doc.status === "verifying" ? ko.demo.review.notReady : ko.demo.review.notReviewable}</Empty>;
+    const pending = doc.status === "extracting" || doc.status === "verifying";
+    body = <>{pending && <AutoRefresh />}<Empty>{pending ? ko.demo.review.notReady : ko.demo.review.notReviewable}</Empty></>;
   } else if (!review.extraction || !EXTRACTABLE_TYPES.includes(type as ExtractableDocumentType)) {
     // 동의 없음(manual)·추출 실패: 직접 입력부터(F-01-R7, E2·E3)
     redirect(manualHref);
   } else {
-    const docs = await ctx.repo.listDocuments(doc.profile_id);
+    const docs = ctx.documents;
     const field = (p: string) => review.fields.find((f) => f.field_path === p)?.value_json;
     const duplicate = findDuplicateDocument(docs, {
       id: doc.id,
@@ -58,12 +55,13 @@ export default async function DocumentReviewPage({ params }: { params: Promise<{
         canEdit={review.can_edit}
         save={confirmReviewAction}
         manualHref={manualHref}
+        homeAfterSave
       />
     );
   }
 
   return (
-    <AppShell {...ctx} active="home" path={path} switchProfile={switchProfileAction}>
+    <AppShell {...ctx} active="home" path={path} switchProfile={selectHomeProfile} homeOnly>
       {isScreen ? null : <PageTitle title={ko.demo.review.title} back="/home" />}
       {body}
     </AppShell>
