@@ -3,18 +3,26 @@ import { expect, it, vi } from "vitest";
 import ConsentPage from "@/app/consent/page";
 import { grantConsent } from "@/app/consent/actions";
 
+// 체인을 그대로 흉내 내는 가짜 쿼리. select·eq·in·order는 자기 자신을 돌려주고,
+// await하면 consents 결과({ data: [], error: null })가 된다.
+function fakeQuery() {
+  return {
+    select() { return this; },
+    eq() { return this; },
+    in() { return this; },
+    is() { return this; },
+    order() { return this; },
+    maybeSingle: async () => ({ data: { id: "demo-profile" }, error: null }),
+    then<T>(resolve: (value: { data: unknown[]; error: null }) => T) {
+      return Promise.resolve({ data: [], error: null }).then(resolve);
+    },
+  };
+}
+
 vi.mock("@/lib/supabase/server", () => ({
   getCurrentClaims: async () => ({
     claims: { sub: "demo" },
-    supabase: {
-      from: () => ({
-        select() { return this; },
-        eq() { return this; },
-        is() { return this; },
-        maybeSingle: async () => ({ data: { id: "demo-profile" } }),
-        order: async () => ({ data: [] }),
-      }),
-    },
+    supabase: { from: () => fakeQuery() },
   }),
 }));
 
