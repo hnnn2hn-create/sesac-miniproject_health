@@ -96,6 +96,13 @@ export default async function LocalRecordsPage({ searchParams }: {
                 )}
                 <div className="flex flex-wrap gap-2">
                   <OriginalPageLinks pages={[{ id: entry.id, page_no: 1, localImageUrl: `/local/data?id=${entry.id}&file=image` }]} />
+                  {entry.confirmed && (
+                    <Button asChild variant="outline">
+                      <a href={`/local/data?id=${entry.id}&file=pdf&preview=1`} target="_blank" rel="noreferrer">
+                        가족용 요약 미리 보기
+                      </a>
+                    </Button>
+                  )}
                   <Button asChild variant="outline">
                     {entry.confirmed
                       ? <a href={`/local/data?id=${entry.id}&file=pdf`}>가족용 요약 PDF 내려받기</a>

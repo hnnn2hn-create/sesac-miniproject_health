@@ -144,7 +144,8 @@ export async function GET(request: Request) {
   }));
   const card = buildCard({ records, medications, selfReports: [], symptoms: [] }, new Date());
   const pdf = await renderCardPdf({ ...card, subject: { display_name: "나의 처방 기록" } });
+  const disposition = params.get("preview") === "1" ? "inline" : "attachment";
   return new Response(new Uint8Array(pdf), { headers: {
-    ...headers, "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="health-summary.pdf"',
+    ...headers, "Content-Type": "application/pdf", "Content-Disposition": `${disposition}; filename="health-summary.pdf"`,
   } });
 }
