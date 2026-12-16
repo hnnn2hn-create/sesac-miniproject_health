@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ko } from "@/lib/copy/ko";
 import type { IssueKind } from "@/lib/data/types";
 
-type Page = { id: string; page_no: number };
+type Page = { id: string; page_no: number; localImageUrl?: string };
 
 /** 신고 동작(서버 동작 reportPageIssueAction). "reported"면 성공, 그 밖은 오류 코드. */
 export type ReportIssue = (pageId: string, kind: IssueKind) => Promise<string>;
@@ -27,11 +27,11 @@ export function PageOverlay({
   report?: ReportIssue;
 }) {
   const [zoom, setZoom] = useState(1);
-  const [src, setSrc] = useState<string | null | "loading">(page ? "loading" : null);
+  const [src, setSrc] = useState<string | null | "loading">(page?.localImageUrl ?? (page ? "loading" : null));
   const [status, setStatus] = useState<ReportStatus>("idle");
 
   useEffect(() => {
-    if (!page) return;
+    if (!page || page.localImageUrl) return;
     let alive = true;
     fetch(`/api/pages/${encodeURIComponent(page.id)}/url`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<{ url?: unknown }>) : null))

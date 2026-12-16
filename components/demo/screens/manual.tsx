@@ -16,14 +16,15 @@ import type { SaveResult } from "./review";
 type Props = {
   documentId: string;
   documentType: ExtractableDocumentType;
-  pages: { id: string; page_no: number }[];
+  pages: { id: string; page_no: number; localImageUrl?: string }[];
   canEdit: boolean;
   drugCatalog?: readonly DrugCandidate[];
   save: (input: { document_id: string; values: Record<string, string>; items: number; source_page: number }) => Promise<SaveResult>;
   reviewHref: string;
+  homeHref?: string;
 };
 
-export function ManualScreen({ documentId, documentType, pages, canEdit, drugCatalog = [], save, reviewHref }: Props) {
+export function ManualScreen({ documentId, documentType, pages, canEdit, drugCatalog = [], save, reviewHref, homeHref = "/home" }: Props) {
   const t = TYPE_TEMPLATES[documentType];
   const [items, setItems] = useState(1);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -84,7 +85,7 @@ export function ManualScreen({ documentId, documentType, pages, canEdit, drugCat
     <>
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon" aria-label={ko.demo.back}>
-          <Link href="/home">←</Link>
+          <Link href={homeHref}>←</Link>
         </Button>
         <h1 className="text-2xl font-bold">{ko.demo.manual.title}</h1>
       </div>

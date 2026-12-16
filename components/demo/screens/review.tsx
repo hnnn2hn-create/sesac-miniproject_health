@@ -28,7 +28,7 @@ type Props = {
   documentId?: string;
   extractionId?: string;
   /** 볼 수 있는 원본 페이지(가림 확인 통과, 숨기지 않음). */
-  pages?: { id: string; page_no: number }[];
+  pages?: { id: string; page_no: number; localImageUrl?: string }[];
   /** V-06: 같은 프로필·기관·발행일·유형으로 확정된 서류가 이미 있음. */
   duplicate?: boolean;
   medications?: ExistingMedication[];
@@ -41,6 +41,8 @@ type Props = {
   save?: (submission: ReviewSubmission) => Promise<SaveResult>;
   manualHref?: string;
   hideMedsAfterSave?: boolean;
+  homeHref?: string;
+  timelineHref?: string;
 };
 
 const display = (v: unknown) => (v === null || v === undefined || v === "" ? null : String(v));
@@ -60,6 +62,8 @@ export function ReviewScreen({
   save,
   manualHref,
   hideMedsAfterSave = false,
+  homeHref = "/home",
+  timelineHref = "/timeline",
 }: Props) {
   const nowDate = useMemo(() => (now ? new Date(now) : new Date()), [now]);
   const t = TYPE_TEMPLATES[documentType];
@@ -188,7 +192,7 @@ export function ReviewScreen({
       <div role="status" className="flex flex-col gap-3 rounded-lg bg-secondary p-4 text-secondary-foreground" data-testid="review-saved">
         <p className="font-semibold">{ko.demo.review.saved}</p>
         <Button asChild>
-          <Link href="/timeline">{ko.demo.review.toTimeline}</Link>
+          <Link href={timelineHref}>{ko.demo.review.toTimeline}</Link>
         </Button>
         {!hideMedsAfterSave && <Button asChild variant="outline">
           <Link href="/meds">{ko.demo.review.toMeds}</Link>
@@ -201,7 +205,7 @@ export function ReviewScreen({
     <>
       <div className="flex items-center gap-2">
         <Button asChild variant="ghost" size="icon" aria-label={ko.demo.back}>
-          <Link href="/home">←</Link>
+          <Link href={homeHref}>←</Link>
         </Button>
         <h1 className="text-2xl font-bold">{ko.demo.review.title}</h1>
       </div>

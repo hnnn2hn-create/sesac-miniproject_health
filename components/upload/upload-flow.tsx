@@ -83,9 +83,10 @@ type Props = {
   profileName: string;
   canEdit: boolean;
   target: UploadTarget;
+  localPrescription?: boolean;
 };
 
-export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
+export function UploadFlow({ profileId, profileName, canEdit, target, localPrescription = false }: Props) {
   const [step, setStep] = useState<Step>({ kind: "pick" });
   const [documentType, setDocumentType] = useState<DocumentType>("prescription");
   const [pages, setPages] = useState<PageToSend[]>([]);
@@ -148,6 +149,11 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
     setStep({ kind: "working" });
     try {
       const normalized = await normalizeFiles(files);
+      if (localPrescription && normalized.length !== 1) {
+        releasePages(normalized);
+        setStep({ kind: "error", message: "로컬에서는 처방전 한 페이지씩 저장할 수 있습니다." });
+        return;
+      }
       setPages(initialPages(normalized, documentType));
       setCurrent(0);
       setSelectedId(null);
@@ -182,7 +188,9 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
   };
 
   if (step.kind === "sent") {
-    const copy = ko.demo.mask.check[step.check];
+    const copy = localPrescription && step.check === "passed"
+      ? { title: "가린 사진 저장 완료", body: "처방전에 적힌 내용을 입력하고 확인해 주세요." }
+      : ko.demo.mask.check[step.check];
     const failed = step.check === "failed";
     return (
       <section aria-labelledby="sent" className="flex flex-col gap-3" data-testid="upload-sent" data-check={step.check}>
@@ -212,12 +220,14 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
         )}
         {!failed && (
           <Button asChild size="lg">
-            <Link href="/home">{ko.demo.mask.toHome}</Link>
+            <Link href={localPrescription ? "/local" : "/home"}>{ko.demo.mask.toHome}</Link>
           </Button>
         )}
         {step.check === "passed" && (
           <Button asChild variant="outline">
-            <Link href={`/documents/${encodeURIComponent(step.documentId)}/review`}>{ko.demo.mask.openReview}</Link>
+            <Link href={localPrescription
+              ? `/local?document=${encodeURIComponent(step.documentId)}`
+              : `/documents/${encodeURIComponent(step.documentId)}/review`}>{localPrescription ? "처방 내용 입력하기" : ko.demo.mask.openReview}</Link>
           </Button>
         )}
       </section>
@@ -281,7 +291,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
           </p>
         )}
         <Button type="button" size="lg" disabled={!ready || sending || !canEdit} onClick={send}>
-          {sending ? ko.demo.mask.sending(step.done, step.total) : ko.demo.mask.send}
+          {sending ? ko.demo.mask.sending(step.done, step.total) : localPrescription ? "가린 사진을 이 PC에 저장" : ko.demo.mask.send}
         </Button>
         <Button type="button" variant="ghost" disabled={sending} onClick={reset}>
           {ko.demo.upload.retry}
@@ -302,7 +312,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
           onChange={(e) => setDocumentType(e.target.value as DocumentType)}
           className="h-12 rounded-lg border border-input bg-background px-3 text-base"
         >
-          {DOCUMENT_TYPES.map((t) => (
+          {(localPrescription ? ["prescription" as const] : DOCUMENT_TYPES).map((t) => (
             <option key={t} value={t}>
               {ko.demo.upload.types[t]}
             </option>
@@ -319,7 +329,7 @@ export function UploadFlow({ profileId, profileName, canEdit, target }: Props) {
       <div className="flex flex-col gap-2">
         {/* accept에 image/heic를 넣지 않는다: 형식은 파일 내용으로 판단(PRD 9장 이미지 처리 행). */}
         <FilePick label={ko.demo.upload.camera} accept="image/*" capture disabled={!canEdit || step.kind === "working"} onChange={onFiles} primary />
-        <FilePick label={ko.demo.upload.gallery} accept="image/*" multiple disabled={!canEdit || step.kind === "working"} onChange={onFiles} />
+        <FilePick label={ko.demo.upload.gallery} accept="image/*" multiple={!localPrescription} disabled={!canEdit || step.kind === "working"} onChange={onFiles} />
         <FilePick label={ko.demo.upload.pdf} accept="application/pdf" disabled={!canEdit || step.kind === "working"} onChange={onFiles} />
       </div>
       <ul className="list-disc pl-6 text-muted-foreground">

@@ -10,7 +10,7 @@ import { KOREAN_FONT_FAMILY, registerKoreanFonts } from "./fonts";
 /** A블록 약이 이보다 많으면 글자를 줄인다(F-04-R15). */
 const SMALL_TEXT_FROM = 12;
 
-export type CardPdfInput = PreVisitCard & { subject: ShareSubject; generated_at?: string };
+export type CardPdfInput = PreVisitCard & { subject: Omit<ShareSubject, "age"> & { age?: number }; generated_at?: string };
 
 function stylesFor(small: boolean) {
   const base = small ? 8.5 : 10;
@@ -66,7 +66,9 @@ function CardDocument({ card }: { card: CardPdfInput }) {
   return (
     <Document title={t.title} language="ko">
       <Page size="A4" style={s.page} wrap>
-        <Text style={s.title}>{`${t.title} · ${card.subject.display_name} · ${t.age(card.subject.age)}`}</Text>
+        <Text style={s.title}>
+          {[t.title, card.subject.display_name, card.subject.age === undefined ? null : t.age(card.subject.age)].filter(Boolean).join(" · ")}
+        </Text>
         <Text style={s.meta}>{t.asOf(card.as_of)}</Text>
         {card.generated_at && <Text style={s.meta}>{t.generatedAt(card.generated_at)}</Text>}
 

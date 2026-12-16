@@ -6,6 +6,14 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  if (process.env.HEALTH_NAVI_LOCAL === "1" && request.headers.get("host") === "127.0.0.1:3210") {
+    if (path === "/" || path === START_PATH) return NextResponse.redirect(new URL("/local", request.url));
+    if (path === "/local" || path.startsWith("/local/")) {
+      const response = NextResponse.next();
+      response.headers.set("X-Frame-Options", "DENY");
+      return response;
+    }
+  }
   if (path === GUIDE_PATH || path === "/presentation" || (path === "/" && process.env.PRESENTATION_HOME === "1")) {
     return NextResponse.next();
   }

@@ -47,12 +47,13 @@ export function findViolations(files) {
 export function collectFiles(root) {
   /** @type {{ path: string; content: string }[]} */
   const files = [];
+  const localBuild = join(root, ".data", "next-local");
   /** @param {string} dir */
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
-        if (!SKIP_DIRS.has(entry.name)) walk(full);
+        if (!SKIP_DIRS.has(entry.name) && full !== localBuild) walk(full);
       } else if (CODE_EXT.test(entry.name) || ENV_FILE.test(entry.name)) {
         files.push({ path: relative(root, full).split(sep).join("/"), content: readFileSync(full, "utf8") });
       }
