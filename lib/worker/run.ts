@@ -78,7 +78,7 @@ export type RunOptions = {
    */
   extractClaimWindowMs?: number;
   /**
-   * 추출 모듈(M-01). 실제 모드는 Anthropic, 시연은 가짜, 키가 없으면 unconfiguredExtractor(/api/internal/jobs는 늘 넘긴다).
+   * 추출 모듈(M-01). 실제 모드는 Ollama(OLLAMA_MODEL) 다음 Anthropic, 시연은 가짜, 둘 다 없으면 unconfiguredExtractor(/api/internal/jobs는 늘 넘긴다).
    * 넘기지 않은 실행은 추출 작업을 집지 않는다(대기로 남겨 다음 실행이 처리).
    */
   extractor?: Extractor;

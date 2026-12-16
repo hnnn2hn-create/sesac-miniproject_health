@@ -18,6 +18,10 @@ export type DocResult = {
   identifierInOutput: boolean;
   status: "ok" | "mask_rejected" | "identifier_detected" | "schema_invalid" | "extract_failed";
   fields: FieldResult[];
+  /** 추출기 호출 시간(가림 확인에서 멈춘 서류는 없음). */
+  latencyMs?: number;
+  /** extract_failed일 때 추출기 오류 코드(예: llm_timeout). */
+  errorCode?: string;
 };
 
 /** 값 비교용 정규화: 유니코드 NFKC, 공백 하나로, 앞뒤 공백 제거. 숫자는 그대로. */
@@ -85,6 +89,8 @@ export type GroupSummary = {
   maskMisses: number;
   identifierInOutput: number;
   statuses: Record<string, number>;
+  /** 추출기 호출 시간(서류 단위, ms). 잰 서류가 없으면 null. */
+  latencyMs: { median: number; max: number } | null;
   /** 필드 이름(약 행 번호 뺀 경로)별 정확도. */
   perField: Record<string, { total: number; correct: number; rate: number }>;
 };
@@ -106,6 +112,7 @@ export function summarize(docs: readonly DocResult[], bootstrapSeed = 1): GroupS
     }
   }
   for (const e of Object.values(perField)) e.rate = e.correct / e.total;
+  const times = docs.flatMap((d) => (d.latencyMs === undefined ? [] : [d.latencyMs])).sort((a, b) => a - b);
   return {
     documents: docs.length,
     criticalFields,
@@ -115,6 +122,7 @@ export function summarize(docs: readonly DocResult[], bootstrapSeed = 1): GroupS
     maskMisses: docs.filter((d) => d.maskMiss).length,
     identifierInOutput: docs.filter((d) => d.identifierInOutput).length,
     statuses,
+    latencyMs: times.length ? { median: times[Math.floor((times.length - 1) / 2)], max: times[times.length - 1] } : null,
     perField,
   };
 }
@@ -175,6 +183,7 @@ export function reportMarkdown(r: EvalReport): string {
       .map(([k, e]) => `| ${k} | ${e.correct}/${e.total} | ${pct(e.rate)} |`),
     "",
     `상태별 서류 수(합성 test): ${Object.entries(r.syntheticTest.statuses).map(([k, v]) => `${k} ${v}`).join(", ") || "-"}`,
+    `추출 시간(합성 test, 서류 1건): ${r.syntheticTest.latencyMs ? `중앙값 ${(r.syntheticTest.latencyMs.median / 1000).toFixed(1)}초, 최대 ${(r.syntheticTest.latencyMs.max / 1000).toFixed(1)}초` : "-"}`,
   ];
   return lines.join("\n") + "\n";
 }

@@ -7,8 +7,8 @@ export type Verdict = "PASS" | "FAIL" | "NOT_MEASURED";
 
 export type GateCriterion = { id: string; label: string; verdict: Verdict; detail: string };
 
-/** 실제 모델 추출기만 정확도 판정에 쓴다. 그 밖(fake 등)은 파이프라인 점검이다. */
-export const MODEL_PROVIDERS: readonly string[] = ["anthropic"];
+/** 실제 모델 추출기만 정확도 판정에 쓴다(로컬 Ollama 포함). 그 밖(fake 등)은 파이프라인 점검이다. */
+export const MODEL_PROVIDERS: readonly string[] = ["anthropic", "ollama"];
 
 export const GATE_RULES = {
   syntheticMinRate: 0.95,

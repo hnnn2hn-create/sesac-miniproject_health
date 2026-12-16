@@ -2,7 +2,7 @@
 // 가림 확인이나 번호 검사에서 멈춘 서류는 모든 필드를 틀린 것으로 센다(실제 앱에서도 필드가 저장되지 않으므로).
 import { containsRrn } from "@/lib/extraction/rrn";
 import { extractionSchema, type Extraction } from "@/lib/extraction/schema";
-import type { Extractor } from "@/lib/extraction/provider";
+import { type Extractor, ExtractorError } from "@/lib/extraction/provider";
 import { KR_PRESCRIPTION_V1 } from "@/lib/upload/templates";
 import { checkPage } from "@/lib/worker/mask-check";
 import { isCovered, paintRegions, type Box } from "./render";
@@ -53,24 +53,28 @@ export async function evaluateOne(input: EvalInput, extractor: Extractor): Promi
   if (!check.ok) return fail("mask_rejected");
 
   let rawText: string;
+  const t0 = performance.now();
+  let latencyMs: number;
   try {
     const result = await extractor.extract({ pages: [{ page_no: 1, jpeg: masked }], declaredType: null });
     rawText = result.rawText;
-  } catch {
-    return fail("extract_failed");
+    latencyMs = Math.round(performance.now() - t0);
+  } catch (e) {
+    const errorCode = e instanceof ExtractorError ? e.code : "llm_error";
+    return fail("extract_failed", { latencyMs: Math.round(performance.now() - t0), errorCode });
   }
-  if (containsRrn(rawText)) return fail("identifier_detected", { identifierInOutput: true });
+  if (containsRrn(rawText)) return fail("identifier_detected", { identifierInOutput: true, latencyMs });
 
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    return fail("schema_invalid");
+    return fail("schema_invalid", { latencyMs });
   }
   const strict = extractionSchema.safeParse(parsed);
-  if (!strict.success) return fail("schema_invalid");
+  if (!strict.success) return fail("schema_invalid", { latencyMs });
 
-  return { ...base, maskMiss: maskMissGeom, identifierInOutput: false, status: "ok", fields: compareExtraction(input.truth, strict.data) };
+  return { ...base, maskMiss: maskMissGeom, identifierInOutput: false, status: "ok", fields: compareExtraction(input.truth, strict.data), latencyMs };
 }
 
 export const SYNTHETIC_TEMPLATE_ID = KR_PRESCRIPTION_V1.id;

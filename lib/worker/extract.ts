@@ -103,7 +103,7 @@ export async function runExtract(
     throw new ExtractJobError("llm_error");
   }
   const latencyMs = Math.round(now() - t0);
-  const cost = costUsd(extractor.modelId, result.usage);
+  const cost = costUsd(extractor.modelId, result.usage, extractor.provider);
 
   // ④ 주민등록번호 형식: 원출력 전체에서 먼저 본다(파싱이 실패해도 검사). 보이면 저장하지 않는다.
   let parsedJson: unknown = undefined;

@@ -1,8 +1,9 @@
-// `npm run eval -- [--split test|train|all] [--provider fake|anthropic --confirm-paid]`: 평가셋 실행기(S2-4, AC-F01-5).
+// `npm run eval -- [--split test|train|all] [--limit N] [--max-minutes M] [--provider fake|ollama|anthropic --confirm-paid]`: 평가셋 실행기(S2-4, AC-F01-5).
 // 기본은 무료 가짜 추출기(fake-noisy)다. 정답을 조금씩 흔들어 돌려주므로 파이프라인 점검용이며 모델 정확도가 아니다.
+// ollama는 무료 로컬 AI(2026-12-16 사용자 결정)로 실제 모델 정확도를 잰다. OLLAMA_URL·OLLAMA_MODEL·OLLAMA_TIMEOUT_MS를 읽는다(없으면 기본값).
 // 실제 모델(anthropic)은 비용이 생겨 사용자 결정(2026-12-15)으로 실행하지 않는다. 쓰려면 --provider anthropic과 --confirm-paid를 함께 줘야 한다.
-// 결과는 eval/reports/<시각>-<추출기>.json·.md(저장소에 올리지 않음).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// 결과는 eval/reports/<시각>-<추출기>.json·.md(저장소에 올리지 않음). 진행 중에는 서류마다 .progress.jsonl에 한 줄씩 남긴다(오래 걸리는 로컬 실행용).
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import type { Extractor } from "@/lib/extraction/provider";
@@ -38,6 +39,14 @@ function readJson<T>(path: string): T {
 
 async function extractorFactory(provider: string): Promise<(truth: Extraction, id: string) => Extractor> {
   if (provider === "fake") return (truth, id) => createNoisyFakeExtractor(truth, id, EVAL_SEED);
+  if (provider === "ollama") {
+    const { createOllamaExtractor, ollamaConfigFromEnv, OLLAMA_DEFAULT_MODEL } = await import("@/lib/extraction/ollama");
+    const config = ollamaConfigFromEnv(process.env, OLLAMA_DEFAULT_MODEL);
+    if (!config) throw new Error("OLLAMA_MODEL이 없습니다.");
+    console.log(`ollama: ${config.url} / ${config.model} / 시간 제한 ${config.timeoutMs / 1000}초`);
+    const shared = createOllamaExtractor(config);
+    return () => shared;
+  }
   if (provider === "anthropic") {
     if (!process.argv.includes("--confirm-paid")) {
       throw new Error("anthropic은 비용이 생깁니다. 사용자 결정으로 실행하지 않습니다(--confirm-paid 없이는 거부).");
@@ -106,23 +115,42 @@ async function photoInputs(): Promise<EvalInput[]> {
 async function main() {
   const provider = arg("--provider") ?? "fake";
   const split = arg("--split") ?? "all";
+  const limitArg = arg("--limit");
+  const limit = limitArg === null ? Infinity : Number(limitArg);
+  if (!(limit > 0)) throw new Error("--limit은 1 이상의 수입니다.");
   const makeExtractor = await extractorFactory(provider);
-  const inputs = [...(await syntheticInputs(split)), ...(await photoInputs())];
+  const inputs = [...(await syntheticInputs(split)), ...(await photoInputs())].slice(0, limit);
 
+  const startedAt = new Date().toISOString();
+  const outDir = join(EVAL_DIR, "reports");
+  mkdirSync(outDir, { recursive: true });
+  const progressPath = join(outDir, `${startedAt.replace(/[:.]/g, "-")}-${provider}.progress.jsonl`);
   const docs: DocResult[] = [];
   let modelId = provider;
   let promptVersion = "-";
+  const maxMinutes = Number(arg("--max-minutes") ?? Infinity);
+  const t0 = Date.now();
   for (const input of inputs) {
+    // 시간 상자(로컬 CPU 실행용): 넘으면 새 서류를 시작하지 않는다. 리포트의 서류 수(n)가 실제로 잰 수다.
+    if (Date.now() - t0 > maxMinutes * 60_000) {
+      console.log(`--max-minutes ${maxMinutes} 도달: ${docs.length}/${inputs.length}건에서 멈춤`);
+      break;
+    }
     const extractor = makeExtractor(input.truth, input.id);
     modelId = extractor.modelId;
     promptVersion = extractor.promptVersion;
-    docs.push(await evaluateOne(input, extractor));
+    const doc = await evaluateOne(input, extractor);
+    docs.push(doc);
+    appendFileSync(progressPath, JSON.stringify(doc) + "\n");
+    if (provider !== "fake") {
+      const critical = doc.fields.filter((f) => f.critical);
+      const ms = doc.latencyMs === undefined ? "-" : `${(doc.latencyMs / 1000).toFixed(1)}s`;
+      console.log(`[${docs.length}/${inputs.length}] ${doc.id} ${doc.status}${doc.errorCode ? `(${doc.errorCode})` : ""} critical ${critical.filter((f) => f.correct).length}/${critical.length} ${ms}`);
+    }
   }
 
   const ranAt = new Date().toISOString();
   const report = buildReport({ provider, modelId, promptVersion, ranAt, seed: EVAL_SEED }, docs);
-  const outDir = join(EVAL_DIR, "reports");
-  mkdirSync(outDir, { recursive: true });
   const stem = `${ranAt.replace(/[:.]/g, "-")}-${provider}`;
   writeFileSync(join(outDir, `${stem}.json`), JSON.stringify({ report, docs }, null, 2) + "\n");
   const md = reportMarkdown(report);

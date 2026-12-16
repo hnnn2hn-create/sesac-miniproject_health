@@ -33,6 +33,10 @@ export type ExtractorErrorCode =
   | "llm_refused"
   | "llm_truncated"
   | "llm_rate_limited"
+  /** 로컬 모델 서버(Ollama)에 연결할 수 없음(꺼짐·연결 거부). */
+  | "llm_unavailable"
+  /** 응답 본문이 JSON이 아니거나 형식이 다름(모델 출력 자체의 JSON 오류는 워커가 schema_invalid로 처리). */
+  | "llm_bad_response"
   | "llm_error";
 
 export class ExtractorError extends Error {
@@ -54,8 +58,12 @@ export const PRICE_PER_MTOK_USD: Record<string, { input: number; output: number 
   fake: { input: 0, output: 0 },
 };
 
-/** 단가표에 없는 모델이면 null(원가 미상). */
-export function costUsd(modelId: string, usage: ExtractorUsage): number | null {
+/** 이 기기(자체 서버)에서 도는 무료 추출기. 모델 이름과 상관없이 원가 0. */
+export const LOCAL_PROVIDERS: readonly string[] = ["ollama"];
+
+/** 단가표에 없는 모델이면 null(원가 미상). 로컬 추출기는 0. */
+export function costUsd(modelId: string, usage: ExtractorUsage, provider?: string): number | null {
+  if (provider && LOCAL_PROVIDERS.includes(provider)) return 0;
   const price = PRICE_PER_MTOK_USD[modelId];
   if (!price) return null;
   const usd = (usage.input_tokens * price.input + usage.output_tokens * price.output) / 1_000_000;
