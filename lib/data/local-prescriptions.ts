@@ -34,7 +34,13 @@ export function listLocalPrescriptions() {
   return readdirSync(directory()).flatMap((id) => {
     const record = readLocalPrescription(id);
     return record ? [record] : [];
-  }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }).sort((a, b) => {
+    const pendingFirst = Number(Boolean(a.confirmed)) - Number(Boolean(b.confirmed));
+    if (pendingFirst) return pendingFirst;
+    const dateA = a.confirmed?.plan.records.find((row) => row.record_type === "prescription")?.occurred_on ?? "";
+    const dateB = b.confirmed?.plan.records.find((row) => row.record_type === "prescription")?.occurred_on ?? "";
+    return dateB.localeCompare(dateA) || b.createdAt.localeCompare(a.createdAt);
+  });
 }
 
 export function readLocalPrescriptionImage(id: string) {

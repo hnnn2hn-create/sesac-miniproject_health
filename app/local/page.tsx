@@ -44,6 +44,7 @@ export default async function LocalRecordsPage({ searchParams }: {
       <p className="text-sm text-muted-foreground">이 화면은 이 PC를 사용하는 사람이 볼 수 있습니다. 가족에게 공유할 파일은 아래 요약 PDF입니다.</p>
       <section id="timeline" aria-labelledby="local-timeline" className="flex flex-col gap-3">
         <h2 id="local-timeline" className="text-xl font-bold">저장한 처방전</h2>
+        <p className="text-sm text-muted-foreground">확인 대기 기록을 먼저, 확정한 기록은 최근 처방일 순으로 표시합니다.</p>
         <form action="/local#timeline" method="get" className="flex flex-col gap-3 rounded-lg border p-4">
           <label className="flex flex-col gap-1">
             <span>병원 또는 약 이름 검색</span>
